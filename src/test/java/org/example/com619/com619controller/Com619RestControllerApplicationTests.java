@@ -1,0 +1,14 @@
+package org.example.com619.com619controller;
+
+import org.junit.jupiter.api.Disabled;
+import org.junit.jupiter.api.Test;
+import org.springframework.boot.test.context.SpringBootTest;
+
+@SpringBootTest
+class Com619RestControllerApplicationTests {
+
+    @Test
+    void contextLoads() {
+    }
+
+}

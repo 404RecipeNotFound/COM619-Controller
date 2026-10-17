@@ -1,0 +1,12 @@
+spring.application.name=com619-controller
+
+spring.datasource.url=jdbc:postgresql://localhost:5432/stamps
+spring.datasource.username=postgres
+spring.datasource.password=postgres
+
+spring.jpa.hibernate.ddl-auto=validate
+spring.jpa.show-sql=true
+spring.jpa.properties.hibernate.format_sql=true
+spring.jpa.properties.hibernate.default_schema=stamps
+
+management.endpoints.web.exposure.include=*
