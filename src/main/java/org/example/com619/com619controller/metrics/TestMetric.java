@@ -1,4 +1,4 @@
-package org.example.com619.com619controller;
+package org.example.com619.com619controller.metrics;
 
 import io.micrometer.core.instrument.Counter;
 import io.micrometer.core.instrument.MeterRegistry;

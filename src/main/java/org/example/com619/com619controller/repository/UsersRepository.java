@@ -1,5 +1,6 @@
-package org.example.com619.com619controller;
+package org.example.com619.com619controller.repository;
 
+import org.example.com619.com619controller.entity.Users;
 import org.springframework.data.jpa.repository.JpaRepository;
 
 import java.util.UUID;
