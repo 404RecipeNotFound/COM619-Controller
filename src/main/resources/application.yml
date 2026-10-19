@@ -4,7 +4,7 @@ spring:
   datasource:
     url: jdbc:postgresql://localhost:5432/stamps
     username: postgres
-    password: postgres
+    password: ENC(xK1mLE204FQEGkNIJoU2Wo6zHCBJg9YYmpQNhTvox5zwMy3V11uFGBO1YHZlNnmR)
   jpa:
     properties:
       hibernate:
@@ -33,3 +33,7 @@ management:
   metrics:
     tags:
       application: ${spring.application.name}
+
+jasypt:
+  encryptor:
+    password: ${JASYPT_ENCRYPTOR_PASSWORD}
