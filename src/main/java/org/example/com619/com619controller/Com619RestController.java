@@ -34,7 +34,11 @@ public class Com619RestController {
     @PostMapping("/signup")
     public Users signUp(@RequestBody Users user){
 
-        return usersService.createUser(user);
+        Users signupUser = new Users();
+        signupUser.setUsername(user.getUsername());
+        signupUser.setPassword(user.getPassword());
+
+        return usersService.createUser(signupUser);
 
     }
 }
