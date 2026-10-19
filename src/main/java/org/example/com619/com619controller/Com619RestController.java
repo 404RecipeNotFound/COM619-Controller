@@ -4,6 +4,7 @@ import org.example.com619.com619controller.entity.Users;
 import org.example.com619.com619controller.entity.UsersRequestModel;
 import org.example.com619.com619controller.metrics.TestMetric;
 import org.example.com619.com619controller.service.impl.UsersService;
+import org.jasypt.encryption.StringEncryptor;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpStatus;
 import org.springframework.web.bind.annotation.*;
@@ -12,13 +13,17 @@ import org.springframework.web.bind.annotation.*;
 @RequestMapping("/recipe")
 public class Com619RestController {
 
-    @Autowired
-    private TestMetric testMetric;
+
+    private final TestMetric testMetric;
 
     private final UsersService usersService;
 
-    public Com619RestController(UsersService usersService) {
+    private final StringEncryptor stringEncryptor;
+
+    public Com619RestController(UsersService usersService, TestMetric testMetric, StringEncryptor stringEncryptor) {
         this.usersService = usersService;
+        this.testMetric = testMetric;
+        this.stringEncryptor = stringEncryptor;
     }
 
     @GetMapping("/test")
@@ -37,8 +42,7 @@ public class Com619RestController {
 
         Users signupUser = new Users();
         signupUser.setUsername(user.getUsername());
-        signupUser.setPassword(user.getPassword());
-
+        signupUser.setPassword(stringEncryptor.encrypt(user.getPassword()));
         return usersService.createUser(signupUser);
 
     }
