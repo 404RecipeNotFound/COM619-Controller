@@ -1,6 +1,7 @@
 package org.example.com619.com619controller;
 
 import org.example.com619.com619controller.entity.Users;
+import org.example.com619.com619controller.entity.UsersRequestModel;
 import org.example.com619.com619controller.metrics.TestMetric;
 import org.example.com619.com619controller.service.impl.UsersService;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -32,7 +33,7 @@ public class Com619RestController {
     }
 
     @PostMapping("/signup")
-    public Users signUp(@RequestBody Users user){
+    public Users signUp(@RequestBody UsersRequestModel user){
 
         Users signupUser = new Users();
         signupUser.setUsername(user.getUsername());
