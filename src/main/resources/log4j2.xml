@@ -22,14 +22,13 @@
     </Appenders>
 
     <Loggers>
-        <Logger name="org.example.com619" level="debug" additivity="false">
+        <Logger name="org.example.com619" level="info" additivity="false">
             <AppenderRef ref="Console"/>
             <AppenderRef ref="File"/>
         </Logger>
 
         <Root level="info">
             <AppenderRef ref="Console"/>
-            <AppenderRef ref="File"/>
         </Root>
     </Loggers>
 </Configuration>
