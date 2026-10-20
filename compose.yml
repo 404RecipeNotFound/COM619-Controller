@@ -7,3 +7,9 @@ services:
       - 'POSTGRES_USER=postgres'
     ports:
       - "5430:5432"
+    networks:
+      - github-network
+
+networks:
+  github-network:
+    driver: bridge
