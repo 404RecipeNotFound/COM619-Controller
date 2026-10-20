@@ -2,15 +2,14 @@ spring:
   application:
     name: orders-api
   datasource:
-    url: jdbc:postgresql://localhost:5432/stamps
+    url: jdbc:postgresql://localhost:5432/recipe
     username: postgres
     password: ENC(xK1mLE204FQEGkNIJoU2Wo6zHCBJg9YYmpQNhTvox5zwMy3V11uFGBO1YHZlNnmR)
   jpa:
     properties:
       hibernate:
-        default_schema: stamps
+        default_schema: recipe
 
-management:
   endpoints:
     web:
       exposure:
@@ -33,6 +32,12 @@ management:
   metrics:
     tags:
       application: ${spring.application.name}
+
+  liquibase:
+    change-log: classpath:/db/changelog/db.changelog-master.xml
+    enabled: true
+    database-change-log-table: DATABASECHANGELOG
+    default-schema: recipe
 
 jasypt:
   encryptor:
