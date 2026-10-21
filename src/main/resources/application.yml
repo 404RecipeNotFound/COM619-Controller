@@ -2,7 +2,7 @@ spring:
   application:
     name: orders-api
   datasource:
-    url: jdbc:postgresql://com619-postgres:5430/recipe
+    url: jdbc:postgresql://com619-postgres:5432/recipe
     username: postgres
     password: ENC(xK1mLE204FQEGkNIJoU2Wo6zHCBJg9YYmpQNhTvox5zwMy3V11uFGBO1YHZlNnmR)
   jpa:
