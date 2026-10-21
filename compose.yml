@@ -14,4 +14,4 @@ services:
 networks:
   github-network:
     name: github-network
-    external: true
+    driver: bridge
