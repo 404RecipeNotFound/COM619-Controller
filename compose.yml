@@ -1,6 +1,7 @@
 services:
   com619-postgres:
     image: 'postgres:16'
+    container_name: com619-postgres
     environment:
       - 'POSTGRES_DB=recipe'
       - 'POSTGRES_PASSWORD=${POSTGRES_PASSWORD}'
