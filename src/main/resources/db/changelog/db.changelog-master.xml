@@ -4,17 +4,225 @@
                    xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog
                    https://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-latest.xsd">
 
-    <changeSet id="0" author="Daksh Sharma">
+    <changeSet id="1" author="404RecipeNotFound">
+        <createTable tableName="ingredients" schemaName="recipe">
+            <column name="id" type="INTEGER" autoIncrement="true">
+                <constraints primaryKey="true" nullable="false"/>
+            </column>
+            <column name="name" type="VARCHAR(255)">
+                <constraints nullable="false"/>
+            </column>
+            <column name="description" type="TEXT"/>
+        </createTable>
+
+        <createTable tableName="profiles" schemaName="recipe">
+            <column name="id" type="INTEGER" autoIncrement="true">
+                <constraints primaryKey="true" nullable="false"/>
+            </column>
+            <column name="first_name" type="VARCHAR(255)">
+                <constraints nullable="false"/>
+            </column>
+            <column name="surname" type="VARCHAR(255)">
+                <constraints nullable="false"/>
+            </column>
+            <column name="profile_picture_thumbnail" type="BYTEA"/>
+            <column name="created_at" type="TIMESTAMP" defaultValueDate="now()"/>
+        </createTable>
+
         <createTable tableName="users" schemaName="recipe">
-            <column name="user_id" type="uuid">
+            <column name="id" type="INTEGER" autoIncrement="true">
+                <constraints primaryKey="true" nullable="false"/>
+            </column>
+            <column name="profile_id" type="INTEGER">
+                <constraints nullable="false" unique="true" referencedTableName="profiles"
+                             referencedColumnNames="id" foreignKeyName="fk_users_profile"/>
+            </column>
+            <column name="username" type="VARCHAR(255)">
+                <constraints nullable="false" unique="true"/>
+            </column>
+            <column name="email" type="VARCHAR(255)">
+                <constraints nullable="false" unique="true"/>
+            </column>
+            <column name="password_hash" type="VARCHAR(255)">
                 <constraints nullable="false"/>
             </column>
-            <column name="username" type="VARCHAR">
-                <constraints nullable="false"/>
+            <column name="created_at" type="TIMESTAMP" defaultValueDate="now()"/>
+        </createTable>
+
+        <createTable tableName="preference_types" schemaName="recipe">
+            <column name="id" type="INTEGER" autoIncrement="true">
+                <constraints primaryKey="true" nullable="false"/>
             </column>
-            <column name="password" type="VARCHAR">
+            <column name="name" type="VARCHAR(255)">
+                <constraints nullable="false" unique="true"/>
+            </column>
+            <column name="description" type="TEXT"/>
+        </createTable>
+
+        <createTable tableName="preference_values" schemaName="recipe">
+            <column name="id" type="INTEGER" autoIncrement="true">
+                <constraints primaryKey="true" nullable="false"/>
+            </column>
+            <column name="type_id" type="INTEGER">
+                <constraints nullable="false" referencedTableName="preference_types"
+                             referencedColumnNames="id" foreignKeyName="fk_preference_values_type"/>
+            </column>
+            <column name="value" type="VARCHAR(255)">
                 <constraints nullable="false"/>
             </column>
         </createTable>
+
+        <createTable tableName="profile_preferences" schemaName="recipe">
+            <column name="id" type="INTEGER" autoIncrement="true">
+                <constraints primaryKey="true" nullable="false"/>
+            </column>
+            <column name="profile_id" type="INTEGER">
+                <constraints nullable="false" referencedTableName="profiles"
+                             referencedColumnNames="id" foreignKeyName="fk_profile_preferences_profile"/>
+            </column>
+            <column name="preference_type_id" type="INTEGER">
+                <constraints nullable="false" referencedTableName="preference_types"
+                             referencedColumnNames="id" foreignKeyName="fk_profile_preferences_type"/>
+            </column>
+            <column name="preference_value_id" type="INTEGER">
+                <constraints nullable="false" referencedTableName="preference_values"
+                             referencedColumnNames="id" foreignKeyName="fk_profile_preferences_value"/>
+            </column>
+        </createTable>
+        <addUniqueConstraint tableName="profile_preferences" schemaName="recipe"
+                             columnNames="profile_id, preference_type_id"
+                             constraintName="uk_profile_preferences_profile_type"/>
+
+        <createTable tableName="recipes" schemaName="recipe">
+            <column name="id" type="INTEGER" autoIncrement="true">
+                <constraints primaryKey="true" nullable="false"/>
+            </column>
+            <column name="created_by_profile_id" type="INTEGER">
+                <constraints nullable="false" referencedTableName="profiles"
+                             referencedColumnNames="id" foreignKeyName="fk_recipes_profile"/>
+            </column>
+            <column name="title" type="TEXT">
+                <constraints nullable="false"/>
+            </column>
+            <column name="description" type="TEXT"/>
+            <column name="time_to_cook" type="FLOAT"/>
+            <column name="preparation_time" type="FLOAT"/>
+            <column name="is_public" type="BOOLEAN" defaultValueBoolean="true">
+                <constraints nullable="false"/>
+            </column>
+            <column name="created_at" type="TIMESTAMP" defaultValueDate="now()"/>
+        </createTable>
+
+        <createTable tableName="recipe_ingredients" schemaName="recipe">
+            <column name="id" type="INTEGER" autoIncrement="true">
+                <constraints primaryKey="true" nullable="false"/>
+            </column>
+            <column name="recipe_id" type="INTEGER">
+                <constraints nullable="false" referencedTableName="recipes"
+                             referencedColumnNames="id" foreignKeyName="fk_recipe_ingredients_recipe"/>
+            </column>
+            <column name="ingredient_id" type="INTEGER">
+                <constraints nullable="false" referencedTableName="ingredients"
+                             referencedColumnNames="id" foreignKeyName="fk_recipe_ingredients_ingredient"/>
+            </column>
+        </createTable>
+        <addUniqueConstraint tableName="recipe_ingredients" schemaName="recipe"
+                             columnNames="recipe_id, ingredient_id"
+                             constraintName="uk_recipe_ingredients_recipe_ingredient"/>
+
+        <createTable tableName="recipe_steps" schemaName="recipe">
+            <column name="id" type="INTEGER" autoIncrement="true">
+                <constraints primaryKey="true" nullable="false"/>
+            </column>
+            <column name="recipe_id" type="INTEGER">
+                <constraints nullable="false" referencedTableName="recipes"
+                             referencedColumnNames="id" foreignKeyName="fk_recipe_steps_recipe"/>
+            </column>
+            <column name="instruction" type="TEXT">
+                <constraints nullable="false"/>
+            </column>
+            <column name="order_id" type="INTEGER">
+                <constraints nullable="false"/>
+            </column>
+        </createTable>
+        <addUniqueConstraint tableName="recipe_steps" schemaName="recipe"
+                             columnNames="recipe_id, order_id"
+                             constraintName="uk_recipe_steps_recipe_order"/>
+
+        <createTable tableName="recipe_photos" schemaName="recipe">
+            <column name="id" type="INTEGER" autoIncrement="true">
+                <constraints primaryKey="true" nullable="false"/>
+            </column>
+            <column name="recipe_id" type="INTEGER">
+                <constraints nullable="false" referencedTableName="recipes"
+                             referencedColumnNames="id" foreignKeyName="fk_recipe_photos_recipe"/>
+            </column>
+            <column name="image_data" type="BYTEA">
+                <constraints nullable="false"/>
+            </column>
+            <column name="order_id" type="INTEGER">
+                <constraints nullable="false"/>
+            </column>
+            <column name="created_at" type="TIMESTAMP" defaultValueDate="now()"/>
+        </createTable>
+        <addUniqueConstraint tableName="recipe_photos" schemaName="recipe"
+                             columnNames="recipe_id, order_id"
+                             constraintName="uk_recipe_photos_recipe_order"/>
+
+        <createTable tableName="reactions" schemaName="recipe">
+            <column name="id" type="INTEGER" autoIncrement="true">
+                <constraints primaryKey="true" nullable="false"/>
+            </column>
+            <column name="name" type="VARCHAR(255)">
+                <constraints nullable="false" unique="true"/>
+            </column>
+            <column name="description" type="TEXT"/>
+            <column name="weighting" type="INTEGER" defaultValueNumeric="1">
+                <constraints nullable="false"/>
+            </column>
+        </createTable>
+
+        <createTable tableName="recipe_comments" schemaName="recipe">
+            <column name="id" type="INTEGER" autoIncrement="true">
+                <constraints primaryKey="true" nullable="false"/>
+            </column>
+            <column name="recipe_id" type="INTEGER">
+                <constraints nullable="false" referencedTableName="recipes"
+                             referencedColumnNames="id" foreignKeyName="fk_recipe_comments_recipe"/>
+            </column>
+            <column name="created_by_profile_id" type="INTEGER">
+                <constraints nullable="false" referencedTableName="profiles"
+                             referencedColumnNames="id" foreignKeyName="fk_recipe_comments_profile"/>
+            </column>
+            <column name="value" type="TEXT">
+                <constraints nullable="false"/>
+            </column>
+            <column name="is_pinned" type="BOOLEAN" defaultValueBoolean="false">
+                <constraints nullable="false"/>
+            </column>
+            <column name="created_at" type="TIMESTAMP" defaultValueDate="now()"/>
+            <column name="last_modified" type="TIMESTAMP" defaultValueDate="now()"/>
+        </createTable>
+
+        <createTable tableName="recipe_reactions" schemaName="recipe">
+            <column name="id" type="INTEGER" autoIncrement="true">
+                <constraints primaryKey="true" nullable="false"/>
+            </column>
+            <column name="recipe_id" type="INTEGER">
+                <constraints nullable="false" referencedTableName="recipes"
+                             referencedColumnNames="id" foreignKeyName="fk_recipe_reactions_recipe"/>
+            </column>
+            <column name="profile_id" type="INTEGER">
+                <constraints nullable="false" referencedTableName="profiles"
+                             referencedColumnNames="id" foreignKeyName="fk_recipe_reactions_profile"/>
+            </column>
+            <column name="reaction_id" type="INTEGER">
+                <constraints nullable="false" referencedTableName="reactions"
+                             referencedColumnNames="id" foreignKeyName="fk_recipe_reactions_reaction"/>
+            </column>
+        </createTable>
+        <addUniqueConstraint tableName="recipe_reactions" schemaName="recipe"
+                             columnNames="recipe_id, profile_id"
+                             constraintName="uk_recipe_reactions_recipe_profile"/>
     </changeSet>
 </databaseChangeLog>
