@@ -10,6 +10,13 @@ spring:
       hibernate:
         default_schema: recipe
 
+  liquibase:
+    change-log: classpath:/db/changelog/db.changelog-master.xml
+    enabled: true
+    database-change-log-table: DATABASECHANGELOG
+    default-schema: recipe
+
+management:
   endpoints:
     web:
       exposure:
@@ -32,12 +39,6 @@ spring:
   metrics:
     tags:
       application: ${spring.application.name}
-
-  liquibase:
-    change-log: classpath:/db/changelog/db.changelog-master.xml
-    enabled: true
-    database-change-log-table: DATABASECHANGELOG
-    default-schema: recipe
 
 jasypt:
   encryptor:
