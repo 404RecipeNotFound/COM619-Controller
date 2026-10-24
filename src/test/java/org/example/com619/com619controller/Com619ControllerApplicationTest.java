@@ -5,6 +5,8 @@ import org.springframework.boot.test.context.SpringBootTest;
 
 /**
  * Class testing for SpringBoot startup {@link Com619ControllerApplication}
+ *
+ * @author Daksh Sharma
  */
 @SpringBootTest
 class Com619RestControllerApplicationTests {
