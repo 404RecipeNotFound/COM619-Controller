@@ -1,3 +1,17 @@
 spring:
   application:
     name: 404-recipe-not-found
+  datasource:
+    url: jdbc:postgresql://com619-postgres:5432/recipe
+    username: postgres
+    password: ${POSTGRES_PASSWORD}
+  jpa:
+    properties:
+      hibernate:
+        default_schema: recipe
+
+  liquibase:
+    change-log: classpath:/db/changelog/db.changelog-master.xml
+    enabled: true
+    database-change-log-table: DATABASECHANGELOG
+    default-schema: recipe
