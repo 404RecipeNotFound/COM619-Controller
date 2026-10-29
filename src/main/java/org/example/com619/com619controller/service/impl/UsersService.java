@@ -11,11 +11,9 @@ import java.util.List;
 
 @Service
 public class UsersService {
-
-    private final UsersRepository usersRepository;
-
     SimpleMeterRegistry registry = new SimpleMeterRegistry();
     private final Timer createUserDurationTimer;
+    private final UsersRepository usersRepository;
 
 
     public UsersService(UsersRepository usersRepository, MeterRegistry registry) {
@@ -29,5 +27,13 @@ public class UsersService {
 
     public Users createUser(Users user) {
         return createUserDurationTimer.record(() -> usersRepository.save(user));
+    }
+
+    public boolean validUniqueUser(String username){
+        Long numberOfUsers = usersRepository.uniqueUserCount(username);
+        if (numberOfUsers == 0){
+            return true;
+        }
+        return false;
     }
 }

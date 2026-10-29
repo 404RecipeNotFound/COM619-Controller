@@ -7,6 +7,7 @@ import org.example.com619.com619controller.service.impl.UsersService;
 import org.jasypt.encryption.StringEncryptor;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpStatus;
+import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
 @RestController
@@ -14,16 +15,12 @@ import org.springframework.web.bind.annotation.*;
 public class Com619RestController {
 
 
+    private final UsersService usersService;
     private final TestMetric testMetric;
 
-    private final UsersService usersService;
-
-    private final StringEncryptor stringEncryptor;
-
-    public Com619RestController(UsersService usersService, TestMetric testMetric, StringEncryptor stringEncryptor) {
-        this.usersService = usersService;
+    public Com619RestController(TestMetric testMetric, UsersService usersService ) {
         this.testMetric = testMetric;
-        this.stringEncryptor = stringEncryptor;
+        this.usersService = usersService;
     }
 
     @GetMapping("/test")
@@ -38,12 +35,28 @@ public class Com619RestController {
     }
 
     @PostMapping("/signup")
-    public Users signUp(@RequestBody UsersRequestModel user){
+    public ResponseEntity<String> signUp(@RequestBody UsersRequestModel user){
+        boolean validEmail = ValidationUtility.validateEmail(user.getEmailAddress());
+        if (!validEmail){
+            return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).build();
+        }
+        boolean isUniqueUsername = usersService.validUniqueUser(user.getUsername());
 
-        Users signupUser = new Users();
-        signupUser.setUsername(user.getUsername());
-        signupUser.setPassword(stringEncryptor.encrypt(user.getPassword()));
-        return usersService.createUser(signupUser);
+        if (!isUniqueUsername) {
+            return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).build();
+        }
 
+        boolean validPassword = ValidationUtility.validatePassword(user.getPassword());
+        if (!validPassword){
+            return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).build();
+        }
+
+        Users validatedUser = new Users();
+        validatedUser.setUsername(user.getUsername());
+        validatedUser.setPassword(user.getPassword());
+        validatedUser.setEmail(user.getEmailAddress());
+
+        usersService.createUser(validatedUser);
+        return ResponseEntity.status(HttpStatus.OK).build();
     }
 }

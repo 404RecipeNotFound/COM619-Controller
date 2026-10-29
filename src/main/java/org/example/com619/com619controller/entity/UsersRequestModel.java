@@ -11,4 +11,6 @@ public class UsersRequestModel {
     private String username;
 
     private String password;
+
+    private String emailAddress;
 }
