@@ -1,6 +1,6 @@
 spring:
   application:
-    name: orders-api
+    name: 404-recipe-not-found
   datasource:
     url: jdbc:postgresql://com619-postgres:5432/recipe
     username: postgres
