@@ -16,6 +16,30 @@ spring:
     database-change-log-table: DATABASECHANGELOG
     default-schema: recipe
 
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,metrics
+
+  endpoint:
+    health:
+      show-details: always
+
+  graphite:
+    metrics:
+      export:
+        enabled: true
+        host: ENC(aH+LobWznURn10TRRiBCeMKy+FnXlXq+R/pdQmEdqaS06HcFra9Nc9kt2mvXf4cg)
+        port: 2003
+        step: 10s
+        protocol: plaintext
+        graphite-tags-enabled: false
+
+  metrics:
+    tags:
+      application: ${spring.application.name}
+
 jasypt:
   encryptor:
     password: ${JASYPT_ENCRYPTOR_PASSWORD}
