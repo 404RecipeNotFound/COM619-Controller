@@ -36,7 +36,9 @@ jobs:
 #          restore-keys: ${{ runner.os }}-m2
 
       - name: Start PostgreSQL
-        run: docker compose up -d --wait com619-postgres
+        run: |
+          whoami
+          docker compose up -d --wait com619-postgres
 
       - name: Build and Package
         run: mvn clean package -f pom.xml
