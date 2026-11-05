@@ -31,6 +31,7 @@
         <java.version>21</java.version>
         <datasource-micrometer.version>2.3.0</datasource-micrometer.version>
     </properties>
+
     <dependencyManagement>
         <dependencies>
             <dependency>
@@ -239,7 +240,7 @@
     <distributionManagement>
         <repository>
             <id>snapshots</id>
-            <url>http://100.125.94.39:8081/artifactory/com619-libs-snapshot</url>
+            <url>http://100.125.94.39:8081/artifactory/com619-libs-snapshot-local</url>
         </repository>
     </distributionManagement>
 </project>
