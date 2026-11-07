@@ -37,4 +37,5 @@ jobs:
         run: mvn -B deploy -f pom.xml
 
       - name: Stop PostgreSQL
+        if: always()
         run: docker compose down com619-postgres
