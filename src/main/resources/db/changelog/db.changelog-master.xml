@@ -20,4 +20,13 @@
             </column>
         </createTable>
     </changeSet>
+
+    <changeSet id="1" author="COM619">
+        <addPrimaryKey tableName="users" schemaName="recipe" columnNames="user_id"
+                       constraintName="pk_users"/>
+        <addUniqueConstraint tableName="users" schemaName="recipe" columnNames="username"
+                             constraintName="uq_users_username"/>
+        <addUniqueConstraint tableName="users" schemaName="recipe" columnNames="email"
+                             constraintName="uq_users_email"/>
+    </changeSet>
 </databaseChangeLog>

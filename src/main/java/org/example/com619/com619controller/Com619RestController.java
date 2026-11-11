@@ -8,6 +8,7 @@ import org.jasypt.encryption.StringEncryptor;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
+import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.web.bind.annotation.*;
 
 @RestController
@@ -36,19 +37,20 @@ public class Com619RestController {
 
     @PostMapping("/signup")
     public ResponseEntity<String> signUp(@RequestBody UsersRequestModel user){
+        if (user == null || user.getUsername() == null || user.getUsername().isBlank()) {
+            return ResponseEntity.badRequest().build();
+        }
         boolean validEmail = ValidationUtility.validateEmail(user.getEmailAddress());
         if (!validEmail){
-            return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).build();
+            return ResponseEntity.badRequest().build();
         }
-        boolean isUniqueUsername = usersService.validUniqueUser(user.getUsername());
-
-        if (!isUniqueUsername) {
-            return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).build();
-        }
-
         boolean validPassword = ValidationUtility.validatePassword(user.getPassword());
         if (!validPassword){
-            return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).build();
+            return ResponseEntity.badRequest().build();
+        }
+        if (!usersService.validUniqueUser(user.getUsername())
+                || !usersService.validUniqueEmail(user.getEmailAddress())) {
+            return ResponseEntity.status(HttpStatus.CONFLICT).build();
         }
 
         Users validatedUser = new Users();
@@ -56,7 +58,11 @@ public class Com619RestController {
         validatedUser.setPassword(user.getPassword());
         validatedUser.setEmail(user.getEmailAddress());
 
-        usersService.createUser(validatedUser);
+        try {
+            usersService.createUser(validatedUser);
+        } catch (DataIntegrityViolationException exception) {
+            return ResponseEntity.status(HttpStatus.CONFLICT).build();
+        }
         return ResponseEntity.status(HttpStatus.OK).build();
     }
 }

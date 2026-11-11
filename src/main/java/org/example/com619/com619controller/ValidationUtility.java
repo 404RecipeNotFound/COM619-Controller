@@ -3,7 +3,7 @@ package org.example.com619.com619controller;
 public class ValidationUtility {
 
     public static Boolean validateEmail(String email){
-        return email.contains("@");
+        return email != null && email.contains("@");
     }
 
 

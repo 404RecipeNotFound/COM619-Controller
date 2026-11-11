@@ -1,0 +1,155 @@
+package org.example.com619.com619controller.security;
+
+import jakarta.servlet.http.Cookie;
+import org.example.com619.com619controller.Com619RestController;
+import org.example.com619.com619controller.metrics.TestMetric;
+import org.example.com619.com619controller.service.impl.UsersService;
+import org.junit.jupiter.api.Test;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.boot.webmvc.test.autoconfigure.WebMvcTest;
+import org.springframework.context.annotation.Import;
+import org.springframework.http.HttpHeaders;
+import org.springframework.http.MediaType;
+import org.springframework.http.ResponseCookie;
+import org.springframework.security.authentication.AuthenticationManager;
+import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
+import org.springframework.security.core.userdetails.User;
+import org.springframework.security.core.userdetails.UserDetailsService;
+import org.springframework.test.context.bean.override.mockito.MockitoBean;
+import org.springframework.test.web.servlet.MockMvc;
+
+import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.Mockito.*;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.*;
+
+@WebMvcTest(controllers = {AuthenticationController.class, Com619RestController.class})
+@Import({SecurityConfig.class, JwtAuthenticationFilter.class})
+class SecurityAuthorizationTest {
+
+    @Autowired
+    private MockMvc mockMvc;
+
+    @MockitoBean
+    private JwtService jwtService;
+
+    @MockitoBean
+    private AuthenticationManager authenticationManager;
+
+    @MockitoBean
+    private UserDetailsService userDetailsService;
+
+    @MockitoBean
+    private UsersService usersService;
+
+    @MockitoBean
+    private TestMetric testMetric;
+
+    @Test
+    void healthAndCsrfEndpointsArePublic() throws Exception {
+        mockMvc.perform(get("/recipe/up"))
+                .andExpect(status().isOk());
+
+        mockMvc.perform(get("/login"))
+                .andExpect(status().isNotFound());
+
+        mockMvc.perform(get("/recipe/csrf"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.token").isNotEmpty())
+                .andExpect(cookie().exists("XSRF-TOKEN"));
+    }
+
+    @Test
+    void expiredAuthCookieDoesNotBlockPublicCsrfEndpoint() throws Exception {
+        mockMvc.perform(get("/recipe/csrf")
+                        .cookie(new Cookie(JwtService.AUTH_COOKIE_NAME, "expired-token")))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.token").isNotEmpty())
+                .andExpect(cookie().exists("XSRF-TOKEN"));
+    }
+
+    @Test
+    void loginSetsHttpOnlyAuthenticationCookie() throws Exception {
+        var user = User.withUsername("recipe-user")
+                .password("encoded-password")
+                .authorities("ROLE_USER")
+                .build();
+        when(authenticationManager.authenticate(any()))
+                .thenReturn(UsernamePasswordAuthenticationToken.authenticated(
+                        user, null, user.getAuthorities()));
+        when(jwtService.generateToken(user)).thenReturn("signed-token");
+        when(jwtService.createAuthCookie("signed-token"))
+                .thenReturn(ResponseCookie.from(JwtService.AUTH_COOKIE_NAME, "signed-token")
+                        .httpOnly(true).secure(true).sameSite("Lax").path("/").build());
+        var csrfResult = mockMvc.perform(get("/recipe/csrf")).andReturn();
+        Cookie csrfCookie = csrfResult.getResponse().getCookie("XSRF-TOKEN");
+
+        mockMvc.perform(post("/recipe/login")
+                        .cookie(csrfCookie)
+                        .header("X-XSRF-TOKEN", csrfCookie.getValue())
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("""
+                                {
+                                  "username": "recipe-user",
+                                  "password": "StrongPass1"
+                                }
+                                """))
+                .andExpect(status().isNoContent())
+                .andExpect(header().string(HttpHeaders.SET_COOKIE,
+                        org.hamcrest.Matchers.containsString("AUTH_TOKEN=signed-token")))
+                .andExpect(header().string(HttpHeaders.SET_COOKIE,
+                        org.hamcrest.Matchers.containsString("HttpOnly")));
+    }
+
+    @Test
+    void applicationEndpointRequiresAuthentication() throws Exception {
+        mockMvc.perform(get("/recipe/test"))
+                .andExpect(status().isUnauthorized());
+    }
+
+    @Test
+    void validJwtCookieAllowsApplicationEndpoint() throws Exception {
+        var user = User.withUsername("recipe-user")
+                .password("encoded-password")
+                .authorities("ROLE_USER")
+                .build();
+        when(jwtService.extractUsername("valid-token")).thenReturn("recipe-user");
+        when(userDetailsService.loadUserByUsername("recipe-user")).thenReturn(user);
+        when(jwtService.isTokenValid("valid-token", user)).thenReturn(true);
+
+        mockMvc.perform(get("/recipe/me")
+                        .cookie(new Cookie(JwtService.AUTH_COOKIE_NAME, "valid-token")))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.username").value("recipe-user"));
+
+        mockMvc.perform(get("/recipe/test")
+                        .cookie(new Cookie(JwtService.AUTH_COOKIE_NAME, "valid-token")))
+                .andExpect(status().isOk())
+                .andExpect(content().string("test"));
+    }
+
+    @Test
+    void signupIsPublicButRequiresCsrfToken() throws Exception {
+        var csrfResult = mockMvc.perform(get("/recipe/csrf")).andReturn();
+        Cookie csrfCookie = csrfResult.getResponse().getCookie("XSRF-TOKEN");
+        String csrfToken = csrfCookie.getValue();
+        when(usersService.validUniqueUser("recipe-user")).thenReturn(true);
+        when(usersService.validUniqueEmail("recipe-user@example.test")).thenReturn(true);
+
+        mockMvc.perform(post("/recipe/signup")
+                        .cookie(csrfCookie)
+                        .header("X-XSRF-TOKEN", csrfToken)
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("""
+                                {
+                                  "username": "recipe-user",
+                                  "password": "StrongPass1",
+                                  "emailAddress": "recipe-user@example.test"
+                                }
+                                """))
+                .andExpect(status().isOk());
+
+        verify(usersService).createUser(any());
+    }
+}

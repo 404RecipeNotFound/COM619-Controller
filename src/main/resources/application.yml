@@ -16,6 +16,12 @@ spring:
     database-change-log-table: DATABASECHANGELOG
     default-schema: recipe
 
+app:
+  jwt:
+    secret: ${APP_JWT_SECRET}
+    expiration-minutes: ${APP_JWT_EXPIRATION_MINUTES:15}
+    cookie-secure: ${APP_JWT_COOKIE_SECURE:false}
+
 management:
   endpoints:
     web:
