@@ -2,10 +2,8 @@ name: Build
 
 on:
   push:
+  pull_request:
 
-permissions:
-  contents: read
-  issues: write
 
 jobs:
   build:
@@ -15,7 +13,7 @@ jobs:
     env:
       JASYPT_ENCRYPTOR_PASSWORD: ${{ secrets.JASYPT_ENCRYPTOR_PASSWORD }}
       POSTGRES_PASSWORD: ${{secrets.POSTGRES_PASSWORD}}
-      
+
     steps:
       - uses: actions/checkout@34e114876b0b11c390a56381ad16ebd13914f8d5 # v4.3.1
         with:
@@ -25,120 +23,49 @@ jobs:
         with:
           java-version: 21
           distribution: 'zulu' # Alternative distribution options are available.
-      # - name: Cache SonarQube packages
-      #   uses: actions/cache@0057852bfaa89a56745cba8c7296529d2fc39830 # v4.3.0
-      #   with:
-      #     path: ~/.sonar/cache
-      #     key: ${{ runner.os }}-sonar
-      #     restore-keys: ${{ runner.os }}-sonar
-#      - name: Cache Maven packages
-#        uses: actions/cache@0057852bfaa89a56745cba8c7296529d2fc39830 # v4.3.0
-#        with:
-#          path: ~/.m2
-#          key: ${{ runner.os }}-m2-${{ hashFiles('**/pom.xml') }}
-#          restore-keys: ${{ runner.os }}-m2
 
       - name: Start PostgreSQL
         run: docker compose up -d --wait com619-postgres
 
-#      - name: Build and Package
-#        run: mvn clean deploy -f pom.xml
-
-      - name: Build and analyze
+      - name: Build analyze and package
         env:
           SONAR_TOKEN: ${{ secrets.SONAR_TOKEN }}
           SONAR_HOST_URL: ${{ secrets.SONAR_HOST_URL }}
-        run: mvn -B verify org.sonarsource.scanner.maven:sonar-maven-plugin:sonar -Dsonar.projectKey=404RecipeNotFound_COM619-Controller_441932f7-1cd8-4c10-8573-03781e0f3d8e -Dsonar.projectName='COM619-Controller' -Dsonar.qualitygate.wait=true -Dsonar.qualitygate.timeout=300
+        run: mvn -B verify org.sonarsource.scanner.maven:sonar-maven-plugin:sonar -Dsonar.projectKey=404RecipeNotFound_COM619-Controller_441932f7-1cd8-4c10-8573-03781e0f3d8e -Dsonar.projectName='COM619-Controller' -Dsonar.qualitygate.wait=true -Dsonar.qualitygate.timeout=300 -DskipTests
 
       - name: Retrieve SonarQube Issues
+        id: retrieve_sonar
         if: always()
         env:
           SONAR_TOKEN: ${{ secrets.SONAR_TOKEN }}
           SONAR_HOST_URL: ${{ secrets.SONAR_HOST_URL }}
           PROJECT_KEY: ${{ secrets.PROJECT_KEY }}
-        shell: bash
-        run: |
-          set -euo pipefail
+        run: bash scripts/retrieve-sonar-issues.sh
 
-          HTTP_CODE=$(curl -sS \
-            -o sonar-issues.json \
-            -w "%{http_code}" \
-            -u "${SONAR_TOKEN}:" \
-            "${SONAR_HOST_URL}/api/issues/search?componentKeys=${PROJECT_KEY}&resolved=false&ps=500")
-
-          echo "SonarQube HTTP status: $HTTP_CODE"
-
-          if [[ "$HTTP_CODE" != "200" ]]; then
-            echo "ERROR: SonarQube returned HTTP $HTTP_CODE"
-            head -c 1000 sonar-issues.json
-            exit 1
-          fi
-
-          if ! jq -e '.issues | type == "array"' sonar-issues.json >/dev/null; then
-            echo "ERROR: SonarQube response is not valid issue JSON"
-            head -c 1000 sonar-issues.json
-            exit 1
-          fi
-
-          echo "Retrieved $(jq '.issues | length' sonar-issues.json) issues."
-
-      - name: Create GitHub Issues
-        if: always()
+      - name: Create or Reopen GitHub Issues
+        if: always() && steps.retrieve_sonar.outcome == 'success'
         env:
-          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-        run: |
-          jq -c '.issues[]' sonar-issues.json | while IFS= read -r issue; do
-          
-              echo "DEBUG: Processing issue JSON:"
-              printf '%s\n' "$issue"
-          
-              SONAR_KEY=$(jq -r '.key' <<< "$issue")
-              MESSAGE=$(jq -r '.message' <<< "$issue")
-              SEVERITY=$(jq -r '.severity' <<< "$issue")
-              RULE=$(jq -r '.rule' <<< "$issue")
-              COMPONENT=$(jq -r '.component' <<< "$issue")
-              LINE=$(jq -r '.line // "Unknown"' <<< "$issue")
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: bash scripts/create-or-reopen-issues.sh
 
-            EXISTS=$(gh issue list \
-              --state all \
-              --search "$SONAR_KEY in:title" \
-              --json number \
-              --jq 'length')
+      - name: Close Resolved GitHub Issues
+        if: always() && steps.retrieve_sonar.outcome == 'success'
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: bash scripts/close-resolved-issues.sh
 
-            if [ "$EXISTS" -eq 0 ]; then
-              gh issue create \
-                --title "[SONAR:$SONAR_KEY] $MESSAGE" \
-                --label "sonarqube" \
-                --body "$(cat <<EOF
-          SonarQube detected a code issue.
-
-          **Issue Key**
-          $SONAR_KEY
-
-          **Severity**
-          $SEVERITY
-
-          **Rule**
-          $RULE
-
-          **Component**
-          $COMPONENT
-
-          **Line**
-          $LINE
-
-          ---
-          This issue was automatically generated from SonarQube.
-          EOF
-          )"
-
-              echo "Created GitHub issue for SonarQube issue $SONAR_KEY"
-            else
-              echo "GitHub issue already exists for SonarQube issue $SONAR_KEY"
-            fi
-
-          done
+      - name: Package
+        run: mvn -B deploy -f pom.xml
 
       - name: Stop PostgreSQL
         if: always()
         run: docker compose down com619-postgres
+
+      - name: Publish Test Results
+        if: always()
+        uses: dorny/test-reporter@v2
+        with:
+          name: Maven Test Results
+          path: '**/target/surefire-reports/TEST-*.xml'
+          reporter: java-junit
+          fail-on-error: false

@@ -7,6 +7,7 @@ import org.springframework.boot.SpringApplication;
 import org.springframework.boot.autoconfigure.SpringBootApplication;
 
 
+
 /**
  * Class allowing for SpringBoot startup
  *
@@ -16,18 +17,17 @@ import org.springframework.boot.autoconfigure.SpringBootApplication;
 @EnableEncryptableProperties
 public class Com619ControllerApplication {
 
+    static final Logger logger =
+            LoggerFactory.getLogger(Com619ControllerApplication.class);
+
     /**
      * The entry point of application.
      *
      * @param args the input arguments
      */
     public static void main(String[] args) {
-
-        final Logger logger =
-                LoggerFactory.getLogger(Com619ControllerApplication.class);
-
         SpringApplication.run(Com619ControllerApplication.class, args);
-        logger.info("Application started");
+        logger.info("Application Started");
     }
 
 }

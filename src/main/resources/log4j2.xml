@@ -11,8 +11,8 @@
         </Console>
 
         <RollingFile name="File"
-                     fileName="${LOG_DIR}/orders-api.log"
-                     filePattern="${LOG_DIR}/orders-api-%i.log.gz">
+                     fileName="${LOG_DIR}/404-recipe-not-found.log"
+                     filePattern="${LOG_DIR}/404-recipe-not-found-%i.log.gz">
             <PatternLayout pattern="${LOG_PATTERN}"/>
             <Policies>
                 <SizeBasedTriggeringPolicy size="10 MB"/>
