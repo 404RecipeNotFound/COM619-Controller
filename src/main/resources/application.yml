@@ -1,10 +1,10 @@
 spring:
   application:
-    name: orders-api
+    name: 404-recipe-not-found
   datasource:
     url: jdbc:postgresql://com619-postgres:5432/recipe
     username: postgres
-    password: ENC(xK1mLE204FQEGkNIJoU2Wo6zHCBJg9YYmpQNhTvox5zwMy3V11uFGBO1YHZlNnmR)
+    password: ENC(yHE5MiRdwgythIQ38BNWxGWgj/zqp2Avkh/8+ShsSoXtN/M0Q16yp0nDltmxzJHo)
   jpa:
     properties:
       hibernate:
@@ -30,13 +30,13 @@ management:
 
   endpoint:
     health:
-      show-details: never
+      show-details: always
 
   graphite:
     metrics:
       export:
         enabled: true
-        host: 100.125.94.39
+        host: ENC(aH+LobWznURn10TRRiBCeMKy+FnXlXq+R/pdQmEdqaS06HcFra9Nc9kt2mvXf4cg)
         port: 2003
         step: 10s
         protocol: plaintext

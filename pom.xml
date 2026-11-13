@@ -10,21 +10,14 @@
     </parent>
     <groupId>org.example.com619</groupId>
     <artifactId>com619-controller</artifactId>
-    <version>0.0.1-SNAPSHOT</version>
+    <version>1.0.0-SNAPSHOT</version>
     <name>com619-controller</name>
     <description>com619-controller</description>
-    <url/>
-    <licenses>
-        <license/>
-    </licenses>
-    <developers>
-        <developer/>
-    </developers>
     <scm>
-        <connection/>
-        <developerConnection/>
-        <tag/>
-        <url/>
+        <url>https://github.com/404RecipeNotFound/COM619-Controller</url>
+        <connection>scm:git:https://github.com/404RecipeNotFound/COM619-Controller.git</connection>
+        <developerConnection>scm:git:https://github.com/404RecipeNotFound/COM619-Controller.git</developerConnection>
+        <tag>HEAD</tag>
     </scm>
     <properties>
         <argLine></argLine>
@@ -139,11 +132,16 @@
             <scope>test</scope>
         </dependency>
         <dependency>
+            <groupId>org.postgresql</groupId>
+            <artifactId>postgresql</artifactId>
+            <scope>runtime</scope>
             <groupId>org.springframework.restdocs</groupId>
             <artifactId>spring-restdocs-mockmvc</artifactId>
             <scope>test</scope>
         </dependency>
         <dependency>
+            <groupId>org.springframework.boot</groupId>
+            <artifactId>spring-boot-starter-data-jpa</artifactId>
             <groupId>me.paulschwarz</groupId>
             <artifactId>springboot4-dotenv</artifactId>
             <version>5.1.0</version>
@@ -151,6 +149,8 @@
         </dependency>
         <dependency>
             <groupId>org.springframework.boot</groupId>
+            <artifactId>spring-boot-docker-compose</artifactId>
+            <scope>runtime</scope>
             <artifactId>spring-boot-starter-log4j2</artifactId>
         </dependency>
         <dependency>
@@ -164,19 +164,31 @@
             <version>2.0.0</version>
         </dependency>
         <dependency>
+            <groupId>io.micrometer</groupId>
+            <artifactId>micrometer-registry-graphite</artifactId>
+        </dependency>
+        <dependency>
             <groupId>org.springframework.boot</groupId>
             <artifactId>spring-boot-docker-compose</artifactId>
             <scope>runtime</scope>
+            <artifactId>spring-boot-starter-actuator</artifactId>
         </dependency>
         <dependency>
             <groupId>net.ttddyy.observation</groupId>
             <artifactId>datasource-micrometer-spring-boot</artifactId>
+            <groupId>com.github.ulisesbocchio</groupId>
+            <artifactId>jasypt-spring-boot-starter</artifactId>
+            <version>4.0.4</version>
         </dependency>
         <dependency>
             <groupId>org.example.com619</groupId>
             <artifactId>com619-webapp</artifactId>
             <version>1.0.0-SNAPSHOT</version>
             <type>war</type>
+            <groupId>me.paulschwarz</groupId>
+            <artifactId>springboot4-dotenv</artifactId>
+            <version>5.1.0</version>
+            <optional>true</optional>
         </dependency>
     </dependencies>
 
@@ -332,6 +344,7 @@
     <distributionManagement>
         <repository>
             <id>snapshots</id>
+            <url>http://100.125.94.39:8081/artifactory/com619-libs-snapshot</url>
             <url>http://100.125.94.39:8081/artifactory/com619-libs-snapshot-local</url>
         </repository>
     </distributionManagement>
