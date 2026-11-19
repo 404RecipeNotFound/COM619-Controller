@@ -69,3 +69,9 @@ jobs:
           path: '**/target/surefire-reports/TEST-*.xml'
           reporter: java-junit
           fail-on-error: false
+
+      - name: Build Docker Image
+        run: docker build --secret id=maven_settings,src="/usr/share/maven/conf/settings.xml" -t com619-controller . --no-cache
+
+      - name: Start Up App
+        run: docker compose up -d
