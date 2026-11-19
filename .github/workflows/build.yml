@@ -24,6 +24,9 @@ jobs:
           java-version: 21
           distribution: 'zulu' # Alternative distribution options are available.
 
+      - name: Stop Containers
+        run: docker compose stop --timeout 30 com619-postgres com619-controller
+
       - name: Start PostgreSQL
         run: docker compose up -d --wait com619-postgres
 
