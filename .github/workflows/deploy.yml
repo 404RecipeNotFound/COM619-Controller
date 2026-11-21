@@ -13,8 +13,13 @@ jobs:
       POSTGRES_PASSWORD: ${{secrets.POSTGRES_PASSWORD}}
 
     steps:
+      - name: Checkout Repository
+        uses: actions/checkout@34e114876b0b11c390a56381ad16ebd13914f8d5 # v4.3.1
+        with:
+          fetch-depth: 0
+
       - name: Setup Build Environment
-        uses: ./.github/actions/environment-setup
+        uses: ./.github/actions/java-setup
 
       - name: Stop Containers
         run: docker compose stop --timeout 30 com619-postgres com619-controller
