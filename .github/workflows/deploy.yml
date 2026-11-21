@@ -21,11 +21,8 @@ jobs:
       - name: Setup Build Environment
         uses: ./.github/actions/java-setup
 
-      - name: Stop Containers
-        run: docker compose stop --timeout 30 com619-postgres com619-controller
-
-      - name: Start PostgreSQL
-        run: docker compose up -d --wait com619-postgres
+      - name: Setup containers
+        uses: ./.github/actions/container-setup
 
       - name: Deploy to Artifactory
         run: mvn -B deploy -f pom.xml
