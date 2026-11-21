@@ -1,0 +1,30 @@
+
+name: Pipeline
+
+on:
+  push:
+  pull_request:
+
+permissions:
+  contents: read
+  issues: write
+
+jobs:
+
+  build:
+    name: Build
+    uses: ./.github/workflows/build.yml
+    secrets: inherit
+
+  sonarqube:
+    name: Sonarqube
+    needs: build
+    uses: ./.github/workflows/sonarqube.yml
+    secrets: inherit
+
+  deploy:
+    name: Deploy
+    needs: sonarqube
+    if: github.event_name == 'push'
+    uses: ./.github/workflows/deploy.yml
+    secrets: inherit

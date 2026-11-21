@@ -1,0 +1,36 @@
+name: Deploy
+
+on:
+  workflow_call:
+
+jobs:
+  build:
+    name: Deploy
+    runs-on: self-hosted
+
+    env:
+      JASYPT_ENCRYPTOR_PASSWORD: ${{ secrets.JASYPT_ENCRYPTOR_PASSWORD }}
+      POSTGRES_PASSWORD: ${{secrets.POSTGRES_PASSWORD}}
+
+    steps:
+      - name: Setup Build Environment
+        uses: ./.github/actions/environment-setup
+
+      - name: Stop Containers
+        run: docker compose stop --timeout 30 com619-postgres com619-controller
+
+      - name: Start PostgreSQL
+        run: docker compose up -d --wait com619-postgres
+
+      - name: Deploy to Artifactory
+        run: mvn -B deploy -f pom.xml
+
+      - name: Stop PostgreSQL
+        if: always()
+        run: docker compose down com619-postgres
+
+      - name: Build Docker Image
+        run: docker build --secret id=maven_settings,src="/usr/share/maven/conf/settings.xml" -t com619-controller . --no-cache
+
+      - name: Start Up App
+        run: docker compose up -d

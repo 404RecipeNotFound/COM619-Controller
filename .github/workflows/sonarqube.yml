@@ -1,0 +1,45 @@
+name: Sonarqube
+
+on:
+  workflow_call:
+
+
+jobs:
+  build:
+    name: Sonarqube Analysis
+    runs-on: self-hosted
+
+    env:
+      JASYPT_ENCRYPTOR_PASSWORD: ${{ secrets.JASYPT_ENCRYPTOR_PASSWORD }}
+      POSTGRES_PASSWORD: ${{secrets.POSTGRES_PASSWORD}}
+
+    steps:
+      - name: Setup Build Environment
+        uses: ./.github/actions/environment-setup
+
+      - name: Build analyze and package
+        env:
+          SONAR_TOKEN: ${{ secrets.SONAR_TOKEN }}
+          SONAR_HOST_URL: ${{ secrets.SONAR_HOST_URL }}
+        run: mvn -B verify org.sonarsource.scanner.maven:sonar-maven-plugin:sonar -Dsonar.projectKey=404RecipeNotFound_COM619-Controller_441932f7-1cd8-4c10-8573-03781e0f3d8e -Dsonar.projectName='COM619-Controller' -Dsonar.qualitygate.wait=true -Dsonar.qualitygate.timeout=300 -DskipTests
+
+      - name: Retrieve SonarQube Issues
+        id: retrieve_sonar
+        if: always()
+        env:
+          SONAR_TOKEN: ${{ secrets.SONAR_TOKEN }}
+          SONAR_HOST_URL: ${{ secrets.SONAR_HOST_URL }}
+          PROJECT_KEY: ${{ secrets.PROJECT_KEY }}
+        run: bash scripts/retrieve-sonar-issues.sh
+
+      - name: Create or Reopen GitHub Issues
+        if: always() && steps.retrieve_sonar.outcome == 'success'
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: bash scripts/create-or-reopen-issues.sh
+
+      - name: Close Resolved GitHub Issues
+        if: always() && steps.retrieve_sonar.outcome == 'success'
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: bash scripts/close-resolved-issues.sh
