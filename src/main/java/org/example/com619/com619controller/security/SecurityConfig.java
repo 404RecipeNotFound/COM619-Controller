@@ -84,6 +84,7 @@ public class SecurityConfig {
                         .requestMatchers(
                                 "/recipe/signup",
                                 "/recipe/login",
+                                "/recipe/logout",
                                 "/recipe/csrf",
                                 "/recipe/up")
                         .permitAll()

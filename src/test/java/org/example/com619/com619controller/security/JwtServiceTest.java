@@ -74,4 +74,15 @@ class JwtServiceTest {
 
         assertThrows(IllegalArgumentException.class, () -> new JwtService(weakSecret, 15, false));
     }
+
+    @Test
+    void clearCookieExpiresTheHttpOnlyAuthCookie() {
+        var cookie = jwtService.clearAuthCookie();
+
+        assertEquals(JwtService.AUTH_COOKIE_NAME, cookie.getName());
+        assertEquals("", cookie.getValue());
+        assertEquals(0, cookie.getMaxAge().getSeconds());
+        assertTrue(cookie.isHttpOnly());
+        assertTrue(cookie.isSecure());
+    }
 }

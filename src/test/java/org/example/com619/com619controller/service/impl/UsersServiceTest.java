@@ -13,6 +13,16 @@ import static org.mockito.Mockito.*;
 class UsersServiceTest {
 
     @Test
+    void newUsersReceiveDistinctUuidsAndDatabaseGeneratedIds() {
+        Users firstUser = new Users();
+        Users secondUser = new Users();
+
+        assertNull(firstUser.getId());
+        assertNotNull(firstUser.getUuid());
+        assertNotEquals(firstUser.getUuid(), secondUser.getUuid());
+    }
+
+    @Test
     void createUserStoresEncodedPassword() {
         UsersRepository usersRepository = mock(UsersRepository.class);
         var passwordEncoder = new BCryptPasswordEncoder();

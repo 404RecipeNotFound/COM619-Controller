@@ -50,6 +50,7 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
         }
         return path.equals("/recipe/signup")
                 || path.equals("/recipe/login")
+                || path.equals("/recipe/logout")
                 || path.equals("/recipe/csrf")
                 || path.equals("/recipe/up");
     }

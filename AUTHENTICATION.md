@@ -5,15 +5,13 @@ This guide describes the JWT login flow provided by the API and how the webpage 
 ## What happens behind the scenes
 
 1. A browser obtains a CSRF token before sending a state-changing request.
-2. Signup validates the username, email, and password, hashes the password with BCrypt, and stores the user in PostgreSQL. Signup does not sign the user in automatically.
-3. Login verifies the supplied username and password against the stored BCrypt hash.
+2. Signup validates the distinct username, email, and password fields, hashes the password with BCrypt, and stores the user in PostgreSQL. Signup does not sign the user in automatically.
+3. Login verifies the supplied username and password against the stored BCrypt hash; the email address is not used as the login username.
 4. On successful login, the API signs a short-lived JWT and returns it in a `Set-Cookie` header. The browser stores and sends the cookie automatically; JavaScript cannot read it because it is `HttpOnly`.
 5. On protected API requests, Spring Security reads the cookie, verifies the JWT signature and expiry, and loads the user from the database. No server-side login session is created.
 6. Spring Security checks the CSRF token on state-changing requests. This is still needed because browsers attach cookies automatically.
 
-The JWT lifetime defaults to 15 minutes. There is no refresh token, logout endpoint, password-reset flow, or server-side revocation in this version. Once a token expires, the user must log in again. Rotating the signing key also invalidates all outstanding tokens.
-
-Because there is no logout endpoint, the frontend cannot immediately clear the HttpOnly authentication cookie. A “sign out” UI can clear the local signed-in state, but the cookie remains usable until it expires. If immediate logout is required, add a server endpoint that expires the cookie and agree whether token revocation is needed.
+The JWT lifetime defaults to 15 minutes. There is no refresh token, password-reset flow, or server-side revocation in this version. Once a token expires, the user must log in again. `POST /recipe/logout` expires the browser cookie; it does not revoke a copied token, which remains valid until expiry. Rotating the signing key also invalidates all outstanding tokens.
 
 ## Frontend flow
 
@@ -100,14 +98,14 @@ const response = await fetch("/recipe/me", {
 });
 
 if (response.status === 200) {
-  const { username } = await response.json();
+  const { username, email } = await response.json();
   // Render the signed-in state.
 } else if (response.status === 401) {
   // No valid login; render the signed-out state or ask the user to log in.
 }
 ```
 
-The success response is `{ "username": "alice" }`. A protected request with a missing or invalid/expired JWT returns `401`. A `403` on a POST usually means the CSRF header was missing or did not match the CSRF cookie; obtain a fresh token from `GET /recipe/csrf` and retry only if appropriate.
+The success response is `{ "username": "alice", "email": "alice@example.com" }`. A protected request with a missing or invalid/expired JWT returns `401`. A `403` on a POST usually means the CSRF header was missing or did not match the CSRF cookie; obtain a fresh token from `GET /recipe/csrf` and retry only if appropriate.
 
 ## Endpoint access
 
@@ -116,7 +114,8 @@ The success response is `{ "username": "alice" }`. A protected request with a mi
 | `GET /recipe/csrf`            | Public                 | Returns a CSRF token and sets the CSRF cookie |
 | `POST /recipe/signup`         | Public + CSRF required | Creates an account; does not log in           |
 | `POST /recipe/login`          | Public + CSRF required | Sets the HttpOnly JWT cookie on success       |
-| `GET /recipe/me`              | Authenticated          | Returns the current username                  |
+| `POST /recipe/logout`         | Public + CSRF required | Expires the HttpOnly JWT cookie                |
+| `GET /recipe/me`              | Authenticated          | Returns the current username and email        |
 | Other `/recipe/**` API routes | Authenticated          | Send the browser-managed cookie               |
 | `GET /recipe/up`              | Public                 | Existing status endpoint                      |
 | `GET /actuator/health`        | Public                 | Health check                                  |

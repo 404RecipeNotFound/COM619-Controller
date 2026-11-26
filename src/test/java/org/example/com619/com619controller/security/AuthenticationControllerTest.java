@@ -1,5 +1,7 @@
 package org.example.com619.com619controller.security;
 
+import org.example.com619.com619controller.entity.Users;
+import org.example.com619.com619controller.repository.UsersRepository;
 import org.junit.jupiter.api.Test;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.HttpStatus;
@@ -7,7 +9,10 @@ import org.springframework.mock.web.MockHttpServletResponse;
 import org.springframework.security.authentication.AuthenticationManager;
 import org.springframework.security.authentication.BadCredentialsException;
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
+import org.springframework.security.core.Authentication;
 import org.springframework.security.core.userdetails.User;
+
+import java.util.Optional;
 
 import static org.junit.jupiter.api.Assertions.*;
 import static org.mockito.ArgumentMatchers.any;
@@ -17,8 +22,9 @@ class AuthenticationControllerTest {
 
     private final AuthenticationManager authenticationManager = mock(AuthenticationManager.class);
     private final JwtService jwtService = mock(JwtService.class);
+    private final UsersRepository usersRepository = mock(UsersRepository.class);
     private final AuthenticationController controller =
-            new AuthenticationController(authenticationManager, jwtService);
+            new AuthenticationController(authenticationManager, jwtService, usersRepository);
 
     @Test
     void successfulLoginSetsAuthenticationCookieWithoutReturningTokenInBody() {
@@ -66,5 +72,21 @@ class AuthenticationControllerTest {
 
         assertEquals(HttpStatus.BAD_REQUEST, response.getStatusCode());
         verifyNoInteractions(authenticationManager, jwtService);
+    }
+
+    @Test
+    void currentUserReturnsDistinctUsernameAndEmail() {
+        var user = new Users();
+        user.setUsername("recipe-user");
+        user.setEmail("recipe-user@example.test");
+        when(usersRepository.findByUsername("recipe-user")).thenReturn(Optional.of(user));
+        Authentication authentication = mock(Authentication.class);
+        when(authentication.getName()).thenReturn("recipe-user");
+
+        var response = controller.currentUser(authentication);
+
+        assertEquals(HttpStatus.OK, response.getStatusCode());
+        assertEquals("recipe-user", response.getBody().username());
+        assertEquals("recipe-user@example.test", response.getBody().email());
     }
 }

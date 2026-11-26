@@ -29,4 +29,19 @@
         <addUniqueConstraint tableName="users" schemaName="recipe" columnNames="email"
                              constraintName="uq_users_email"/>
     </changeSet>
+
+    <changeSet id="2" author="COM619">
+        <addColumn tableName="users" schemaName="recipe">
+            <column name="id" type="INTEGER" autoIncrement="true" startWith="1" incrementBy="1">
+                <constraints nullable="false"/>
+            </column>
+        </addColumn>
+        <dropPrimaryKey tableName="users" schemaName="recipe" constraintName="pk_users"/>
+        <renameColumn tableName="users" schemaName="recipe"
+                      oldColumnName="user_id" newColumnName="uuid" columnDataType="UUID"/>
+        <addPrimaryKey tableName="users" schemaName="recipe" columnNames="id"
+                       constraintName="pk_users"/>
+        <addUniqueConstraint tableName="users" schemaName="recipe" columnNames="uuid"
+                             constraintName="uq_users_uuid"/>
+    </changeSet>
 </databaseChangeLog>

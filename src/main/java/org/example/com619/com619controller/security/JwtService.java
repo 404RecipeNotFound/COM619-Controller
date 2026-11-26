@@ -71,6 +71,16 @@ public class JwtService {
                 .build();
     }
 
+    public ResponseCookie clearAuthCookie() {
+        return ResponseCookie.from(AUTH_COOKIE_NAME, "")
+                .httpOnly(true)
+                .secure(cookieSecure)
+                .sameSite("Lax")
+                .path("/")
+                .maxAge(Duration.ZERO)
+                .build();
+    }
+
     private Jws<Claims> parseToken(String token) {
         return Jwts.parser()
                 .verifyWith(signingKey)

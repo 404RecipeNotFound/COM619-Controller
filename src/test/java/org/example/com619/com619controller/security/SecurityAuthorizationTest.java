@@ -2,7 +2,9 @@ package org.example.com619.com619controller.security;
 
 import jakarta.servlet.http.Cookie;
 import org.example.com619.com619controller.Com619RestController;
+import org.example.com619.com619controller.entity.Users;
 import org.example.com619.com619controller.metrics.TestMetric;
+import org.example.com619.com619controller.repository.UsersRepository;
 import org.example.com619.com619controller.service.impl.UsersService;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -20,6 +22,7 @@ import org.springframework.test.web.servlet.MockMvc;
 
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.*;
+import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.*;
@@ -42,6 +45,9 @@ class SecurityAuthorizationTest {
 
     @MockitoBean
     private UsersService usersService;
+
+    @MockitoBean
+    private UsersRepository usersRepository;
 
     @MockitoBean
     private TestMetric testMetric;
@@ -103,6 +109,27 @@ class SecurityAuthorizationTest {
     }
 
     @Test
+    void logoutExpiresAuthenticationCookieAndRequiresCsrf() throws Exception {
+        var csrfResult = mockMvc.perform(get("/recipe/csrf")).andReturn();
+        Cookie csrfCookie = csrfResult.getResponse().getCookie("XSRF-TOKEN");
+        when(jwtService.clearAuthCookie()).thenReturn(
+                ResponseCookie.from(JwtService.AUTH_COOKIE_NAME, "")
+                        .httpOnly(true).secure(true).sameSite("Lax").path("/").maxAge(0).build());
+
+        mockMvc.perform(post("/recipe/logout")
+                        .cookie(csrfCookie)
+                        .header("X-XSRF-TOKEN", csrfCookie.getValue()))
+                .andExpect(status().isNoContent())
+                .andExpect(header().string(HttpHeaders.SET_COOKIE,
+                        org.hamcrest.Matchers.containsString("AUTH_TOKEN=")))
+                .andExpect(header().string(HttpHeaders.SET_COOKIE,
+                        org.hamcrest.Matchers.containsString("Max-Age=0")));
+
+        mockMvc.perform(post("/recipe/logout"))
+                .andExpect(status().isForbidden());
+    }
+
+    @Test
     void applicationEndpointRequiresAuthentication() throws Exception {
         mockMvc.perform(get("/recipe/test"))
                 .andExpect(status().isUnauthorized());
@@ -117,11 +144,16 @@ class SecurityAuthorizationTest {
         when(jwtService.extractUsername("valid-token")).thenReturn("recipe-user");
         when(userDetailsService.loadUserByUsername("recipe-user")).thenReturn(user);
         when(jwtService.isTokenValid("valid-token", user)).thenReturn(true);
+        var databaseUser = new Users();
+        databaseUser.setUsername("recipe-user");
+        databaseUser.setEmail("recipe-user@example.test");
+        when(usersRepository.findByUsername("recipe-user")).thenReturn(java.util.Optional.of(databaseUser));
 
         mockMvc.perform(get("/recipe/me")
                         .cookie(new Cookie(JwtService.AUTH_COOKIE_NAME, "valid-token")))
                 .andExpect(status().isOk())
-                .andExpect(jsonPath("$.username").value("recipe-user"));
+                .andExpect(jsonPath("$.username").value("recipe-user"))
+                .andExpect(jsonPath("$.email").value("recipe-user@example.test"));
 
         mockMvc.perform(get("/recipe/test")
                         .cookie(new Cookie(JwtService.AUTH_COOKIE_NAME, "valid-token")))
@@ -135,7 +167,7 @@ class SecurityAuthorizationTest {
         Cookie csrfCookie = csrfResult.getResponse().getCookie("XSRF-TOKEN");
         String csrfToken = csrfCookie.getValue();
         when(usersService.validUniqueUser("recipe-user")).thenReturn(true);
-        when(usersService.validUniqueEmail("recipe-user@example.test")).thenReturn(true);
+        when(usersService.validUniqueEmail("distinct@example.test")).thenReturn(true);
 
         mockMvc.perform(post("/recipe/signup")
                         .cookie(csrfCookie)
@@ -145,11 +177,14 @@ class SecurityAuthorizationTest {
                                 {
                                   "username": "recipe-user",
                                   "password": "StrongPass1",
-                                  "emailAddress": "recipe-user@example.test"
+                                  "emailAddress": "distinct@example.test"
                                 }
                                 """))
                 .andExpect(status().isOk());
 
-        verify(usersService).createUser(any());
+        var savedUser = org.mockito.ArgumentCaptor.forClass(Users.class);
+        verify(usersService).createUser(savedUser.capture());
+        assertEquals("recipe-user", savedUser.getValue().getUsername());
+        assertEquals("distinct@example.test", savedUser.getValue().getEmail());
     }
 }
