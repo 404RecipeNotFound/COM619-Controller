@@ -9,6 +9,9 @@ services:
       - 'APP_JWT_SECRET=${APP_JWT_SECRET:?Set APP_JWT_SECRET to the Base64 output of openssl rand -base64 32}'
       - 'APP_JWT_EXPIRATION_MINUTES=${APP_JWT_EXPIRATION_MINUTES:-15}'
       - 'APP_JWT_COOKIE_SECURE=${APP_JWT_COOKIE_SECURE:-true}'
+    depends_on:
+      com619-postgres:
+        condition: service_healthy
     restart: unless-stopped
     networks:
       - 404-recipes-not-found
@@ -23,6 +26,11 @@ services:
       - 'POSTGRES_USER=postgres'
     ports:
       - "5430:5432"
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U \"$${POSTGRES_USER}\" -d \"$${POSTGRES_DB}\""]
+      interval: 5s
+      timeout: 5s
+      retries: 10
     networks:
       - github-network
       - 404-recipes-not-found

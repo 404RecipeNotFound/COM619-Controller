@@ -44,4 +44,306 @@
         <addUniqueConstraint tableName="users" schemaName="recipe" columnNames="uuid"
                              constraintName="uq_users_uuid"/>
     </changeSet>
+
+    <changeSet id="3" author="COM619">
+        <renameColumn tableName="users" schemaName="recipe"
+                      oldColumnName="password" newColumnName="password_hash"
+                      columnDataType="VARCHAR"/>
+        <addColumn tableName="users" schemaName="recipe">
+            <column name="profile_id" type="INTEGER"/>
+            <column name="created_at" type="TIMESTAMP" defaultValueComputed="CURRENT_TIMESTAMP">
+                <constraints nullable="false"/>
+            </column>
+        </addColumn>
+
+        <createTable tableName="profiles" schemaName="recipe">
+            <column name="id" type="INTEGER" autoIncrement="true">
+                <constraints primaryKey="true" primaryKeyName="pk_profiles" nullable="false"/>
+            </column>
+            <column name="uuid" type="UUID" defaultValueComputed="gen_random_uuid()">
+                <constraints nullable="false" unique="true" uniqueConstraintName="uq_profiles_uuid"/>
+            </column>
+            <column name="first_name" type="VARCHAR">
+                <constraints nullable="false"/>
+            </column>
+            <column name="surname" type="VARCHAR">
+                <constraints nullable="false"/>
+            </column>
+            <column name="profile_picture_thumbnail" type="BYTEA"/>
+            <column name="created_at" type="TIMESTAMP" defaultValueComputed="CURRENT_TIMESTAMP">
+                <constraints nullable="false"/>
+            </column>
+        </createTable>
+        <addUniqueConstraint tableName="users" schemaName="recipe" columnNames="profile_id"
+                             constraintName="uq_users_profile_id"/>
+        <addForeignKeyConstraint baseTableName="users" baseTableSchemaName="recipe"
+                                 baseColumnNames="profile_id" referencedTableName="profiles"
+                                 referencedTableSchemaName="recipe" referencedColumnNames="id"
+                                 constraintName="fk_users_profile"/>
+
+        <createTable tableName="ingredients" schemaName="recipe">
+            <column name="id" type="INTEGER" autoIncrement="true">
+                <constraints primaryKey="true" primaryKeyName="pk_ingredients" nullable="false"/>
+            </column>
+            <column name="uuid" type="UUID" defaultValueComputed="gen_random_uuid()">
+                <constraints nullable="false" unique="true" uniqueConstraintName="uq_ingredients_uuid"/>
+            </column>
+            <column name="name" type="VARCHAR">
+                <constraints nullable="false"/>
+            </column>
+            <column name="description" type="TEXT"/>
+        </createTable>
+
+        <createTable tableName="preference_types" schemaName="recipe">
+            <column name="id" type="INTEGER" autoIncrement="true">
+                <constraints primaryKey="true" primaryKeyName="pk_preference_types" nullable="false"/>
+            </column>
+            <column name="uuid" type="UUID" defaultValueComputed="gen_random_uuid()">
+                <constraints nullable="false" unique="true" uniqueConstraintName="uq_preference_types_uuid"/>
+            </column>
+            <column name="name" type="VARCHAR">
+                <constraints nullable="false" unique="true" uniqueConstraintName="uq_preference_types_name"/>
+            </column>
+            <column name="description" type="TEXT"/>
+        </createTable>
+
+        <createTable tableName="preference_values" schemaName="recipe">
+            <column name="id" type="INTEGER" autoIncrement="true">
+                <constraints primaryKey="true" primaryKeyName="pk_preference_values" nullable="false"/>
+            </column>
+            <column name="uuid" type="UUID" defaultValueComputed="gen_random_uuid()">
+                <constraints nullable="false" unique="true" uniqueConstraintName="uq_preference_values_uuid"/>
+            </column>
+            <column name="type_id" type="INTEGER">
+                <constraints nullable="false"/>
+            </column>
+            <column name="value" type="VARCHAR">
+                <constraints nullable="false"/>
+            </column>
+        </createTable>
+        <addForeignKeyConstraint baseTableName="preference_values" baseTableSchemaName="recipe"
+                                 baseColumnNames="type_id" referencedTableName="preference_types"
+                                 referencedTableSchemaName="recipe" referencedColumnNames="id"
+                                 constraintName="fk_preference_values_type"/>
+
+        <createTable tableName="profile_preferences" schemaName="recipe">
+            <column name="id" type="INTEGER" autoIncrement="true">
+                <constraints primaryKey="true" primaryKeyName="pk_profile_preferences" nullable="false"/>
+            </column>
+            <column name="uuid" type="UUID" defaultValueComputed="gen_random_uuid()">
+                <constraints nullable="false" unique="true" uniqueConstraintName="uq_profile_preferences_uuid"/>
+            </column>
+            <column name="profile_id" type="INTEGER">
+                <constraints nullable="false"/>
+            </column>
+            <column name="preference_type_id" type="INTEGER">
+                <constraints nullable="false"/>
+            </column>
+            <column name="preference_value_id" type="INTEGER">
+                <constraints nullable="false"/>
+            </column>
+        </createTable>
+        <addUniqueConstraint tableName="profile_preferences" schemaName="recipe"
+                             columnNames="profile_id, preference_type_id"
+                             constraintName="uq_profile_preference_type"/>
+        <addForeignKeyConstraint baseTableName="profile_preferences" baseTableSchemaName="recipe"
+                                 baseColumnNames="profile_id" referencedTableName="profiles"
+                                 referencedTableSchemaName="recipe" referencedColumnNames="id"
+                                 constraintName="fk_profile_preferences_profile"/>
+        <addForeignKeyConstraint baseTableName="profile_preferences" baseTableSchemaName="recipe"
+                                 baseColumnNames="preference_type_id" referencedTableName="preference_types"
+                                 referencedTableSchemaName="recipe" referencedColumnNames="id"
+                                 constraintName="fk_profile_preferences_type"/>
+        <addForeignKeyConstraint baseTableName="profile_preferences" baseTableSchemaName="recipe"
+                                 baseColumnNames="preference_value_id" referencedTableName="preference_values"
+                                 referencedTableSchemaName="recipe" referencedColumnNames="id"
+                                 constraintName="fk_profile_preferences_value"/>
+
+        <createTable tableName="recipes" schemaName="recipe">
+            <column name="id" type="INTEGER" autoIncrement="true">
+                <constraints primaryKey="true" primaryKeyName="pk_recipes" nullable="false"/>
+            </column>
+            <column name="uuid" type="UUID" defaultValueComputed="gen_random_uuid()">
+                <constraints nullable="false" unique="true" uniqueConstraintName="uq_recipes_uuid"/>
+            </column>
+            <column name="created_by_profile_id" type="INTEGER">
+                <constraints nullable="false"/>
+            </column>
+            <column name="title" type="TEXT">
+                <constraints nullable="false"/>
+            </column>
+            <column name="description" type="TEXT"/>
+            <column name="time_to_cook" type="DOUBLE PRECISION"/>
+            <column name="preparation_time" type="DOUBLE PRECISION"/>
+            <column name="is_public" type="BOOLEAN" defaultValueBoolean="true">
+                <constraints nullable="false"/>
+            </column>
+            <column name="created_at" type="TIMESTAMP" defaultValueComputed="CURRENT_TIMESTAMP">
+                <constraints nullable="false"/>
+            </column>
+        </createTable>
+        <addForeignKeyConstraint baseTableName="recipes" baseTableSchemaName="recipe"
+                                 baseColumnNames="created_by_profile_id" referencedTableName="profiles"
+                                 referencedTableSchemaName="recipe" referencedColumnNames="id"
+                                 constraintName="fk_recipes_profile"/>
+
+        <createTable tableName="recipe_ingredients" schemaName="recipe">
+            <column name="id" type="INTEGER" autoIncrement="true">
+                <constraints primaryKey="true" primaryKeyName="pk_recipe_ingredients" nullable="false"/>
+            </column>
+            <column name="uuid" type="UUID" defaultValueComputed="gen_random_uuid()">
+                <constraints nullable="false" unique="true" uniqueConstraintName="uq_recipe_ingredients_uuid"/>
+            </column>
+            <column name="recipe_id" type="INTEGER">
+                <constraints nullable="false"/>
+            </column>
+            <column name="ingredient_id" type="INTEGER">
+                <constraints nullable="false"/>
+            </column>
+        </createTable>
+        <addUniqueConstraint tableName="recipe_ingredients" schemaName="recipe"
+                             columnNames="recipe_id, ingredient_id" constraintName="uq_recipe_ingredient"/>
+        <addForeignKeyConstraint baseTableName="recipe_ingredients" baseTableSchemaName="recipe"
+                                 baseColumnNames="recipe_id" referencedTableName="recipes"
+                                 referencedTableSchemaName="recipe" referencedColumnNames="id"
+                                 constraintName="fk_recipe_ingredients_recipe"/>
+        <addForeignKeyConstraint baseTableName="recipe_ingredients" baseTableSchemaName="recipe"
+                                 baseColumnNames="ingredient_id" referencedTableName="ingredients"
+                                 referencedTableSchemaName="recipe" referencedColumnNames="id"
+                                 constraintName="fk_recipe_ingredients_ingredient"/>
+
+        <createTable tableName="recipe_steps" schemaName="recipe">
+            <column name="id" type="INTEGER" autoIncrement="true">
+                <constraints primaryKey="true" primaryKeyName="pk_recipe_steps" nullable="false"/>
+            </column>
+            <column name="uuid" type="UUID" defaultValueComputed="gen_random_uuid()">
+                <constraints nullable="false" unique="true" uniqueConstraintName="uq_recipe_steps_uuid"/>
+            </column>
+            <column name="recipe_id" type="INTEGER">
+                <constraints nullable="false"/>
+            </column>
+            <column name="instruction" type="TEXT">
+                <constraints nullable="false"/>
+            </column>
+            <column name="order_id" type="INTEGER">
+                <constraints nullable="false"/>
+            </column>
+        </createTable>
+        <addUniqueConstraint tableName="recipe_steps" schemaName="recipe"
+                             columnNames="recipe_id, order_id" constraintName="uq_recipe_step_order"/>
+        <addForeignKeyConstraint baseTableName="recipe_steps" baseTableSchemaName="recipe"
+                                 baseColumnNames="recipe_id" referencedTableName="recipes"
+                                 referencedTableSchemaName="recipe" referencedColumnNames="id"
+                                 constraintName="fk_recipe_steps_recipe"/>
+
+        <createTable tableName="recipe_photos" schemaName="recipe">
+            <column name="id" type="INTEGER" autoIncrement="true">
+                <constraints primaryKey="true" primaryKeyName="pk_recipe_photos" nullable="false"/>
+            </column>
+            <column name="uuid" type="UUID" defaultValueComputed="gen_random_uuid()">
+                <constraints nullable="false" unique="true" uniqueConstraintName="uq_recipe_photos_uuid"/>
+            </column>
+            <column name="recipe_id" type="INTEGER">
+                <constraints nullable="false"/>
+            </column>
+            <column name="image_data" type="BYTEA">
+                <constraints nullable="false"/>
+            </column>
+            <column name="order_id" type="INTEGER">
+                <constraints nullable="false"/>
+            </column>
+            <column name="created_at" type="TIMESTAMP" defaultValueComputed="CURRENT_TIMESTAMP">
+                <constraints nullable="false"/>
+            </column>
+        </createTable>
+        <addUniqueConstraint tableName="recipe_photos" schemaName="recipe"
+                             columnNames="recipe_id, order_id" constraintName="uq_recipe_photo_order"/>
+        <addForeignKeyConstraint baseTableName="recipe_photos" baseTableSchemaName="recipe"
+                                 baseColumnNames="recipe_id" referencedTableName="recipes"
+                                 referencedTableSchemaName="recipe" referencedColumnNames="id"
+                                 constraintName="fk_recipe_photos_recipe"/>
+
+        <createTable tableName="reactions" schemaName="recipe">
+            <column name="id" type="INTEGER" autoIncrement="true">
+                <constraints primaryKey="true" primaryKeyName="pk_reactions" nullable="false"/>
+            </column>
+            <column name="uuid" type="UUID" defaultValueComputed="gen_random_uuid()">
+                <constraints nullable="false" unique="true" uniqueConstraintName="uq_reactions_uuid"/>
+            </column>
+            <column name="name" type="VARCHAR">
+                <constraints nullable="false" unique="true" uniqueConstraintName="uq_reactions_name"/>
+            </column>
+            <column name="description" type="TEXT"/>
+            <column name="weighting" type="INTEGER" defaultValueNumeric="1">
+                <constraints nullable="false"/>
+            </column>
+        </createTable>
+
+        <createTable tableName="recipe_comments" schemaName="recipe">
+            <column name="id" type="INTEGER" autoIncrement="true">
+                <constraints primaryKey="true" primaryKeyName="pk_recipe_comments" nullable="false"/>
+            </column>
+            <column name="uuid" type="UUID" defaultValueComputed="gen_random_uuid()">
+                <constraints nullable="false" unique="true" uniqueConstraintName="uq_recipe_comments_uuid"/>
+            </column>
+            <column name="recipe_id" type="INTEGER">
+                <constraints nullable="false"/>
+            </column>
+            <column name="created_by_profile_id" type="INTEGER">
+                <constraints nullable="false"/>
+            </column>
+            <column name="value" type="TEXT">
+                <constraints nullable="false"/>
+            </column>
+            <column name="is_pinned" type="BOOLEAN" defaultValueBoolean="false">
+                <constraints nullable="false"/>
+            </column>
+            <column name="created_at" type="TIMESTAMP" defaultValueComputed="CURRENT_TIMESTAMP">
+                <constraints nullable="false"/>
+            </column>
+            <column name="last_modified" type="TIMESTAMP" defaultValueComputed="CURRENT_TIMESTAMP">
+                <constraints nullable="false"/>
+            </column>
+        </createTable>
+        <addForeignKeyConstraint baseTableName="recipe_comments" baseTableSchemaName="recipe"
+                                 baseColumnNames="recipe_id" referencedTableName="recipes"
+                                 referencedTableSchemaName="recipe" referencedColumnNames="id"
+                                 constraintName="fk_recipe_comments_recipe"/>
+        <addForeignKeyConstraint baseTableName="recipe_comments" baseTableSchemaName="recipe"
+                                 baseColumnNames="created_by_profile_id" referencedTableName="profiles"
+                                 referencedTableSchemaName="recipe" referencedColumnNames="id"
+                                 constraintName="fk_recipe_comments_profile"/>
+
+        <createTable tableName="recipe_reactions" schemaName="recipe">
+            <column name="id" type="INTEGER" autoIncrement="true">
+                <constraints primaryKey="true" primaryKeyName="pk_recipe_reactions" nullable="false"/>
+            </column>
+            <column name="uuid" type="UUID" defaultValueComputed="gen_random_uuid()">
+                <constraints nullable="false" unique="true" uniqueConstraintName="uq_recipe_reactions_uuid"/>
+            </column>
+            <column name="recipe_id" type="INTEGER">
+                <constraints nullable="false"/>
+            </column>
+            <column name="profile_id" type="INTEGER">
+                <constraints nullable="false"/>
+            </column>
+            <column name="reaction_id" type="INTEGER">
+                <constraints nullable="false"/>
+            </column>
+        </createTable>
+        <addUniqueConstraint tableName="recipe_reactions" schemaName="recipe"
+                             columnNames="recipe_id, profile_id" constraintName="uq_recipe_profile_reaction"/>
+        <addForeignKeyConstraint baseTableName="recipe_reactions" baseTableSchemaName="recipe"
+                                 baseColumnNames="recipe_id" referencedTableName="recipes"
+                                 referencedTableSchemaName="recipe" referencedColumnNames="id"
+                                 constraintName="fk_recipe_reactions_recipe"/>
+        <addForeignKeyConstraint baseTableName="recipe_reactions" baseTableSchemaName="recipe"
+                                 baseColumnNames="profile_id" referencedTableName="profiles"
+                                 referencedTableSchemaName="recipe" referencedColumnNames="id"
+                                 constraintName="fk_recipe_reactions_profile"/>
+        <addForeignKeyConstraint baseTableName="recipe_reactions" baseTableSchemaName="recipe"
+                                 baseColumnNames="reaction_id" referencedTableName="reactions"
+                                 referencedTableSchemaName="recipe" referencedColumnNames="id"
+                                 constraintName="fk_recipe_reactions_reaction"/>
+    </changeSet>
 </databaseChangeLog>

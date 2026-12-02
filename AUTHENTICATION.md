@@ -142,6 +142,35 @@ Keep the `.env` file private and out of Git. Compose now stops immediately with 
 
 The examples use relative URLs and `credentials: "same-origin"` for a same-origin frontend/API deployment. The API does not currently configure cross-origin credentialed CORS. If the frontend is hosted on another origin, the teams must first agree on CORS allowlists, credential forwarding, CSRF behavior, and cookie `SameSite` settings; do not simply switch to `credentials: "include"` without that configuration.
 
+## Recipe and profile data API
+
+The recipe schema is in the PostgreSQL `recipe` schema. Public catalog reads (`GET /recipe/ingredients`, `/preference-types`, `/preference-types/{id}/values`, `/reactions`, and `/recipes`) do not require authentication. Public recipes are visible to everyone; a signed-in author can also see their own private recipes. All state-changing POST, PUT, and DELETE requests require a CSRF header. Authentication and ownership requirements vary by route: recipe authors manage their recipes and steps/photos/ingredient links; users manage their own profiles, preferences, and reactions; comment authors can edit their own comments, while recipe authors can also delete comments. Preference and reaction catalog writes require `ROLE_ADMIN`. Profile and preference routes are scoped to the signed-in user and never accept a client-supplied profile ID.
+
+Every table has an auto-increment integer primary key and a unique UUID. `users.password` is migrated to `users.password_hash`. `profile_preferences.id` remains the primary key and `(profile_id, preference_type_id)` is unique; the supplied definition listed both an ID primary key and the pair as a primary key, which PostgreSQL cannot represent as two primary keys.
+
+The signup form intentionally remains username, email, and password. To support those accounts, `users.profile_id` is nullable until the user completes profile setup using `POST /recipe/me/profile` with `{ "firstName": "...", "surname": "..." }`. Profile creation links that profile to the authenticated user. Recipe creation, comments, reactions, and preferences require the user to have completed this step. Existing accounts also need to complete profile setup. This is the one intentional difference from a schema where every user must have a profile immediately at signup.
+
+Example frontend use:
+
+```ts
+import { getIngredients, getRecipes, addRecipe, addIngredient } from "@/auth/api";
+
+const ingredients = await getIngredients();
+const visibleRecipes = await getRecipes();
+
+// POST helpers obtain a CSRF token and send X-XSRF-TOKEN automatically.
+const ingredient = await addIngredient({ name: "Chickpeas" });
+const recipe = await addRecipe({
+  title: "Chickpea salad",
+  description: "A quick lunch.",
+  isPublic: true,
+});
+```
+
+`addRecipe` requires a profile first; `addIngredient` requires only login. Recipe creation accepts `title`, optional `description`, `timeToCook`, `preparationTime`, and `isPublic`. Recipe-step and photo order values must be positive integers. Photos are sent as Base64 in `imageData` and are limited to 5 MB. List responses use database-style snake_case field names. Duplicate keys, foreign-key violations, and other database integrity conflicts return HTTP `409`. Recipe deletion removes its associated ingredient links, steps, photos, comments, and reactions in one transaction.
+
+The frontend client also exports `getRecipe`, `getRecipeIngredients`, `addRecipeIngredient`, `deleteRecipeIngredient`, `getRecipeSteps`, `addRecipeStep`, `updateRecipeStep`, `deleteRecipeStep`, `getRecipePhotos`, `addRecipePhoto`, `updateRecipePhoto`, `deleteRecipePhoto`, `getRecipeComments`, `addRecipeComment`, `updateRecipeComment`, `deleteRecipeComment`, `getRecipeReactions`, `addRecipeReaction`, `updateRecipeReaction`, `deleteRecipeReaction`, `getMyProfile`, `createMyProfile`, `updateMyProfile`, `deleteMyProfile`, `getMyPreferences`, `addMyPreference`, `updateMyPreference`, and `deleteMyPreference`, along with update/delete helpers for ingredients, recipes, and catalog records. Creating or maintaining preference types, preference values, and reaction catalog entries requires `ROLE_ADMIN`. The current account service only grants `ROLE_USER`, so those reference catalogs should be managed through Liquibase/database seed data until admin-role management is implemented.
+
 ## Existing development accounts
 
 Signup now stores BCrypt password hashes; existing development accounts created by the old plaintext-password implementation will not authenticate. Development data is considered disposable for this initial rollout, so reset those accounts and register again. Before deploying to a database with valuable user data, take a backup and plan a migration or password-reset process rather than allowing plaintext-password fallback.

@@ -45,7 +45,8 @@ public class AuthenticationController {
     public ResponseEntity<AuthenticatedUserResponse> currentUser(Authentication authentication) {
         Users user = usersRepository.findByUsername(authentication.getName())
                 .orElseThrow(() -> new UsernameNotFoundException("Authenticated user no longer exists"));
-        return ResponseEntity.ok(new AuthenticatedUserResponse(user.getUsername(), user.getEmail()));
+        return ResponseEntity.ok(new AuthenticatedUserResponse(
+                user.getUsername(), user.getEmail(), user.getProfileId()));
     }
 
     @PostMapping("/login")
@@ -82,6 +83,6 @@ public class AuthenticationController {
     public record CsrfTokenResponse(String token) {
     }
 
-    public record AuthenticatedUserResponse(String username, String email) {
+    public record AuthenticatedUserResponse(String username, String email, Integer profileId) {
     }
 }

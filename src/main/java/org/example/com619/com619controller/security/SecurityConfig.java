@@ -10,6 +10,7 @@ import org.springframework.security.authentication.AuthenticationProvider;
 import org.springframework.security.authentication.ProviderManager;
 import org.springframework.security.authentication.dao.DaoAuthenticationProvider;
 import org.springframework.security.config.annotation.web.builders.HttpSecurity;
+import org.springframework.http.HttpMethod;
 import org.springframework.security.config.annotation.web.configuration.EnableWebSecurity;
 import org.springframework.security.config.annotation.web.configurers.AbstractHttpConfigurer;
 import org.springframework.security.config.http.SessionCreationPolicy;
@@ -87,6 +88,19 @@ public class SecurityConfig {
                                 "/recipe/logout",
                                 "/recipe/csrf",
                                 "/recipe/up")
+                        .permitAll()
+                        .requestMatchers(HttpMethod.GET,
+                                "/recipe/ingredients",
+                                "/recipe/preference-types",
+                                "/recipe/preference-types/*/values",
+                                "/recipe/reactions",
+                                "/recipe/recipes",
+                                "/recipe/recipes/*",
+                                "/recipe/recipes/*/ingredients",
+                                "/recipe/recipes/*/steps",
+                                "/recipe/recipes/*/photos",
+                                "/recipe/recipes/*/comments",
+                                "/recipe/recipes/*/reactions")
                         .permitAll()
                         .requestMatchers("/recipe/**")
                         .authenticated()
