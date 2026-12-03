@@ -1,0 +1,13 @@
+name: container-setup
+author: Daksh Sharma
+description: Stopping containers and starting up database
+runs:
+  using: composite
+  steps:
+    - name: Stop Containers
+      run: docker compose stop --timeout 30 com619-postgres com619-controller
+      shell: bash
+
+    - name: Start PostgreSQL
+      run: docker compose up -d --wait com619-postgres
+      shell: bash

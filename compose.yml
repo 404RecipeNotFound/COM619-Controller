@@ -1,4 +1,15 @@
 services:
+  com619-controller:
+    image: com619-controller:latest
+    container_name: com619-controller
+    ports:
+      - "6967:8080"
+    environment:
+      - 'JASYPT_ENCRYPTOR_PASSWORD=${JASYPT_ENCRYPTOR_PASSWORD}'
+    restart: unless-stopped
+    networks:
+      - 404-recipes-not-found
+
   com619-postgres:
     image: 'postgres:16'
     container_name: com619-postgres
@@ -10,8 +21,11 @@ services:
       - "5430:5432"
     networks:
       - github-network
+      - 404-recipes-not-found
 
 networks:
   github-network:
     name: github-network
-    driver: bridge
+    external: true
+  404-recipes-not-found:
+    name: 404-recipes-not-found
