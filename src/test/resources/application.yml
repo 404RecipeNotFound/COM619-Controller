@@ -1,0 +1,51 @@
+spring:
+  application:
+    name: 404-recipe-not-found
+  datasource:
+    url: jdbc:postgresql://localhost:5430/recipe
+    username: postgres
+    password: ENC(yHE5MiRdwgythIQ38BNWxGWgj/zqp2Avkh/8+ShsSoXtN/M0Q16yp0nDltmxzJHo)
+  jpa:
+    properties:
+      hibernate:
+        default_schema: recipe
+
+  liquibase:
+    change-log: classpath:/db/changelog/db.changelog-master.xml
+    enabled: true
+    database-change-log-table: DATABASECHANGELOG
+    default-schema: recipe
+
+app:
+  jwt:
+    secret: ${APP_JWT_SECRET}
+    expiration-minutes: ${APP_JWT_EXPIRATION_MINUTES:15}
+    cookie-secure: ${APP_JWT_COOKIE_SECURE:false}
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,metrics
+
+  endpoint:
+    health:
+      show-details: always
+
+  graphite:
+    metrics:
+      export:
+        enabled: true
+        host: ENC(aH+LobWznURn10TRRiBCeMKy+FnXlXq+R/pdQmEdqaS06HcFra9Nc9kt2mvXf4cg)
+        port: 2003
+        step: 10s
+        protocol: plaintext
+        graphite-tags-enabled: false
+
+  metrics:
+    tags:
+      application: ${spring.application.name}
+
+jasypt:
+  encryptor:
+    password: ${JASYPT_ENCRYPTOR_PASSWORD}
