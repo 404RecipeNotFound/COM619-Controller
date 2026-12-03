@@ -11,6 +11,9 @@ jobs:
     env:
       JASYPT_ENCRYPTOR_PASSWORD: ${{ secrets.JASYPT_ENCRYPTOR_PASSWORD }}
       POSTGRES_PASSWORD: ${{secrets.POSTGRES_PASSWORD}}
+      APP_JWT_SECRET: ${{secrets.APP_JWT_SECRET}}
+      APP_JWT_EXPIRATION_MINUTES: ${{secrets.APP_JWT_EXPIRATION_MINUTES}}
+      APP_JWT_COOKIE_SECURE: ${{secrets.APP_JWT_COOKIE_SECURE}}
 
     steps:
       - name: Checkout Repository
