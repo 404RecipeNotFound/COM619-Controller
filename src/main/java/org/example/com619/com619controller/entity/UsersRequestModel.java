@@ -1,0 +1,16 @@
+package org.example.com619.com619controller.entity;
+
+import lombok.AllArgsConstructor;
+import lombok.Data;
+import lombok.NoArgsConstructor;
+
+@Data
+@NoArgsConstructor
+@AllArgsConstructor
+public class UsersRequestModel {
+    private String username;
+
+    private String password;
+
+    private String emailAddress;
+}
