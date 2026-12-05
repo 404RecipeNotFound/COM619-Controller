@@ -34,8 +34,8 @@
         </createTable>
 
         <addUniqueConstraint tableName="recipe_reactions"
-                             columnNames="recipe_id, user_id"
-                             constraintName="uq_recipe_reactions_recipe_user"/>
+                             columnNames="recipe_id, user_id, reaction_id"
+                             constraintName="uq_recipe_reactions_recipe_user_reaction"/>
     </changeSet>
 
 </databaseChangeLog>
