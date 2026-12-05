@@ -1,0 +1,41 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<databaseChangeLog
+        xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+        xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+        xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog
+        http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-latest.xsd">
+
+    <changeSet id="009-create-recipe-reactions-table" author="liquibase">
+        <createTable tableName="recipe_reactions" remarks="Join table recording user reactions on recipes">
+            <column name="id" type="BIGINT" autoIncrement="true">
+                <constraints primaryKey="true" primaryKeyName="pk_recipe_reactions_id" nullable="false"/>
+            </column>
+            <column name="uuid" type="UUID" remarks="External lookup identifier">
+                <constraints nullable="false" unique="true" uniqueConstraintName="uq_recipe_reactions_uuid"/>
+            </column>
+            <column name="recipe_id" type="BIGINT" remarks="Foreign key to recipes">
+                <constraints nullable="false"
+                             foreignKeyName="fk_recipe_reactions_recipe_id"
+                             referencedTableName="recipes"
+                             referencedColumnNames="id"/>
+            </column>
+            <column name="user_id" type="BIGINT" remarks="Foreign key to users">
+                <constraints nullable="false"
+                             foreignKeyName="fk_recipe_reactions_user_id"
+                             referencedTableName="users"
+                             referencedColumnNames="id"/>
+            </column>
+            <column name="reaction_id" type="BIGINT" remarks="Foreign key to reactions">
+                <constraints nullable="false"
+                             foreignKeyName="fk_recipe_reactions_reaction_id"
+                             referencedTableName="reactions"
+                             referencedColumnNames="id"/>
+            </column>
+        </createTable>
+
+        <addUniqueConstraint tableName="recipe_reactions"
+                             columnNames="recipe_id, user_id"
+                             constraintName="uq_recipe_reactions_recipe_user"/>
+    </changeSet>
+
+</databaseChangeLog>
