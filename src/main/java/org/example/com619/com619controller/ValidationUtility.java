@@ -2,6 +2,10 @@ package org.example.com619.com619controller;
 
 public class ValidationUtility {
 
+    private ValidationUtility() {
+        /* This utility class should not be instantiated */
+    }
+
     public static Boolean validateEmail(String email){
         return email != null && email.contains("@");
     }
@@ -19,20 +23,8 @@ public class ValidationUtility {
 
         return password.length() >= 8
                 && password.length() <= 25
-                && password.matches(".*[A-Z].*")
-                && password.matches(".*[a-z].*")
-                && password.matches(".*[0-9].*");
-    }
-
-    public  Boolean validatePassword2(String password){
-        if (password == null) {
-            return false;
-        }
-
-        return password.length() >= 8
-                && password.length() <= 25
-                && password.matches(".*[A-Z].*")
-                && password.matches(".*[a-z].*")
-                && password.matches(".*[0-9].*");
+                && password.matches("[^A-Z]*[A-Z][\\s\\S]*")
+                && password.matches("[^a-z]*[a-z][\\s\\S]*")
+                && password.matches("\\D*\\d[\\s\\S]*");
     }
 }
