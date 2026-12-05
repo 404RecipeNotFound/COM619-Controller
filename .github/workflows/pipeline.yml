@@ -16,15 +16,15 @@ jobs:
     uses: ./.github/workflows/build.yml
     secrets: inherit
 
-#  sonarqube:
-#    name: Sonarqube
-#    needs: build
-#    uses: ./.github/workflows/sonarqube.yml
-#    secrets: inherit
+  sonarqube:
+    name: Sonarqube
+    needs: build
+    uses: ./.github/workflows/sonarqube.yml
+    secrets: inherit
 
   deploy:
     name: Deploy
-#    needs: sonarqube
+    needs: sonarqube
     if: github.event_name == 'push'
     uses: ./.github/workflows/deploy.yml
     secrets: inherit
