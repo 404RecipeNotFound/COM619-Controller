@@ -31,19 +31,22 @@ public class Users {
     @Column(name = "uuid", nullable = false, unique = true, updatable = false)
     private UUID uuid = UUID.randomUUID();
 
-    @Column(nullable = false)
-    private String username;
+    @Column(nullable = false, unique = true)
+    private String email;
 
     @Column(name = "password_hash", nullable = false)
     private String password;
 
-    @Column(nullable = false)
-    private String email;
+    @Column(name = "first_name", nullable = false)
+    private String firstName;
 
-    @Column(name = "profile_id", unique = true)
-    private Integer profileId;
+    @Column(name = "surname", nullable = false)
+    private String surname;
 
-    @Column(name = "created_at", nullable = false, insertable = false, updatable = false)
+    @Column(name = "profile_picture_thumbnail", nullable = true)
+    private Byte[] profilePictureThumbnail;
+
+    @Column(name = "created_at", nullable = false)
     private LocalDateTime createdAt;
 
     @PrePersist
