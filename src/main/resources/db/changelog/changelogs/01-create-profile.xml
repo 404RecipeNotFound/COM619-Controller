@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<databaseChangeLog
+        xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+        xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+        xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog
+        http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-latest.xsd">
+
+    <changeSet id="001-create-profiles-table" author="liquibase">
+        <createTable tableName="profiles" remarks="User profile details">
+            <column name="id" type="BIGINT" autoIncrement="true">
+                <constraints primaryKey="true" primaryKeyName="pk_profiles_id" nullable="false"/>
+            </column>
+            <column name="uuid" type="UUID" remarks="External lookup identifier">
+                <constraints nullable="false" unique="true" uniqueConstraintName="uq_profiles_uuid"/>
+            </column>
+            <column name="first_name" type="VARCHAR(255)" remarks="User first name">
+                <constraints nullable="false"/>
+            </column>
+            <column name="surname" type="VARCHAR(255)" remarks="User surname/last name">
+                <constraints nullable="false"/>
+            </column>
+            <column name="profile_picture_thumbnail" type="BLOB" remarks="Blob of the profile picture thumbnail">
+                <constraints nullable="true"/>
+            </column>
+            <column name="created_at" type="TIMESTAMP" defaultValueComputed="CURRENT_TIMESTAMP">
+                <constraints nullable="false"/>
+            </column>
+        </createTable>
+    </changeSet>
+
+</databaseChangeLog>
