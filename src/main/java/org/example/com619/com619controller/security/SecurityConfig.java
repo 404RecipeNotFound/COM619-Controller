@@ -67,7 +67,7 @@ public class SecurityConfig {
             JwtAuthenticationFilter jwtAuthenticationFilter,
             AuthenticationProvider authenticationProvider,
             AuthenticationEntryPoint authenticationEntryPoint,
-            @Value("${app.jwt.cookie-secure}") boolean cookieSecure) throws Exception {
+            @Value("${app.jwt.cookie-secure}") boolean cookieSecure) {
         CookieCsrfTokenRepository csrfTokenRepository = CookieCsrfTokenRepository.withHttpOnlyFalse();
         csrfTokenRepository.setCookieCustomizer(cookie -> cookie
                 .path("/")
