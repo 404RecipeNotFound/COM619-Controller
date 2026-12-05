@@ -12,6 +12,7 @@ import org.springframework.stereotype.Service;
 
 import javax.crypto.SecretKey;
 import java.time.Duration;
+import java.time.Instant;
 import java.util.Date;
 
 @Service
@@ -41,12 +42,13 @@ public class JwtService {
     }
 
     public String generateToken(UserDetails userDetails) {
-        Date now = new Date();
-        Date expiration = Date.from(now.toInstant().plus(Duration.ofMinutes(expirationMinutes)));
+        Instant now = Instant.now();
+        Instant expiration = now.plus(Duration.ofMinutes(expirationMinutes));
+
         return Jwts.builder()
                 .subject(userDetails.getUsername())
-                .issuedAt(now)
-                .expiration(expiration)
+                .issuedAt(Date.from(now))
+                .expiration(Date.from(expiration))
                 .signWith(signingKey)
                 .compact();
     }
