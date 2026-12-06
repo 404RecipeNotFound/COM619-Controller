@@ -98,6 +98,9 @@ public class RecipeEditorController {
         // - Verify recipe.getCreatedByUser().getUuid().equals(currentUserId) (403 if not author)
         // - Update recipe fields & isDraft / isPublic flags
         // - Reconcile steps & ingredients by UUID (insert new, update existing, remove deleted)
+        // - custom rules:
+        // 1. All non-draft recipes must have at least 1 step, 1 ingredient and the yield, prep time and cooking time populated
+        // 2. The prep time and cooking time must be in sensible range (keep in mind this is in minutes)
         // - Return updated RecipeDetailDto
         throw new ResponseStatusException(HttpStatus.NOT_IMPLEMENTED);
     }

@@ -28,6 +28,7 @@ public class GuestController {
     ) {
         Pageable pageable = PageRequest.of(page, size);
         // Wire up your service/repository here to return a Page<RecipeTileDto>
+        //ensure that all of the ones returned are not drafts and have been made public
         return Page.empty(pageable);
     }
 
