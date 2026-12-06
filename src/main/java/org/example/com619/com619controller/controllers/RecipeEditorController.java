@@ -7,14 +7,7 @@ import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
-import org.springframework.web.bind.annotation.GetMapping;
-import org.springframework.web.bind.annotation.PathVariable;
-import org.springframework.web.bind.annotation.PostMapping;
-import org.springframework.web.bind.annotation.PutMapping;
-import org.springframework.web.bind.annotation.RequestBody;
-import org.springframework.web.bind.annotation.RequestMapping;
-import org.springframework.web.bind.annotation.ResponseStatus;
-import org.springframework.web.bind.annotation.RestController;
+import org.springframework.web.bind.annotation.*;
 import org.springframework.web.server.ResponseStatusException;
 
 import java.util.UUID;
@@ -22,7 +15,7 @@ import java.util.UUID;
 @RestController
 @RequestMapping("/recipe")
 @PreAuthorize("isAuthenticated()")
-public class RecipeController {
+public class RecipeEditorController {
 
     /**
      * Retrieves full recipe details by recipe UUID, including ingredients, photos, and steps.
@@ -106,6 +99,30 @@ public class RecipeController {
         // - Update recipe fields & isDraft / isPublic flags
         // - Reconcile steps & ingredients by UUID (insert new, update existing, remove deleted)
         // - Return updated RecipeDetailDto
+        throw new ResponseStatusException(HttpStatus.NOT_IMPLEMENTED);
+    }
+
+    /**
+     * Deletes an existing recipe or draft by UUID. Only the recipe author may delete it.
+     *
+     * @param uuid          the UUID of the recipe to delete
+     * @param currentUserId the authenticated user's UUID (must match the recipe author)
+     */
+    @DeleteMapping("/{uuid}")
+    @ResponseStatus(HttpStatus.NO_CONTENT)
+    public void deleteRecipeByUuid(
+            @PathVariable UUID uuid,
+            @AuthenticationPrincipal(expression = "id") UUID currentUserId
+    ) {
+        if (currentUserId == null) {
+            throw new ResponseStatusException(HttpStatus.UNAUTHORIZED);
+        }
+
+        // In your service:
+        // - Load recipe by uuid (404 if not found)
+        // - Verify recipe.getCreatedByUser().getUuid().equals(currentUserId) (403 if not author)
+        // - Delete child rows (steps, ingredients, photos) first or rely on DB/JPA cascade rules
+        // - Delete the recipe entity
         throw new ResponseStatusException(HttpStatus.NOT_IMPLEMENTED);
     }
 }
