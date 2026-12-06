@@ -46,7 +46,7 @@ public class Com619RestController {
         }
 
         Users validatedUser = new Users();
-        validatedUser.setUsername(user.getUsername());
+        //validatedUser.setUsername(user.getUsername());
         validatedUser.setPassword(user.getPassword());
         validatedUser.setEmail(user.getEmailAddress());
 
