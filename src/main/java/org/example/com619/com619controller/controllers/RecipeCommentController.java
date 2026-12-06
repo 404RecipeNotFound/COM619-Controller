@@ -3,7 +3,7 @@ package org.example.com619.com619controller.controllers;
 import org.example.com619.com619controller.dto.CreateRecipeCommentRequest;
 import org.example.com619.com619controller.dto.RecipeCommentDto;
 import org.example.com619.com619controller.dto.UpdateRecipeCommentRequest;
-import org.example.com619.com619controller.service.impl.RecipeCommentService;
+import org.example.com619.com619controller.service.RecipeCommentServiceInterface;
 import org.springframework.http.HttpStatus;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
@@ -26,9 +26,9 @@ import java.util.UUID;
 @PreAuthorize("isAuthenticated()")
 public class RecipeCommentController {
 
-    private final RecipeCommentService recipeCommentService;
+    private final RecipeCommentServiceInterface recipeCommentService;
 
-    public RecipeCommentController(RecipeCommentService recipeCommentService) {
+    public RecipeCommentController(RecipeCommentServiceInterface recipeCommentService) {
         this.recipeCommentService = recipeCommentService;
     }
 
