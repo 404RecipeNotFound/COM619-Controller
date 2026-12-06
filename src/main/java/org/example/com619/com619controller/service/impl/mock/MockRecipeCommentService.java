@@ -1,8 +1,9 @@
-package org.example.com619.com619controller.service.mock;
+package org.example.com619.com619controller.service.impl.mock;
 
 import org.example.com619.com619controller.dto.CreateRecipeCommentRequest;
 import org.example.com619.com619controller.dto.RecipeCommentDto;
 import org.example.com619.com619controller.dto.UpdateRecipeCommentRequest;
+import org.example.com619.com619controller.policy.RecipeCommentPolicy;
 import org.example.com619.com619controller.service.RecipeCommentServiceInterface;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 import org.springframework.http.HttpStatus;
@@ -250,5 +251,53 @@ public class MockRecipeCommentService implements RecipeCommentServiceInterface {
                 record.lastModified(),
                 replies
         );
+    }
+
+    @Override
+    public RecipeCommentDto setCommentPinned(UUID recipeUuid, UUID commentUuid, UUID currentUserId, boolean pinned) {
+        Map<UUID, CommentRecord> recipeComments = commentsByRecipe.get(recipeUuid);
+        if (recipeComments == null || !recipeComments.containsKey(commentUuid)) {
+            throw new ResponseStatusException(HttpStatus.NOT_FOUND, "Comment not found");
+        }
+
+        CommentRecord existing = recipeComments.get(commentUuid);
+
+        if (pinned) {
+            if (existing.parentCommentUuid() != null) {
+                throw new ResponseStatusException(
+                        HttpStatus.BAD_REQUEST,
+                        "Only top-level comments can be pinned"
+                );
+            }
+
+            // Enforced in application logic (not in DB): cap pinned comments per recipe
+            long currentPinnedCount = recipeComments.values().stream()
+                    .filter(CommentRecord::isPinned)
+                    .filter(c -> !c.uuid().equals(commentUuid))
+                    .count();
+
+            if (currentPinnedCount >= RecipeCommentPolicy.MAX_PINNED_COMMENTS_PER_RECIPE) {
+                throw new ResponseStatusException(
+                        HttpStatus.CONFLICT,
+                        "Maximum of " + RecipeCommentPolicy.MAX_PINNED_COMMENTS_PER_RECIPE + " pinned comments per recipe reached"
+                );
+            }
+        }
+
+        Instant now = Instant.now();
+        CommentRecord updated = new CommentRecord(
+                existing.uuid(),
+                existing.recipeUuid(),
+                existing.authorUuid(),
+                existing.authorDisplayName(),
+                existing.parentCommentUuid(),
+                existing.value(),
+                pinned,
+                existing.createdAt(),
+                now
+        );
+
+        recipeComments.put(commentUuid, updated);
+        return toDto(updated, groupReplies(recipeComments));
     }
 }

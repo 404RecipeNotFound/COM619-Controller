@@ -11,5 +11,6 @@ public interface RecipeCommentServiceInterface {
     List<RecipeCommentDto> getCommentsForRecipe(UUID recipeUuid, UUID currentUserId);
     RecipeCommentDto addComment(UUID recipeUuid, UUID currentUserId, CreateRecipeCommentRequest request);
     RecipeCommentDto updateComment(UUID recipeUuid, UUID commentUuid, UUID currentUserId, UpdateRecipeCommentRequest request);
+    RecipeCommentDto setCommentPinned(UUID recipeUuid, UUID commentUuid, UUID currentUserId, boolean pinned);
     void deleteComment(UUID recipeUuid, UUID commentUuid, UUID currentUserId);
 }
