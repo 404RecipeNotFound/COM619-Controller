@@ -33,11 +33,4 @@ public class UsersService {
         return createUserDurationTimer.record(() -> usersRepository.save(user));
     }
 
-    public boolean validUniqueUser(String username){
-        return usersRepository.findByUsername(username).isEmpty();
-    }
-
-    public boolean validUniqueEmail(String email) {
-        return !usersRepository.existsByEmail(email);
-    }
 }
