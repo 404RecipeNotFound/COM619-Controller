@@ -25,8 +25,8 @@ public interface RecipesRepository extends JpaRepository<Recipes, Long> {
     @Query("select u from Users u where u.uuid = :uuid")
     Optional<Users> findAuthorByUuid(UUID uuid);
 
-    // The database has no cascade rules, so a recipe's comments, reactions and photos
-    // have to be deleted before the recipe itself.
+    // The database has no cascade rules, so everything attached to a recipe
+    // has to be deleted before the recipe itself.
 
     @Modifying
     @Query("delete from RecipeComments c where c.recipe = :recipe")
@@ -35,8 +35,4 @@ public interface RecipesRepository extends JpaRepository<Recipes, Long> {
     @Modifying
     @Query("delete from RecipeReactions r where r.recipe = :recipe")
     void deleteReactions(Recipes recipe);
-
-    @Modifying
-    @Query("delete from RecipePhotos p where p.recipe = :recipe")
-    void deletePhotos(Recipes recipe);
 }

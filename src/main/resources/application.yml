@@ -5,6 +5,9 @@ spring:
   mvc:
     problemdetails:
       enabled: true
+  servlet:
+    multipart:
+      max-file-size: 5MB
   datasource:
     url: jdbc:postgresql://com619-postgres:5432/recipe
     username: postgres
@@ -19,6 +22,11 @@ spring:
     enabled: true
     database-change-log-table: DATABASECHANGELOG
     default-schema: recipe
+
+server:
+  tomcat:
+    # Lets oversized photo uploads get a 413 response instead of a dropped connection.
+    max-swallow-size: 50MB
 
 app:
   jwt:
