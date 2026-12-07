@@ -1,6 +1,10 @@
 spring:
   application:
     name: 404-recipe-not-found
+  # Without this, Spring Security turns 400 and 404 errors into an empty 403.
+  mvc:
+    problemdetails:
+      enabled: true
   datasource:
     url: jdbc:postgresql://com619-postgres:5432/recipe
     username: postgres
@@ -16,6 +20,10 @@ spring:
     database-change-log-table: DATABASECHANGELOG
     default-schema: recipe
 
+app:
+  jwt:
+    secret: ${APP_JWT_SECRET}
+    expiration: ${APP_JWT_EXPIRATION:3600000}
 management:
   endpoints:
     web:
