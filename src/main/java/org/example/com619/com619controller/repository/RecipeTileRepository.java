@@ -13,6 +13,7 @@ import java.util.UUID;
 
 public interface RecipeTileRepository extends JpaRepository<Recipes, Long> {
 
+    /** Pages public, non-draft recipe metadata with the matching total for pagination. */
     @Query(
             value = """
                     SELECT recipe.uuid AS uuid,
@@ -34,6 +35,9 @@ public interface RecipeTileRepository extends JpaRepository<Recipes, Long> {
     )
     Page<RecipeTileProjection> findVisibleRecipes(Pageable pageable);
 
+    /**
+     * Selects just the earliest photo per recipe, using photo ID to break order ties.
+     */
     @Query("""
             SELECT photo.recipe.uuid AS recipeUuid,
                    photo.imageData AS photoBytes
@@ -56,6 +60,7 @@ public interface RecipeTileRepository extends JpaRepository<Recipes, Long> {
             @Param("recipeUuids") Collection<UUID> recipeUuids
     );
 
+    /** Aggregates Like and Favourite reaction rows separately for each recipe. */
     @Query("""
             SELECT recipeReaction.recipe.uuid AS recipeUuid,
                    LOWER(recipeReaction.reaction.name) AS reactionName,

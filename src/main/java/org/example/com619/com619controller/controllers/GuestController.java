@@ -16,31 +16,29 @@ import org.springframework.web.server.ResponseStatusException;
 @RequestMapping("/guest")
 public class GuestController {
 
-        /**
-     * Retrieves a paginated batch of recipe tile summaries for lazy loading in Vue.
-     *
-     * @param page zero-based page index (defaults to {@code 0})
-     * @param size number of recipe tiles per page (defaults to {@code 100})
-     * @return a {@link Page} of {@link RecipeTileDto} items containing recipe metadata,
-     *         author GUID, engagement counts, and tile image bytes
-     */
-
     private final GuestRecipeTileServiceInterface guestRecipeTileService;
 
     public GuestController(GuestRecipeTileServiceInterface guestRecipeTileService) {
         this.guestRecipeTileService = guestRecipeTileService;
     }
 
+    /**
+     * Returns a page of public recipe tiles for the unauthenticated guest feed.
+     *
+     * @param page zero-based page index (defaults to {@code 0})
+     * @param size number of recipe tiles per page (defaults to {@code 100})
+     * @return recipe metadata, author UUIDs, reaction counts, and photo bytes
+     */
     @GetMapping("/tiles")
     public Page<RecipeTileDto> getRecipeTiles(
             @RequestParam(defaultValue = "0") int page,
             @RequestParam(defaultValue = "100") int size
     ) {
         if (page < 0 || size < 1) {
-                throw new ResponseStatusException(
-                        HttpStatus.BAD_REQUEST,
-                        "Page must be non-negative and size must be positive"
-                );
+            throw new ResponseStatusException(
+                    HttpStatus.BAD_REQUEST,
+                    "Page must be non-negative and size must be positive"
+            );
         }
 
         Pageable pageable = PageRequest.of(page, size);

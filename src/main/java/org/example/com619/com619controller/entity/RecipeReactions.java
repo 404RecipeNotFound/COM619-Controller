@@ -42,6 +42,7 @@ public class RecipeReactions {
     @JoinColumn(name = "recipe_id", nullable = false)
     private Recipes recipe;
 
+    // Guest tile queries do not need to load the reacting user entity.
     @Column(name = "user_id", nullable = false)
     private Long userId;
 

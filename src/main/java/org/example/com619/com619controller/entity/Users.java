@@ -15,6 +15,7 @@ import lombok.Setter;
 
 import java.util.UUID;
 
+/** Maps the author identifiers selected by the guest tile query. */
 @Getter
 @NoArgsConstructor
 @EqualsAndHashCode(onlyExplicitlyIncluded = true)

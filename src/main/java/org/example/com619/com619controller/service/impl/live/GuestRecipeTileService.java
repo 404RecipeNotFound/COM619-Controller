@@ -27,17 +27,23 @@ public class GuestRecipeTileService implements GuestRecipeTileServiceInterface {
 
     @Override
     public Page<RecipeTileDto> getRecipeTiles(Pageable pageable) {
-        Page<RecipeTileRepository.RecipeTileProjection> recipes = recipeTileRepository.findVisibleRecipes(pageable);
-        List<UUID> recipeUuids = recipes.getContent().stream().map(RecipeTileRepository.RecipeTileProjection::getUuid).toList();
+        Page<RecipeTileRepository.RecipeTileProjection> recipes =
+                recipeTileRepository.findVisibleRecipes(pageable);
+        List<UUID> recipeUuids = recipes.getContent().stream()
+                .map(RecipeTileRepository.RecipeTileProjection::getUuid)
+                .toList();
 
         Map<UUID, byte[]> photosByRecipe = new HashMap<>();
         Map<UUID, ReactionCounts> reactionsByRecipe = new HashMap<>();
+        // Fetch related data in batches for this page instead of querying once per recipe.
         if (!recipeUuids.isEmpty()) {
-            for (RecipeTileRepository.RecipePhotoProjection photo : recipeTileRepository.findFirstPhotos(recipeUuids)) {
+            for (RecipeTileRepository.RecipePhotoProjection photo :
+                    recipeTileRepository.findFirstPhotos(recipeUuids)) {
                 photosByRecipe.put(photo.getRecipeUuid(), photo.getPhotoBytes());
             }
 
-            for (RecipeTileRepository.ReactionCountProjection reaction : recipeTileRepository.findReactionCounts(recipeUuids)) {
+            for (RecipeTileRepository.ReactionCountProjection reaction :
+                    recipeTileRepository.findReactionCounts(recipeUuids)) {
                 ReactionCounts current = reactionsByRecipe.getOrDefault(
                         reaction.getRecipeUuid(),
                         new ReactionCounts(0L, 0L)
@@ -52,6 +58,7 @@ public class GuestRecipeTileService implements GuestRecipeTileServiceInterface {
         }
 
         return recipes.map(recipe -> {
+            // Recipes without reaction rows still need explicit zero counts in the tile DTO.
             ReactionCounts counts = reactionsByRecipe.getOrDefault(
                     recipe.getUuid(),
                     new ReactionCounts(0L, 0L)
