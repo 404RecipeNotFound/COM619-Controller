@@ -19,9 +19,7 @@ spring:
 app:
   jwt:
     secret: ${APP_JWT_SECRET}
-    expiration-minutes: ${APP_JWT_EXPIRATION_MINUTES:15}
-    cookie-secure: ${APP_JWT_COOKIE_SECURE:false}
-
+    expiration: ${APP_JWT_EXPIRATION:3600000}
 management:
   endpoints:
     web:
