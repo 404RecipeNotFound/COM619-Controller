@@ -1,4 +1,4 @@
-package org.example.com619.com619controller.controller.dto.dto.recipe;
+package org.example.com619.com619controller.dto.dto.recipe;
 
 import java.util.Arrays;
 import java.util.Objects;

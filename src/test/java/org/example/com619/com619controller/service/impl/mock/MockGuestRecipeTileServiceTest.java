@@ -1,6 +1,6 @@
 package org.example.com619.com619controller.service.impl.mock;
 
-import org.example.com619.com619controller.controller.dto.dto.recipe.RecipeTileDto;
+import org.example.com619.com619controller.dto.dto.recipe.RecipeTileDto;
 import org.junit.jupiter.api.Test;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;

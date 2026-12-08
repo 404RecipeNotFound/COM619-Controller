@@ -1,6 +1,6 @@
 package org.example.com619.com619controller.controllers;
 
-import org.example.com619.com619controller.controller.dto.dto.recipe.RecipeTileDto;
+import org.example.com619.com619controller.dto.dto.recipe.RecipeTileDto;
 import org.example.com619.com619controller.service.GuestRecipeTileServiceInterface;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;

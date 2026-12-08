@@ -1,6 +1,6 @@
 package org.example.com619.com619controller.controllers;
 
-import org.example.com619.com619controller.controller.dto.dto.recipe.RecipeTileDto;
+import org.example.com619.com619controller.dto.dto.recipe.RecipeTileDto;
 import org.example.com619.com619controller.service.GuestRecipeTileServiceInterface;
 import org.junit.jupiter.api.Test;
 import org.springframework.data.domain.Page;
