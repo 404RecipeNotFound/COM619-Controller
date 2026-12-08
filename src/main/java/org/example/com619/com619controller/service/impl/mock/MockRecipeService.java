@@ -244,6 +244,13 @@ public class MockRecipeService implements RecipeServiceInterface {
         return requestedUuid;
     }
 
+    /**
+     * Lets {@link MockRecipeCommentService} check who owns a recipe.
+     */
+    UUID getAuthorUuid(UUID recipeUuid) {
+        return requireFound(recipes.get(recipeUuid)).authorUuid();
+    }
+
     private RecipeRecord requireFound(RecipeRecord recipe) {
         if (recipe == null) {
             throw new ResponseStatusException(HttpStatus.NOT_FOUND, "Recipe not found");

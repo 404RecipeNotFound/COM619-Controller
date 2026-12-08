@@ -61,7 +61,7 @@ public class RecipeComments {
     @Column(name = "created_at", nullable = false, insertable = false, updatable = false)
     private LocalDateTime createdAt;
 
-    @Column(name = "last_modified", nullable = false, insertable = false, updatable = false)
+    @Column(name = "last_modified", nullable = false, insertable = false)
     private LocalDateTime lastModified;
 
     @PrePersist
