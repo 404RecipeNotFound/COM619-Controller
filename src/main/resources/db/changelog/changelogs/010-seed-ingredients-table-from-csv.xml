@@ -5,7 +5,7 @@
         xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog
         http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-latest.xsd">
 
-    <changeSet id="010-seed-ingredients-table-from-csv" author="liquibase" context="dev">
+    <changeSet id="010-seed-ingredients-table-from-csv" author="0granh12">
         <loadData file="data/ingredients.csv"
                   relativeToChangelogFile="true"
                   tableName="ingredients"
