@@ -16,6 +16,7 @@ import org.springframework.stereotype.Service;
 import org.springframework.web.server.ResponseStatusException;
 
 import java.time.LocalDateTime;
+import java.time.ZoneId;
 import java.util.Comparator;
 import java.util.List;
 import java.util.Map;
@@ -136,7 +137,7 @@ public class MockRecipeService implements RecipeServiceInterface {
                 null,
                 false,
                 true,
-                LocalDateTime.now(),
+                LocalDateTime.now(ZoneId.of("UTC")),
                 List.of(),
                 List.of(),
                 List.of()
