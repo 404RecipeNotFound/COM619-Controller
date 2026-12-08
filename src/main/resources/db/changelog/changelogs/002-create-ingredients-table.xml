@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<databaseChangeLog
+        xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+        xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+        xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog
+        http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-latest.xsd">
+
+    <changeSet id="002-create-ingredients-table" author="0granh12">
+        <createTable tableName="ingredients" remarks="Ingredient catalog entries">
+            <column name="id" type="BIGINT" autoIncrement="true">
+                <constraints primaryKey="true" primaryKeyName="pk_ingredients_id" nullable="false"/>
+            </column>
+            <column name="uuid" type="UUID" remarks="External lookup identifier">
+                <constraints nullable="false" unique="true" uniqueConstraintName="uq_ingredients_uuid"/>
+            </column>
+            <column name="name" type="VARCHAR(255)" remarks="Name of the ingredient">
+                <constraints nullable="false"/>
+            </column>
+            <column name="description" type="TEXT" remarks="Detailed description or notes about the ingredient">
+                <constraints nullable="true"/>
+            </column>
+        </createTable>
+    </changeSet>
+
+</databaseChangeLog>

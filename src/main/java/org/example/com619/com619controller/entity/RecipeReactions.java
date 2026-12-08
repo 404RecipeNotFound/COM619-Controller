@@ -10,6 +10,7 @@ import jakarta.persistence.JoinColumn;
 import jakarta.persistence.ManyToOne;
 import jakarta.persistence.PrePersist;
 import jakarta.persistence.Table;
+import jakarta.persistence.UniqueConstraint;
 import lombok.AccessLevel;
 import lombok.EqualsAndHashCode;
 import lombok.Getter;
@@ -20,11 +21,21 @@ import lombok.ToString;
 import java.util.UUID;
 
 @Getter
+@Setter
 @NoArgsConstructor
 @EqualsAndHashCode(onlyExplicitlyIncluded = true)
-@ToString(exclude = {"recipe", "reaction"})
+@ToString(exclude = {"recipe", "user", "reaction"})
 @Entity
-@Table(name = "recipe_reactions", schema = "recipe")
+@Table(
+        name = "recipe_reactions",
+        schema = "recipe",
+        uniqueConstraints = {
+                @UniqueConstraint(
+                        name = "uq_recipe_reactions_recipe_user_reaction",
+                        columnNames = {"recipe_id", "user_id", "reaction_id"}
+                )
+        }
+)
 public class RecipeReactions {
 
     @Id
@@ -42,9 +53,9 @@ public class RecipeReactions {
     @JoinColumn(name = "recipe_id", nullable = false)
     private Recipes recipe;
 
-    // Guest tile queries do not need to load the reacting user entity.
-    @Column(name = "user_id", nullable = false)
-    private Long userId;
+    @ManyToOne(fetch = FetchType.LAZY, optional = false)
+    @JoinColumn(name = "user_id", nullable = false)
+    private Users user;
 
     @ManyToOne(fetch = FetchType.LAZY, optional = false)
     @JoinColumn(name = "reaction_id", nullable = false)

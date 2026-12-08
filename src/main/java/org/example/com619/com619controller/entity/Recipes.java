@@ -21,6 +21,7 @@ import java.time.LocalDateTime;
 import java.util.UUID;
 
 @Getter
+@Setter
 @NoArgsConstructor
 @EqualsAndHashCode(onlyExplicitlyIncluded = true)
 @ToString(exclude = "createdByUser")
@@ -46,14 +47,23 @@ public class Recipes {
     @Column(name = "title", columnDefinition = "TEXT", nullable = false)
     private String title;
 
-    @Column(name = "description", columnDefinition = "TEXT")
+    @Column(name = "description", columnDefinition = "TEXT", nullable = true)
     private String description;
 
+    @Column(name = "time_to_cook", nullable = true)
+    private Float timeToCook;
+
+    @Column(name = "preparation_time", nullable = true)
+    private Float preparationTime;
+
+    @Column(name = "yield", nullable = true)
+    private Long yield;
+
     @Column(name = "is_public", nullable = false)
-    private Boolean isPublic;
+    private Boolean isPublic = true;
 
     @Column(name = "is_draft", nullable = false)
-    private Boolean isDraft;
+    private Boolean isDraft = false;
 
     @Column(name = "created_at", nullable = false, insertable = false, updatable = false)
     private LocalDateTime createdAt;

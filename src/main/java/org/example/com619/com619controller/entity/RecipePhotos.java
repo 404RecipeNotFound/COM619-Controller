@@ -11,6 +11,7 @@ import jakarta.persistence.Lob;
 import jakarta.persistence.ManyToOne;
 import jakarta.persistence.PrePersist;
 import jakarta.persistence.Table;
+import jakarta.persistence.UniqueConstraint;
 import lombok.AccessLevel;
 import lombok.EqualsAndHashCode;
 import lombok.Getter;
@@ -18,14 +19,25 @@ import lombok.NoArgsConstructor;
 import lombok.Setter;
 import lombok.ToString;
 
+import java.time.LocalDateTime;
 import java.util.UUID;
 
 @Getter
+@Setter
 @NoArgsConstructor
 @EqualsAndHashCode(onlyExplicitlyIncluded = true)
 @ToString(exclude = {"recipe", "imageData"})
 @Entity
-@Table(name = "recipe_photos", schema = "recipe")
+@Table(
+        name = "recipe_photos",
+        schema = "recipe",
+        uniqueConstraints = {
+                @UniqueConstraint(
+                        name = "uq_recipe_photos_recipe_order",
+                        columnNames = {"recipe_id", "order_id"}
+                )
+        }
+)
 public class RecipePhotos {
 
     @Id
@@ -49,6 +61,9 @@ public class RecipePhotos {
 
     @Column(name = "order_id", nullable = false)
     private Integer orderId;
+
+    @Column(name = "created_at", nullable = false, insertable = false, updatable = false)
+    private LocalDateTime createdAt;
 
     @PrePersist
     private void ensureUuid() {

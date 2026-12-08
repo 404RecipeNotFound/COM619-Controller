@@ -1,0 +1,51 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<databaseChangeLog
+        xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+        xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+        xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog
+        http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-latest.xsd">
+
+    <changeSet id="003-create-recipes-table" author="0granh12">
+        <createTable tableName="recipes" remarks="Recipe records and metadata">
+            <column name="id" type="BIGINT" autoIncrement="true">
+                <constraints primaryKey="true" primaryKeyName="pk_recipes_id" nullable="false"/>
+            </column>
+            <column name="uuid" type="UUID" remarks="External lookup identifier">
+                <constraints nullable="false" unique="true" uniqueConstraintName="uq_recipes_uuid"/>
+            </column>
+            <column name="created_by_user_id" type="BIGINT" remarks="Foreign key to users, representing the author">
+                <constraints
+                        nullable="false"
+                        foreignKeyName="fk_recipes_created_by_user_id"
+                        referencedTableName="users"
+                        referencedColumnNames="id"
+                />
+            </column>
+            <column name="title" type="TEXT" remarks="Recipe title">
+                <constraints nullable="false"/>
+            </column>
+            <column name="description" type="TEXT" remarks="Recipe description or notes">
+                <constraints nullable="true"/>
+            </column>
+            <column name="time_to_cook" type="FLOAT" remarks="Cooking duration">
+                <constraints nullable="true"/>
+            </column>
+            <column name="preparation_time" type="FLOAT" remarks="Preparation duration">
+                <constraints nullable="true"/>
+            </column>
+            <column name="yield" type="BIGINT" remarks="Number of items or servings produced (e.g., brownies or portions)">
+                <constraints nullable="true"/>
+            </column>
+            <column name="is_public" type="BOOLEAN" defaultValueBoolean="true" remarks="Flag indicating if the recipe is public or private">
+                <constraints nullable="false"/>
+            </column>
+            <column name="is_draft" type="BOOLEAN" defaultValueBoolean="false" remarks="Flag indicating if the recipe is a draft">
+                <constraints nullable="false"/>
+            </column>
+            <column name="created_at" type="TIMESTAMP" defaultValueComputed="CURRENT_TIMESTAMP">
+                <constraints nullable="false"/>
+            </column>
+        </createTable>
+    </changeSet>
+
+</databaseChangeLog>

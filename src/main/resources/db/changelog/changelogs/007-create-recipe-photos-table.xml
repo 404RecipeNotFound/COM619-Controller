@@ -1,0 +1,38 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<databaseChangeLog
+        xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+        xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+        xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog
+        http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-latest.xsd">
+
+    <changeSet id="007-create-recipe-photos-table" author="0granh12">
+        <createTable tableName="recipe_photos" remarks="Ordered photos attached to recipes">
+            <column name="id" type="BIGINT" autoIncrement="true">
+                <constraints primaryKey="true" primaryKeyName="pk_recipe_photos_id" nullable="false"/>
+            </column>
+            <column name="uuid" type="UUID" remarks="External lookup identifier">
+                <constraints nullable="false" unique="true" uniqueConstraintName="uq_recipe_photos_uuid"/>
+            </column>
+            <column name="recipe_id" type="BIGINT" remarks="Foreign key to recipes">
+                <constraints nullable="false"
+                             foreignKeyName="fk_recipe_photos_recipe_id"
+                             referencedTableName="recipes"
+                             referencedColumnNames="id"/>
+            </column>
+            <column name="image_data" type="BLOB" remarks="Binary image data stored directly in the database">
+                <constraints nullable="false"/>
+            </column>
+            <column name="order_id" type="INT" remarks="The sequence order of the photo">
+                <constraints nullable="false"/>
+            </column>
+            <column name="created_at" type="TIMESTAMP" defaultValueComputed="CURRENT_TIMESTAMP">
+                <constraints nullable="false"/>
+            </column>
+        </createTable>
+
+        <addUniqueConstraint tableName="recipe_photos"
+                             columnNames="recipe_id, order_id"
+                             constraintName="uq_recipe_photos_recipe_order"/>
+    </changeSet>
+
+</databaseChangeLog>

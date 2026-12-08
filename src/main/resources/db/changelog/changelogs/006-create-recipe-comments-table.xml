@@ -1,0 +1,49 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<databaseChangeLog
+        xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+        xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+        xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog
+        http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-latest.xsd">
+
+    <changeSet id="006-create-recipe-comments-table" author="0granh12">
+        <createTable tableName="recipe_comments" remarks="Threaded comments on recipes">
+            <column name="id" type="BIGINT" autoIncrement="true">
+                <constraints primaryKey="true" primaryKeyName="pk_recipe_comments_id" nullable="false"/>
+            </column>
+            <column name="uuid" type="UUID" remarks="External lookup identifier">
+                <constraints nullable="false" unique="true" uniqueConstraintName="uq_recipe_comments_uuid"/>
+            </column>
+            <column name="recipe_id" type="BIGINT" remarks="Foreign key to recipes">
+                <constraints nullable="false"
+                             foreignKeyName="fk_recipe_comments_recipe_id"
+                             referencedTableName="recipes"
+                             referencedColumnNames="id"/>
+            </column>
+            <column name="created_by_user_id" type="BIGINT" remarks="Foreign key to users, author of the comment">
+                <constraints nullable="false"
+                             foreignKeyName="fk_recipe_comments_created_by_user_id"
+                             referencedTableName="users"
+                             referencedColumnNames="id"/>
+            </column>
+            <column name="parent_comment_id" type="BIGINT" remarks="Optional parent comment for threaded replies">
+                <constraints nullable="true"
+                             foreignKeyName="fk_recipe_comments_parent_comment_id"
+                             referencedTableName="recipe_comments"
+                             referencedColumnNames="id"/>
+            </column>
+            <column name="value" type="TEXT" remarks="The content/text of the comment">
+                <constraints nullable="false"/>
+            </column>
+            <column name="is_pinned" type="BOOLEAN" defaultValueBoolean="false" remarks="Flag indicating if the comment is pinned">
+                <constraints nullable="false"/>
+            </column>
+            <column name="created_at" type="TIMESTAMP" defaultValueComputed="CURRENT_TIMESTAMP">
+                <constraints nullable="false"/>
+            </column>
+            <column name="last_modified" type="TIMESTAMP" defaultValueComputed="CURRENT_TIMESTAMP">
+                <constraints nullable="false"/>
+            </column>
+        </createTable>
+    </changeSet>
+
+</databaseChangeLog>

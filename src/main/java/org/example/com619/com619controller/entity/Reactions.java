@@ -12,12 +12,15 @@ import lombok.EqualsAndHashCode;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.Setter;
+import lombok.ToString;
 
 import java.util.UUID;
 
 @Getter
+@Setter
 @NoArgsConstructor
 @EqualsAndHashCode(onlyExplicitlyIncluded = true)
+@ToString
 @Entity
 @Table(name = "reactions", schema = "recipe")
 public class Reactions {
@@ -33,8 +36,14 @@ public class Reactions {
     @Column(name = "uuid", nullable = false, unique = true, updatable = false)
     private UUID uuid = UUID.randomUUID();
 
-    @Column(name = "name", nullable = false, unique = true)
+    @Column(name = "name", length = 255, nullable = false, unique = true)
     private String name;
+
+    @Column(name = "description", columnDefinition = "TEXT", nullable = true)
+    private String description;
+
+    @Column(name = "weighting", nullable = false)
+    private Integer weighting = 1;
 
     @PrePersist
     private void ensureUuid() {
