@@ -19,16 +19,24 @@ public record RecipeTileDto(
         if (this == other) {
             return true;
         }
-        if (!(other instanceof RecipeTileDto that)) {
+        if (!(other instanceof RecipeTileDto(
+                var otherUuid,
+                var otherTitle,
+                var otherDescription,
+                var otherAuthorUuid,
+                var otherPhoto,
+                var otherLikesCount,
+                var otherFavouritesCount
+        ))) {
             return false;
         }
-        return Objects.equals(uuid, that.uuid)
-                && Objects.equals(title, that.title)
-                && Objects.equals(description, that.description)
-                && Objects.equals(authorUuid, that.authorUuid)
-                && Arrays.equals(photo, that.photo)
-                && Objects.equals(likesCount, that.likesCount)
-                && Objects.equals(favouritesCount, that.favouritesCount);
+        return Objects.equals(uuid, otherUuid)
+                && Objects.equals(title, otherTitle)
+                && Objects.equals(description, otherDescription)
+                && Objects.equals(authorUuid, otherAuthorUuid)
+                && Arrays.equals(photo, otherPhoto)
+                && Objects.equals(likesCount, otherLikesCount)
+                && Objects.equals(favouritesCount, otherFavouritesCount);
     }
 
     @Override
