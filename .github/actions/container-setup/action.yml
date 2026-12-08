@@ -5,7 +5,15 @@ runs:
   using: composite
   steps:
     - name: Stop Containers
-      run: docker compose stop --timeout 30 com619-postgres com619-controller
+      run: |
+        docker compose stop --timeout 30 com619-postgres com619-controller
+        
+        for container in com619-postgres com619-controller; do
+        until [ "$(docker inspect -f '{{.State.Running}}' "$container" 2>/dev/null)" = "false" ]; do
+        sleep 2
+        done
+        echo "$container has stopped."
+        done
       shell: bash
 
     - name: Start PostgreSQL
