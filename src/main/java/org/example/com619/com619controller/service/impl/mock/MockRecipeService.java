@@ -22,6 +22,7 @@ import java.util.Map;
 import java.util.Set;
 import java.util.UUID;
 import java.util.concurrent.ConcurrentHashMap;
+import java.util.function.UnaryOperator;
 import java.util.stream.Collectors;
 
 /**
@@ -46,6 +47,10 @@ public class MockRecipeService implements RecipeServiceInterface {
             List<RecipePhotoDto> photos,
             List<RecipeStepDto> steps
     ) {
+        private RecipeRecord withPhotos(List<RecipePhotoDto> newPhotos) {
+            return new RecipeRecord(uuid, authorUuid, title, description, timeToCook, preparationTime, this.yield,
+                    isPublic, isDraft, createdAt, ingredients, newPhotos, steps);
+        }
     }
 
     private static final UUID FLOUR_UUID = UUID.fromString("550e8400-e29b-41d4-a716-446655440001");
@@ -173,6 +178,23 @@ public class MockRecipeService implements RecipeServiceInterface {
             requireAuthor(requireFound(stored), currentUserId);
             return null; // removes the entry
         });
+    }
+
+    /**
+     * Lets {@link MockRecipePhotoService} change a recipe's photos, with the same checks as any other update.
+     *
+     * @return the recipe's photos after the change
+     */
+    List<RecipePhotoDto> updatePhotos(
+            UUID recipeUuid,
+            UUID currentUserId,
+            UnaryOperator<List<RecipePhotoDto>> change
+    ) {
+        return recipes.compute(recipeUuid, (uuid, stored) -> {
+            RecipeRecord existing = requireFound(stored);
+            requireAuthor(existing, currentUserId);
+            return existing.withPhotos(change.apply(existing.photos()));
+        }).photos();
     }
 
     private List<RecipeStepDto> toSteps(RecipeRecord existing, List<UpsertRecipeStepRequest> requested) {
