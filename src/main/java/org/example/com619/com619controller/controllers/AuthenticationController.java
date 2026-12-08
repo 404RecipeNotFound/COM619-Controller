@@ -1,4 +1,4 @@
-package org.example.com619.com619controller.controller;
+package org.example.com619.com619controller.controllers;
 
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
