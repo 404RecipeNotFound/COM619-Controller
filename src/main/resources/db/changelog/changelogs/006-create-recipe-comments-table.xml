@@ -5,7 +5,7 @@
         xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog
         http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-latest.xsd">
 
-    <changeSet id="006-create-recipe-comments-table" author="liquibase">
+    <changeSet id="006-create-recipe-comments-table" author="0granh12">
         <createTable tableName="recipe_comments" remarks="Threaded comments on recipes">
             <column name="id" type="BIGINT" autoIncrement="true">
                 <constraints primaryKey="true" primaryKeyName="pk_recipe_comments_id" nullable="false"/>

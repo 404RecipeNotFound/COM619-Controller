@@ -5,7 +5,7 @@
         xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog
         http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-latest.xsd">
 
-    <changeSet id="007-create-recipe-photos-table" author="liquibase">
+    <changeSet id="007-create-recipe-photos-table" author="0granh12">
         <createTable tableName="recipe_photos" remarks="Ordered photos attached to recipes">
             <column name="id" type="BIGINT" autoIncrement="true">
                 <constraints primaryKey="true" primaryKeyName="pk_recipe_photos_id" nullable="false"/>
