@@ -2,10 +2,7 @@ package org.example.com619.com619controller.controllers;
 
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
-import org.example.com619.com619controller.entity.LoginResponse;
-import org.example.com619.com619controller.entity.Users;
-import org.example.com619.com619controller.entity.UsersLoginModel;
-import org.example.com619.com619controller.entity.UsersRequestModel;
+import org.example.com619.com619controller.entity.*;
 import org.example.com619.com619controller.repository.UsersRepository;
 import org.example.com619.com619controller.security.JwtService;
 import org.example.com619.com619controller.service.impl.UsersService;
@@ -14,6 +11,7 @@ import org.springframework.security.authentication.AuthenticationManager;
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
 import org.springframework.security.core.Authentication;
 import org.springframework.security.core.context.SecurityContextHolder;
+import org.springframework.security.web.csrf.CsrfToken;
 import org.springframework.web.bind.annotation.*;
 
 @Slf4j
@@ -69,5 +67,10 @@ public class AuthenticationController {
         Users currentUser = (Users) authentication.getPrincipal();
 
         return ResponseEntity.ok(currentUser);
+    }
+
+    @GetMapping("/csrf")
+    public ResponseEntity<CsrfTokenResponse> csrf(CsrfToken csrfToken) {
+        return ResponseEntity.ok(new CsrfTokenResponse(csrfToken.getToken()));
     }
 }
