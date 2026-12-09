@@ -31,3 +31,4 @@ networks:
     external: true
   404-recipes-not-found:
     name: 404-recipes-not-found
+    external: true
