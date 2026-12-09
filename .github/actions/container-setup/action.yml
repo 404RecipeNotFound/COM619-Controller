@@ -6,7 +6,31 @@ runs:
   steps:
     - name: Stop Containers
       shell: bash
-      run: docker compose down --timeout 30 com619-postgres com619-controller
+      run: |
+        docker compose down --timeout 30 com619-postgres com619-controller
+
+        timeout=60
+        elapsed=0
+
+        while [ "$elapsed" -lt "$timeout" ]; do
+          running=$(docker compose ps --all --format json | jq -r '
+            select(.Service == "com619-postgres" or .Service == "com619-controller")
+            | select(.State != "exited")
+            | .Service
+          ')
+
+          if [ -z "$running" ]; then
+            echo "Both containers have stopped successfully."
+            exit 0
+          fi
+
+          echo "Still waiting for: $running"
+          sleep 2
+          elapsed=$((elapsed + 2))
+        done
+
+        echo "Containers did not stop within $timeout seconds."
+        exit 1
 
     - name: Start PostgreSQL
       run: docker compose up -d --wait com619-postgres
