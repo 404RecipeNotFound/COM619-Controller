@@ -5,7 +5,9 @@ runs:
   using: composite
   steps:
     - name: Stop Containers
-      run: docker compose stop --timeout 300 com619-postgres com619-controller
+      run: |
+          docker compose stop --timeout 30 com619-postgres com619-controller
+          sleep 30
       shell: bash
 
     - name: Start PostgreSQL
