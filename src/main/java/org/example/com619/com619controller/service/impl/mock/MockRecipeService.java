@@ -33,6 +33,7 @@ import java.util.stream.Collectors;
 @ConditionalOnProperty(name = "app.test-data.enabled", havingValue = "true")
 public class MockRecipeService implements RecipeServiceInterface {
 
+    /** Immutable representation of a recipe held in the in-memory store. */
     private record RecipeRecord(
             UUID uuid,
             UUID authorUuid,
@@ -48,17 +49,25 @@ public class MockRecipeService implements RecipeServiceInterface {
             List<RecipePhotoDto> photos,
             List<RecipeStepDto> steps
     ) {
+        /**
+         * Creates a copy of this recipe record with a replacement photo list.
+         *
+         * @param newPhotos photos to store on the copied record
+         * @return a recipe record containing the new photo list
+         */
         private RecipeRecord withPhotos(List<RecipePhotoDto> newPhotos) {
             return new RecipeRecord(uuid, authorUuid, title, description, timeToCook, preparationTime, this.portion,
                     isPublic, isDraft, createdAt, ingredients, newPhotos, steps);
         }
     }
 
+    /** Sample catalog UUIDs used by the seeded mock recipes. */
     private static final UUID FLOUR_UUID = UUID.fromString("550e8400-e29b-41d4-a716-446655440001");
     private static final UUID BUTTER_UUID = UUID.fromString("550e8400-e29b-41d4-a716-446655440017");
     private static final UUID MIXED_SPICE_UUID = UUID.fromString("550e8400-e29b-41d4-a716-446655440038");
 
     // A few rows from the ingredients seed data, with the same UUIDs.
+    /** Names for the ingredients referenced by the seeded mock recipes. */
     private static final Map<UUID, String> INGREDIENT_NAMES = Map.of(
             FLOUR_UUID, "All-Purpose Flour",
             UUID.fromString("550e8400-e29b-41d4-a716-446655440008"), "Caster Sugar",
@@ -67,12 +76,15 @@ public class MockRecipeService implements RecipeServiceInterface {
             MIXED_SPICE_UUID, "Mixed Spice"
     );
 
+    /** In-memory recipes indexed by their UUID. */
     private final Map<UUID, RecipeRecord> recipes = new ConcurrentHashMap<>();
 
+    /** Creates the in-memory recipe service and loads its sample recipes. */
     public MockRecipeService() {
         seedTestData();
     }
 
+    /** Loads the fixed sample published recipe and draft into the in-memory store. */
     private void seedTestData() {
         UUID authorUuid = UUID.fromString("22222222-2222-2222-2222-222222222222");
         LocalDateTime createdAt = LocalDateTime.of(2026, 1, 10, 9, 0);
@@ -115,6 +127,7 @@ public class MockRecipeService implements RecipeServiceInterface {
         ));
     }
 
+    /** {@inheritDoc} */
     @Override
     public RecipeDetailDto getRecipeByUuid(UUID recipeUuid, UUID currentUserId) {
         RecipeRecord recipe = requireFound(recipes.get(recipeUuid));
@@ -125,6 +138,7 @@ public class MockRecipeService implements RecipeServiceInterface {
         return toDto(recipe);
     }
 
+    /** {@inheritDoc} */
     @Override
     public RecipeDetailDto createRecipeDraft(UUID currentUserId, CreateRecipeDraftRequest request) {
         RecipeRecord draft = new RecipeRecord(
@@ -146,6 +160,7 @@ public class MockRecipeService implements RecipeServiceInterface {
         return toDto(draft);
     }
 
+    /** {@inheritDoc} */
     @Override
     public RecipeDetailDto updateRecipe(UUID recipeUuid, UUID currentUserId, UpdateRecipeRequest request) {
         // compute() makes the checks and the write one atomic step. If a check throws, nothing is changed.
@@ -173,6 +188,7 @@ public class MockRecipeService implements RecipeServiceInterface {
         return toDto(updated);
     }
 
+    /** {@inheritDoc} */
     @Override
     public void deleteRecipe(UUID recipeUuid, UUID currentUserId) {
         recipes.compute(recipeUuid, (uuid, stored) -> {
@@ -198,6 +214,13 @@ public class MockRecipeService implements RecipeServiceInterface {
         }).photos();
     }
 
+    /**
+     * Builds a sorted step list, retaining UUIDs for existing steps where requested.
+     *
+     * @param existing recipe record whose existing steps may be updated
+     * @param requested requested step values
+     * @return recipe steps sorted by their order identifiers
+     */
     private List<RecipeStepDto> toSteps(RecipeRecord existing, List<UpsertRecipeStepRequest> requested) {
         Set<UUID> existingUuids = existing.steps().stream().map(RecipeStepDto::uuid).collect(Collectors.toSet());
         return requested.stream()
@@ -210,6 +233,14 @@ public class MockRecipeService implements RecipeServiceInterface {
                 .toList();
     }
 
+    /**
+     * Builds ingredient entries using the mock catalog and retains UUIDs for existing entries.
+     *
+     * @param existing recipe record whose ingredient entries may be updated
+     * @param requested requested ingredient values
+     * @return recipe ingredient entries
+     * @throws ResponseStatusException with {@code 400 Bad Request} if an ingredient UUID is unknown
+     */
     private List<RecipeIngredientDto> toIngredients(
             RecipeRecord existing,
             List<UpsertRecipeIngredientRequest> requested
@@ -235,6 +266,15 @@ public class MockRecipeService implements RecipeServiceInterface {
                 .toList();
     }
 
+    /**
+     * Reuses a valid existing child UUID or generates one for a new entry.
+     *
+     * @param requestedUuid requested UUID, or {@code null} for a new entry
+     * @param existingUuids UUIDs already belonging to the recipe
+     * @param notFoundMessage error message used when the UUID is not part of this recipe
+     * @return the existing UUID or a newly generated UUID
+     * @throws ResponseStatusException with {@code 400 Bad Request} if the UUID is not part of this recipe
+     */
     private UUID existingOrNewUuid(UUID requestedUuid, Set<UUID> existingUuids, String notFoundMessage) {
         if (requestedUuid == null) {
             return UUID.randomUUID();
@@ -252,6 +292,13 @@ public class MockRecipeService implements RecipeServiceInterface {
         return requireFound(recipes.get(recipeUuid)).authorUuid();
     }
 
+    /**
+     * Returns a stored recipe or raises a not-found response.
+     *
+     * @param recipe recipe record to check
+     * @return the non-null recipe record
+     * @throws ResponseStatusException with {@code 404 Not Found} if the record is absent
+     */
     private RecipeRecord requireFound(RecipeRecord recipe) {
         if (recipe == null) {
             throw new ResponseStatusException(HttpStatus.NOT_FOUND, "Recipe not found");
@@ -259,12 +306,25 @@ public class MockRecipeService implements RecipeServiceInterface {
         return recipe;
     }
 
+    /**
+     * Ensures the current user is the recipe author.
+     *
+     * @param recipe recipe whose author is checked
+     * @param currentUserId UUID of the current user
+     * @throws ResponseStatusException with {@code 403 Forbidden} if the user is not the author
+     */
     private void requireAuthor(RecipeRecord recipe, UUID currentUserId) {
         if (!recipe.authorUuid().equals(currentUserId)) {
             throw new ResponseStatusException(HttpStatus.FORBIDDEN, "Only the recipe author can change this recipe");
         }
     }
 
+    /**
+     * Converts a stored recipe record into its response DTO.
+     *
+     * @param recipe recipe record to convert
+     * @return recipe detail DTO with its ingredients, photos, and steps
+     */
     private RecipeDetailDto toDto(RecipeRecord recipe) {
         return new RecipeDetailDto(
                 recipe.uuid(),

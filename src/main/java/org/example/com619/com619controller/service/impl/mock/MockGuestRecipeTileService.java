@@ -11,10 +11,12 @@ import org.springframework.stereotype.Service;
 import java.util.List;
 import java.util.UUID;
 
+/** In-memory recipe tile provider for local development and tests. */
 @Service
 @ConditionalOnProperty(name = "app.test-data.enabled", havingValue = "true")
 public class MockGuestRecipeTileService implements GuestRecipeTileServiceInterface {
 
+    /** Fixed sample tiles returned by the in-memory implementation. */
     private static final List<RecipeTileDto> RECIPE_TILES = List.of(
             new RecipeTileDto(
                     UUID.fromString("6d3e2be0-452d-4c8f-a835-45a4908eb77a"),
@@ -27,6 +29,7 @@ public class MockGuestRecipeTileService implements GuestRecipeTileServiceInterfa
             )
     );
 
+    /** {@inheritDoc} */
     @Override
     public Page<RecipeTileDto> getRecipeTiles(Pageable pageable) {
         if (pageable.getOffset() >= RECIPE_TILES.size()) {

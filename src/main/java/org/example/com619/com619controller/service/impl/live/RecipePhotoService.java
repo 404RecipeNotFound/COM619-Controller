@@ -30,6 +30,7 @@ public class RecipePhotoService implements RecipePhotoServiceInterface {
     private final RecipePhotosRepository recipePhotosRepository;
     private final EntityManager entityManager;
 
+    /** {@inheritDoc} */
     @Override
     @Transactional
     public RecipePhotoDto addPhoto(UUID recipeUuid, UUID currentUserId, byte[] imageData) {
@@ -50,6 +51,7 @@ public class RecipePhotoService implements RecipePhotoServiceInterface {
         return new RecipePhotoDto(photo.getUuid(), photo.getImageData(), photo.getOrderId(), photo.getCreatedAt());
     }
 
+    /** {@inheritDoc} */
     @Override
     @Transactional
     public void deletePhoto(UUID recipeUuid, UUID photoUuid, UUID currentUserId) {
@@ -60,6 +62,15 @@ public class RecipePhotoService implements RecipePhotoServiceInterface {
         }
     }
 
+    /**
+     * Loads and locks a recipe, requiring the current user to be its author.
+     *
+     * @param recipeUuid unique identifier of the recipe
+     * @param currentUserId unique identifier of the requesting user
+     * @return the locked recipe owned by the current user
+     * @throws ResponseStatusException with {@code 404 Not Found} if the recipe does not exist
+     * @throws ResponseStatusException with {@code 403 Forbidden} if the user is not its author
+     */
     private Recipes findOwnRecipeForUpdate(UUID recipeUuid, UUID currentUserId) {
         Recipes recipe = recipesRepository.findByUuidForUpdate(recipeUuid)
                 .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Recipe not found"));

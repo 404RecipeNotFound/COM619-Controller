@@ -49,6 +49,7 @@ public class RecipeService implements RecipeServiceInterface {
     private final IngredientsRepository ingredientsRepository;
     private final EntityManager entityManager;
 
+    /** {@inheritDoc} */
     @Override
     public RecipeDetailDto getRecipeByUuid(UUID recipeUuid, UUID currentUserId) {
         Recipes recipe = recipesRepository.findByUuid(recipeUuid).orElseThrow(this::recipeNotFound);
@@ -59,6 +60,7 @@ public class RecipeService implements RecipeServiceInterface {
         return toDto(recipe);
     }
 
+    /** {@inheritDoc} */
     @Override
     @Transactional
     public RecipeDetailDto createRecipeDraft(UUID currentUserId, CreateRecipeDraftRequest request) {
@@ -78,6 +80,7 @@ public class RecipeService implements RecipeServiceInterface {
         return toDto(draft);
     }
 
+    /** {@inheritDoc} */
     @Override
     @Transactional
     public RecipeDetailDto updateRecipe(UUID recipeUuid, UUID currentUserId, UpdateRecipeRequest request) {
@@ -97,6 +100,7 @@ public class RecipeService implements RecipeServiceInterface {
         return toDto(recipe);
     }
 
+    /** {@inheritDoc} */
     @Override
     @Transactional
     public void deleteRecipe(UUID recipeUuid, UUID currentUserId) {
@@ -114,6 +118,12 @@ public class RecipeService implements RecipeServiceInterface {
     // row at a time would break the unique constraints part way through, for example when two
     // steps swap places.
 
+    /**
+     * Replaces a recipe's steps while preserving identifiers for existing entries.
+     *
+     * @param recipe recipe whose steps are replaced
+     * @param requested requested step values
+     */
     private void replaceSteps(Recipes recipe, List<UpsertRecipeStepRequest> requested) {
         Set<UUID> existingUuids = recipeStepsRepository.findUuidsByRecipe(recipe);
         recipeStepsRepository.deleteAllForRecipe(recipe);
@@ -123,6 +133,13 @@ public class RecipeService implements RecipeServiceInterface {
         }
     }
 
+    /**
+     * Replaces a recipe's ingredients while preserving identifiers for existing entries.
+     *
+     * @param recipe recipe whose ingredients are replaced
+     * @param requested requested ingredient values
+     * @throws ResponseStatusException with {@code 400 Bad Request} if an ingredient UUID is unknown
+     */
     private void replaceIngredients(Recipes recipe, List<UpsertRecipeIngredientRequest> requested) {
         Set<UUID> existingUuids = recipeIngredientsRepository.findUuidsByRecipe(recipe);
         Map<UUID, Ingredients> ingredients = ingredientsRepository
@@ -143,6 +160,15 @@ public class RecipeService implements RecipeServiceInterface {
         }
     }
 
+    /**
+     * Reuses a valid existing child UUID or generates one for a new entry.
+     *
+     * @param requestedUuid requested UUID, or {@code null} for a new entry
+     * @param existingUuids UUIDs already belonging to the recipe
+     * @param notFoundMessage error message used when the UUID is not part of this recipe
+     * @return the existing UUID or a newly generated UUID
+     * @throws ResponseStatusException with {@code 400 Bad Request} if the UUID is not part of this recipe
+     */
     private UUID existingOrNewUuid(UUID requestedUuid, Set<UUID> existingUuids, String notFoundMessage) {
         if (requestedUuid == null) {
             return UUID.randomUUID();
@@ -153,6 +179,15 @@ public class RecipeService implements RecipeServiceInterface {
         return requestedUuid;
     }
 
+    /**
+     * Loads and locks a recipe, requiring the current user to be its author.
+     *
+     * @param recipeUuid unique identifier of the recipe
+     * @param currentUserId unique identifier of the requesting user
+     * @return the locked recipe owned by the current user
+     * @throws ResponseStatusException with {@code 404 Not Found} if the recipe does not exist
+     * @throws ResponseStatusException with {@code 403 Forbidden} if the user is not its author
+     */
     private Recipes findOwnRecipeForUpdate(UUID recipeUuid, UUID currentUserId) {
         Recipes recipe = recipesRepository.findByUuidForUpdate(recipeUuid).orElseThrow(this::recipeNotFound);
         if (!isAuthor(recipe, currentUserId)) {
@@ -161,14 +196,32 @@ public class RecipeService implements RecipeServiceInterface {
         return recipe;
     }
 
+    /**
+     * Checks whether the current user authored the recipe.
+     *
+     * @param recipe recipe whose author is checked
+     * @param currentUserId UUID of the current user
+     * @return {@code true} if the current user is the recipe author
+     */
     private boolean isAuthor(Recipes recipe, UUID currentUserId) {
         return recipe.getCreatedByUser().getUuid().equals(currentUserId);
     }
 
+    /**
+     * Creates the standard not-found exception for a missing recipe.
+     *
+     * @return a {@code 404 Not Found} response exception
+     */
     private ResponseStatusException recipeNotFound() {
         return new ResponseStatusException(HttpStatus.NOT_FOUND, "Recipe not found");
     }
 
+    /**
+     * Converts a recipe and its related entries into a response DTO.
+     *
+     * @param recipe recipe to convert
+     * @return recipe details with its ingredients, photos, and steps
+     */
     private RecipeDetailDto toDto(Recipes recipe) {
         return new RecipeDetailDto(
                 recipe.getUuid(),

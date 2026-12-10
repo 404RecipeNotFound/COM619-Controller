@@ -45,6 +45,7 @@ public class RecipeCommentService implements RecipeCommentServiceInterface {
     private final RecipeCommentsRepository recipeCommentsRepository;
     private final EntityManager entityManager;
 
+    /** {@inheritDoc} */
     @Override
     public List<RecipeCommentDto> getCommentsForRecipe(UUID recipeUuid, UUID currentUserId) {
         Recipes recipe = recipesRepository.findByUuid(recipeUuid).orElseThrow(this::recipeNotFound);
@@ -52,6 +53,7 @@ public class RecipeCommentService implements RecipeCommentServiceInterface {
         return toDtos(recipeCommentsRepository.findTopLevelComments(recipe), recipeUuid);
     }
 
+    /** {@inheritDoc} */
     @Override
     @Transactional
     public RecipeCommentDto addComment(UUID recipeUuid, UUID currentUserId, CreateRecipeCommentRequest request) {
@@ -72,6 +74,7 @@ public class RecipeCommentService implements RecipeCommentServiceInterface {
         return toDto(comment, recipeUuid, List.of());
     }
 
+    /** {@inheritDoc} */
     @Override
     @Transactional
     public RecipeCommentDto updateComment(
@@ -105,6 +108,7 @@ public class RecipeCommentService implements RecipeCommentServiceInterface {
         return toDtos(List.of(comment), recipeUuid).getFirst();
     }
 
+    /** {@inheritDoc} */
     @Override
     @Transactional
     public void deleteComment(UUID recipeUuid, UUID commentUuid, UUID currentUserId) {
@@ -118,6 +122,13 @@ public class RecipeCommentService implements RecipeCommentServiceInterface {
         recipeCommentsRepository.delete(comment);
     }
 
+    /**
+     * Finds and validates the parent comment for a reply.
+     *
+     * @param recipe recipe that the new comment belongs to
+     * @param parentCommentUuid parent identifier, or {@code null} for a top-level comment
+     * @return the parent comment, or {@code null} when no parent was requested
+     */
     private RecipeComments findParent(Recipes recipe, UUID parentCommentUuid) {
         if (parentCommentUuid == null) {
             return null;
@@ -131,15 +142,37 @@ public class RecipeCommentService implements RecipeCommentServiceInterface {
         return parent;
     }
 
+    /**
+     * Loads a recipe while locking it for the current transaction.
+     *
+     * @param recipeUuid unique identifier of the recipe
+     * @return the locked recipe
+     * @throws ResponseStatusException with {@code 404 Not Found} if the recipe does not exist
+     */
     private Recipes findRecipeForUpdate(UUID recipeUuid) {
         return recipesRepository.findByUuidForUpdate(recipeUuid).orElseThrow(this::recipeNotFound);
     }
 
+    /**
+     * Finds a comment belonging to the specified recipe.
+     *
+     * @param recipe recipe that must contain the comment
+     * @param commentUuid unique identifier of the comment
+     * @return the matching comment
+     * @throws ResponseStatusException with {@code 404 Not Found} if the comment does not exist
+     */
     private RecipeComments findComment(Recipes recipe, UUID commentUuid) {
         return recipeCommentsRepository.findByUuidAndRecipe(commentUuid, recipe)
                 .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Comment not found"));
     }
 
+    /**
+     * Ensures the current user may view the recipe.
+     *
+     * @param recipe recipe whose visibility is checked
+     * @param currentUserId unique identifier of the requesting user, or {@code null} for a guest
+     * @throws ResponseStatusException with {@code 403 Forbidden} if the recipe is restricted
+     */
     private void requireVisible(Recipes recipe, UUID currentUserId) {
         boolean isRestricted = recipe.getIsDraft() || !recipe.getIsPublic();
         if (isRestricted && !isUser(recipe.getCreatedByUser(), currentUserId)) {
@@ -147,14 +180,33 @@ public class RecipeCommentService implements RecipeCommentServiceInterface {
         }
     }
 
+    /**
+     * Checks whether the supplied user has the given UUID.
+     *
+     * @param user user to compare
+     * @param currentUserId UUID of the current user
+     * @return {@code true} if the UUIDs match
+     */
     private boolean isUser(Users user, UUID currentUserId) {
         return user.getUuid().equals(currentUserId);
     }
 
+    /**
+     * Creates the standard not-found exception for a missing recipe.
+     *
+     * @return a {@code 404 Not Found} response exception
+     */
     private ResponseStatusException recipeNotFound() {
         return new ResponseStatusException(HttpStatus.NOT_FOUND, "Recipe not found");
     }
 
+    /**
+     * Converts top-level comments and their replies into response DTOs.
+     *
+     * @param comments top-level comments to convert
+     * @param recipeUuid identifier of the recipe containing the comments
+     * @return converted comments with their replies
+     */
     private List<RecipeCommentDto> toDtos(List<RecipeComments> comments, UUID recipeUuid) {
         Map<Long, List<RecipeCommentDto>> repliesByParentId = recipeCommentsRepository.findReplies(comments).stream()
                 .collect(Collectors.groupingBy(
@@ -166,6 +218,14 @@ public class RecipeCommentService implements RecipeCommentServiceInterface {
                 .toList();
     }
 
+    /**
+     * Converts one comment into a response DTO.
+     *
+     * @param comment comment to convert
+     * @param recipeUuid identifier of the recipe containing the comment
+     * @param replies reply DTOs to include
+     * @return converted comment DTO
+     */
     private RecipeCommentDto toDto(RecipeComments comment, UUID recipeUuid, List<RecipeCommentDto> replies) {
         Users author = comment.getCreatedByUser();
         RecipeComments parent = comment.getParentComment();
@@ -183,7 +243,12 @@ public class RecipeCommentService implements RecipeCommentServiceInterface {
         );
     }
 
-    // Names are optional, so use whichever parts the author gave us.
+    /**
+     * Builds the author's display name from the available name parts.
+     *
+     * @param author comment author
+     * @return the author's name, or {@link #ANONYMOUS_AUTHOR} if no name was provided
+     */
     private static String displayName(Users author) {
         String name = Stream.of(author.getFirstName(), author.getSurname())
                 .filter(part -> part != null && !part.isBlank())
@@ -191,7 +256,12 @@ public class RecipeCommentService implements RecipeCommentServiceInterface {
         return name.isEmpty() ? ANONYMOUS_AUTHOR : name;
     }
 
-    // The database connection uses the server's time zone, so stored times are in that zone.
+    /**
+     * Converts a database local date-time to an instant using the server's configured time zone.
+     *
+     * @param time local date-time read from the database
+     * @return the corresponding instant
+     */
     private Instant toInstant(LocalDateTime time) {
         return time.atZone(ZoneId.systemDefault()).toInstant();
     }

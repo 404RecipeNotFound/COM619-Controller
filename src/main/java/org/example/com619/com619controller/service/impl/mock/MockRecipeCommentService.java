@@ -25,6 +25,7 @@ import java.util.concurrent.ConcurrentHashMap;
 @ConditionalOnProperty(name = "app.test-data.enabled", havingValue = "true")
 public class MockRecipeCommentService implements RecipeCommentServiceInterface {
 
+    /** Internal representation of a stored comment in the in-memory service. */
     private record CommentRecord(
             UUID uuid,
             UUID recipeUuid,
@@ -38,19 +39,28 @@ public class MockRecipeCommentService implements RecipeCommentServiceInterface {
     ) {
     }
 
+    /** Sorts top-level comments with pinned and newer comments first. */
     private static final Comparator<CommentRecord> PINNED_THEN_NEWEST = Comparator
             .comparing(CommentRecord::isPinned)
             .thenComparing(CommentRecord::createdAt)
             .reversed();
 
+    /** In-memory comments indexed by their UUID. */
     private final Map<UUID, CommentRecord> comments = new ConcurrentHashMap<>();
+    /** Mock recipe service used to validate visibility and recipe ownership. */
     private final MockRecipeService recipeService;
 
+    /**
+     * Creates the comment service and loads its sample comments.
+     *
+     * @param recipeService in-memory recipe service used by comment operations
+     */
     public MockRecipeCommentService(MockRecipeService recipeService) {
         this.recipeService = recipeService;
         seedTestData();
     }
 
+    /** Loads the fixed sample top-level comment and reply into the in-memory store. */
     private void seedTestData() {
         UUID recipeUuid = UUID.fromString("11111111-1111-1111-1111-111111111111");
         UUID topCommentUuid = UUID.fromString("44444444-4444-4444-4444-444444444444");
@@ -81,6 +91,7 @@ public class MockRecipeCommentService implements RecipeCommentServiceInterface {
         ));
     }
 
+    /** {@inheritDoc} */
     @Override
     public List<RecipeCommentDto> getCommentsForRecipe(UUID recipeUuid, UUID currentUserId) {
         requireVisible(recipeUuid, currentUserId);
@@ -91,6 +102,7 @@ public class MockRecipeCommentService implements RecipeCommentServiceInterface {
                 .toList();
     }
 
+    /** {@inheritDoc} */
     @Override
     public synchronized RecipeCommentDto addComment(
             UUID recipeUuid,
@@ -125,6 +137,7 @@ public class MockRecipeCommentService implements RecipeCommentServiceInterface {
         return toDto(created);
     }
 
+    /** {@inheritDoc} */
     @Override
     public synchronized RecipeCommentDto updateComment(
             UUID recipeUuid,
@@ -164,6 +177,7 @@ public class MockRecipeCommentService implements RecipeCommentServiceInterface {
         return toDto(updated);
     }
 
+    /** {@inheritDoc} */
     @Override
     public synchronized void deleteComment(UUID recipeUuid, UUID commentUuid, UUID currentUserId) {
         UUID recipeAuthorUuid = recipeService.getAuthorUuid(recipeUuid);
@@ -176,11 +190,25 @@ public class MockRecipeCommentService implements RecipeCommentServiceInterface {
         comments.values().removeIf(comment -> commentUuid.equals(comment.parentCommentUuid()));
     }
 
+    /**
+     * Ensures the current user can view the recipe containing the comments.
+     *
+     * @param recipeUuid unique identifier of the recipe
+     * @param currentUserId unique identifier of the requesting user, or {@code null} for a guest
+     */
     private void requireVisible(UUID recipeUuid, UUID currentUserId) {
         // Throws 404 or 403 if the user cannot see the recipe.
         recipeService.getRecipeByUuid(recipeUuid, currentUserId);
     }
 
+    /**
+     * Finds a comment belonging to the specified recipe.
+     *
+     * @param recipeUuid unique identifier of the recipe
+     * @param commentUuid unique identifier of the comment
+     * @return the matching stored comment
+     * @throws ResponseStatusException with {@code 404 Not Found} if the comment does not exist
+     */
     private CommentRecord findComment(UUID recipeUuid, UUID commentUuid) {
         CommentRecord comment = comments.get(commentUuid);
         if (comment == null || !comment.recipeUuid().equals(recipeUuid)) {
@@ -189,6 +217,12 @@ public class MockRecipeCommentService implements RecipeCommentServiceInterface {
         return comment;
     }
 
+    /**
+     * Converts a stored comment and its replies into a response DTO.
+     *
+     * @param comment comment to convert
+     * @return comment DTO including replies ordered from oldest to newest
+     */
     private RecipeCommentDto toDto(CommentRecord comment) {
         List<RecipeCommentDto> replies = comments.values().stream()
                 .filter(reply -> comment.uuid().equals(reply.parentCommentUuid()))
