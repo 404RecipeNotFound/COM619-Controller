@@ -32,7 +32,7 @@ public class Com619RestControllerTest {
 
     @Test
     void testWithMockMvc() throws Exception {
-        mvc.perform(get("/recipe/up"))
+        mvc.perform(get("/api/v1/recipe/up"))
                 .andExpect(status().isAccepted());
 
 }
