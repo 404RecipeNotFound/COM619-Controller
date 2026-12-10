@@ -20,6 +20,7 @@ import lombok.ToString;
 
 import java.util.UUID;
 
+/** Records a user's reaction to a recipe. */
 @Getter
 @Setter
 @NoArgsConstructor
@@ -38,29 +39,35 @@ import java.util.UUID;
 )
 public class RecipeReactions {
 
+    /** Database-generated primary key. */
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     @EqualsAndHashCode.Include
     @Column(name = "id", nullable = false)
     private Long id;
 
+    /** Stable public identifier generated when this entity is created. */
     @Setter(AccessLevel.NONE)
     @EqualsAndHashCode.Include
     @Column(name = "uuid", nullable = false, unique = true, updatable = false)
     private UUID uuid = UUID.randomUUID();
 
+    /** Recipe receiving the reaction. */
     @ManyToOne(fetch = FetchType.LAZY, optional = false)
     @JoinColumn(name = "recipe_id", nullable = false)
     private Recipes recipe;
 
+    /** User who applied the reaction. */
     @ManyToOne(fetch = FetchType.LAZY, optional = false)
     @JoinColumn(name = "user_id", nullable = false)
     private Users user;
 
+    /** Type of reaction applied. */
     @ManyToOne(fetch = FetchType.LAZY, optional = false)
     @JoinColumn(name = "reaction_id", nullable = false)
     private Reactions reaction;
 
+    /** Assigns a UUID before the entity is first stored if it has none. */
     @PrePersist
     private void ensureUuid() {
         if (uuid == null) {
