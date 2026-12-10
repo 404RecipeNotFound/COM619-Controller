@@ -9,7 +9,7 @@ spring:
     multipart:
       max-file-size: 5MB
   datasource:
-    url: jdbc:postgresql://com619-postgres:5430/recipe
+    url: jdbc:postgresql://com619-postgres:5432/recipe
     username: postgres
     password: ENC(yHE5MiRdwgythIQ38BNWxGWgj/zqp2Avkh/8+ShsSoXtN/M0Q16yp0nDltmxzJHo)
   jpa:
