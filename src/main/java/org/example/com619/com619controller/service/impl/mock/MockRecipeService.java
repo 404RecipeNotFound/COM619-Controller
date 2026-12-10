@@ -40,7 +40,7 @@ public class MockRecipeService implements RecipeServiceInterface {
             String description,
             Float timeToCook,
             Float preparationTime,
-            Long yield,
+            Long portion,
             boolean isPublic,
             boolean isDraft,
             LocalDateTime createdAt,
@@ -49,7 +49,7 @@ public class MockRecipeService implements RecipeServiceInterface {
             List<RecipeStepDto> steps
     ) {
         private RecipeRecord withPhotos(List<RecipePhotoDto> newPhotos) {
-            return new RecipeRecord(uuid, authorUuid, title, description, timeToCook, preparationTime, this.yield,
+            return new RecipeRecord(uuid, authorUuid, title, description, timeToCook, preparationTime, this.portion,
                     isPublic, isDraft, createdAt, ingredients, newPhotos, steps);
         }
     }
@@ -161,7 +161,7 @@ public class MockRecipeService implements RecipeServiceInterface {
                     request.description(),
                     request.timeToCook(),
                     request.preparationTime(),
-                    request.yield(),
+                    request.portion(),
                     request.isPublic(),
                     request.isDraft(),
                     existing.createdAt(),
@@ -266,7 +266,7 @@ public class MockRecipeService implements RecipeServiceInterface {
                 recipe.description(),
                 recipe.timeToCook(),
                 recipe.preparationTime(),
-                recipe.yield(),
+                recipe.portion(),
                 recipe.isPublic(),
                 recipe.isDraft(),
                 recipe.createdAt(),
