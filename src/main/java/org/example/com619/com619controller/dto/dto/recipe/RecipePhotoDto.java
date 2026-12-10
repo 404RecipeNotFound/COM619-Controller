@@ -5,6 +5,17 @@ import java.util.Arrays;
 import java.util.Objects;
 import java.util.UUID;
 
+/**
+ * Photo data included in a recipe response.
+
+ * @param uuid unique identifier of the photo
+
+ * @param imageData photo image bytes
+
+ * @param orderId position of the photo in the recipe
+
+ * @param createdAt time the photo was created
+ */
 public record RecipePhotoDto(
         UUID uuid,
         byte[] imageData,
