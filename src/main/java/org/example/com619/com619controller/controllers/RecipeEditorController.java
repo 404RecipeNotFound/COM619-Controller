@@ -21,13 +21,20 @@ import org.springframework.web.server.ResponseStatusException;
 import java.util.UUID;
 
 // The current user is read with expression = "uuid" because Users.id is the internal Long id.
+/** Handles authenticated recipe retrieval, editing, draft creation, and deletion. */
 @RestController
 @RequestMapping("/recipe")
 @PreAuthorize("isAuthenticated()")
 public class RecipeEditorController {
 
+    /** Service that retrieves and updates recipe data. */
     private final RecipeServiceInterface recipeService;
 
+    /**
+     * Creates the controller with its recipe service.
+     *
+     * @param recipeService service for recipe operations
+     */
     public RecipeEditorController(RecipeServiceInterface recipeService) {
         this.recipeService = recipeService;
     }
@@ -102,6 +109,12 @@ public class RecipeEditorController {
         recipeService.deleteRecipe(uuid, currentUserId);
     }
 
+    /**
+     * Rejects a request when the authenticated user's UUID is unavailable.
+     *
+     * @param currentUserId UUID resolved from the authenticated principal
+     * @throws ResponseStatusException with {@code 401 Unauthorized} if the UUID is {@code null}
+     */
     private void requireAuthenticated(UUID currentUserId) {
         if (currentUserId == null) {
             throw new ResponseStatusException(HttpStatus.UNAUTHORIZED);

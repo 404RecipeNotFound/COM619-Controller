@@ -14,17 +14,28 @@ import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.security.web.csrf.CsrfToken;
 import org.springframework.web.bind.annotation.*;
 
+/** Handles account registration, login, and authenticated-user endpoints. */
 @Slf4j
 @RequiredArgsConstructor
 @RestController
 @RequestMapping("/auth")
 public class AuthenticationController {
 
+    /** Service used to create and sign tokens for authenticated users. */
     private final JwtService jwtService;
+    /** Repository used to retrieve registered users. */
     private final UsersRepository usersRepository;
+    /** Spring Security manager used to authenticate login credentials. */
     private final AuthenticationManager authenticationManager;
+    /** Service used to register users and encode their passwords. */
     private final UsersService usersService;
 
+    /**
+     * Registers a new account using the supplied user details.
+     *
+     * @param usersRequestModel registration details
+     * @return the registered user
+     */
     @PostMapping("/signup")
     public ResponseEntity<Users> register(@RequestBody UsersRequestModel usersRequestModel) {
         Users user = new Users();
@@ -38,6 +49,12 @@ public class AuthenticationController {
         return ResponseEntity.ok(registeredUser);
     }
 
+    /**
+     * Authenticates login credentials and returns a bearer token.
+     *
+     * @param usersLoginModel submitted email address and password
+     * @return token and its configured lifetime
+     */
     @PostMapping("/login")
     public ResponseEntity<LoginResponse> authenticate(@RequestBody UsersLoginModel usersLoginModel) {
         log.info("/login hit");
@@ -60,6 +77,11 @@ public class AuthenticationController {
         return ResponseEntity.ok(loginResponse);
     }
 
+    /**
+     * Returns the currently authenticated user.
+     *
+     * @return current user details
+     */
     @GetMapping("/me")
     public ResponseEntity<Users> authenticatedUser() {
         log.info("/me hit");
@@ -70,11 +92,23 @@ public class AuthenticationController {
         return ResponseEntity.ok(currentUser);
     }
 
+    /**
+     * Returns the CSRF token associated with the current request.
+     *
+     * @param csrfToken CSRF token supplied by Spring Security
+     * @return CSRF token response
+     */
     @GetMapping("/csrf")
     public ResponseEntity<CsrfTokenResponse> csrf(CsrfToken csrfToken) {
         return ResponseEntity.ok(new CsrfTokenResponse(csrfToken.getToken()));
     }
 
+    /**
+     * Normalizes an optional name by trimming it and converting blank values to {@code null}.
+     *
+     * @param name supplied name, possibly {@code null} or blank
+     * @return trimmed name or {@code null} when no name was supplied
+     */
     private static String optionalName(String name) {
         return name == null || name.isBlank() ? null : name.trim();
     }

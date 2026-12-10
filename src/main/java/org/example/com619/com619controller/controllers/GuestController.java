@@ -12,12 +12,19 @@ import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 import org.springframework.web.server.ResponseStatusException;
 
+/** Exposes read-only endpoints for unauthenticated visitors. */
 @RestController
 @RequestMapping("/guest")
 public class GuestController {
 
+    /** Service that retrieves pages of public recipe tiles. */
     private final GuestRecipeTileServiceInterface guestRecipeTileService;
 
+    /**
+     * Creates the guest controller with its recipe tile service.
+     *
+     * @param guestRecipeTileService service that provides public recipe tiles
+     */
     public GuestController(GuestRecipeTileServiceInterface guestRecipeTileService) {
         this.guestRecipeTileService = guestRecipeTileService;
     }
