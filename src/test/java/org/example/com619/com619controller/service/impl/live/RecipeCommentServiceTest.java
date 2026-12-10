@@ -66,6 +66,16 @@ class RecipeCommentServiceTest {
     }
 
     @Test
+    void namesAreOptionalForCommentAuthors() {
+        UUID firstNameOnly = persistUser("Samira", null).getUuid();
+        UUID nameless = persistUser(null, " ").getUuid();
+
+        assertThat(add(firstNameOnly, "Hi", null).authorDisplayName()).isEqualTo("Samira");
+        assertThat(add(nameless, "Hi", null).authorDisplayName())
+                .isEqualTo(RecipeCommentService.ANONYMOUS_AUTHOR);
+    }
+
+    @Test
     void listsPinnedThenNewestWithRepliesOldestFirst() {
         UUID oldest = add(commenter, "Oldest", null).uuid();
         UUID middle = add(commenter, "Middle", null).uuid();
