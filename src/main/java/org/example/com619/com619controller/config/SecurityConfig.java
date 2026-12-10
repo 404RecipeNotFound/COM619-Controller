@@ -38,7 +38,7 @@ public class SecurityConfig {
                 // Configure endpoint authorization
                 .authorizeHttpRequests(auth -> auth
                         // Public endpoints
-                        .requestMatchers("/api/v1/auth/signup", "/recipe/up", "/api/v1/auth/login", "/api/v1/auth/csrf").permitAll()
+                        .requestMatchers("/api/v1/auth/signup", "/api/v1/recipe/up", "/api/v1/auth/login", "/api/v1/auth/csrf").permitAll()
 
                         // Role-based endpoints
                         .requestMatchers("/auth/user/**").hasAuthority("ROLE_USER")
