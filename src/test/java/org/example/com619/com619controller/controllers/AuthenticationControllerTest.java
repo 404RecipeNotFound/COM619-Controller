@@ -18,6 +18,9 @@ import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.security.core.userdetails.UserDetailsService;
 import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.test.web.servlet.MockMvc;
+
+import java.util.Optional;
+
 import static org.mockito.ArgumentMatchers.any;
 
 import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.authentication;
@@ -31,7 +34,6 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 
 @WebMvcTest(AuthenticationController.class)
 @Import({AppConfig.class, SecurityConfig.class, JwtAuthFilter.class})
-//@AutoConfigureMockMvc(addFilters = false)
 public class AuthenticationControllerTest {
 
 
@@ -117,6 +119,40 @@ public class AuthenticationControllerTest {
                         .andExpect(jsonPath("$.surname").value("Doe"));
 
         }
+
+        @Test
+        void testLogin() throws Exception {
+
+
+                Users user = new Users();
+                user.setEmail("Test@Email.com");
+                user.setPassword("P@ssw0rd123");
+                user.setFirstName("John");
+                user.setSurname("Doe");
+                user.setId(42L);
+
+                when(usersRepository.findByEmail(any(String.class))).thenReturn(Optional.of(user));
+
+                when(jwtService.generateToken(any(Users.class))).thenReturn("TOKEN.123.456");
+                when(jwtService.getExpirationTime())
+                        .thenReturn(3600000L);
+
+
+                mvc.perform(post("/api/v1/auth/login")
+                                .with(csrf())
+                                .contentType(MediaType.APPLICATION_JSON)
+                                .content("""
+                {
+                    "emailAddress": "Test@Email.com",
+                    "password": "P@ssw0rd123"
+                }
+                """))
+                        .andExpect(status().isOk())
+                        .andExpect(jsonPath("$.token").value("TOKEN.123.456"))
+                        .andExpect(jsonPath("$.expiresIn").value(3600000));
+        }
+
+
 
     }
 
