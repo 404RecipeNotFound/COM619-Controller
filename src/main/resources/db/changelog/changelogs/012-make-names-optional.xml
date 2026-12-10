@@ -1,13 +1,22 @@
-<changeSet id="012-make-names-optional" author="0granh12">
-    <comment>Make first_name and surname optional to align with UK GDPR data minimisation</comment>
-    <dropNotNullConstraint
-            tableName="users"
-            columnName="first_name"
-            columnDataType="VARCHAR(255)"
-    />
-    <dropNotNullConstraint
-            tableName="users"
-            columnName="surname"
-            columnDataType="VARCHAR(255)"
-    />
-</changeSet>
+<?xml version="1.0" encoding="UTF-8"?>
+<databaseChangeLog
+        xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+        xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+        xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog
+        http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-latest.xsd">
+
+    <changeSet id="012-make-names-optional" author="0granh12">
+        <comment>Make first_name and surname optional to align with UK GDPR data minimisation</comment>
+        <dropNotNullConstraint
+                tableName="users"
+                columnName="first_name"
+                columnDataType="VARCHAR(255)"
+        />
+        <dropNotNullConstraint
+                tableName="users"
+                columnName="surname"
+                columnDataType="VARCHAR(255)"
+        />
+    </changeSet>
+
+</databaseChangeLog>
