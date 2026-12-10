@@ -33,12 +33,18 @@ public class SecurityConfig {
     @Bean
     public SecurityFilterChain securityFilterChain(HttpSecurity http){
         http
+                .cors(Customizer.withDefaults())
                 .csrf(Customizer.withDefaults())
 
                 // Configure endpoint authorization
                 .authorizeHttpRequests(auth -> auth
                         // Public endpoints
-                        .requestMatchers("/api/v1/auth/signup", "/recipe/up", "/api/v1/auth/login", "/api/v1/auth/csrf").permitAll()
+                        .requestMatchers(
+                                "/", "/index.html", "/favicon.ico", "/manifest.json",
+                                "/assets/**", "/static/**", "/css/**", "/js/**", "/images/**",
+                                "/api/v1/auth/signup", "/api/v1/auth/login", "/api/v1/auth/csrf",
+                                "/recipe/up"
+                        ).permitAll()
 
                         // Role-based endpoints
                         .requestMatchers("/auth/user/**").hasAuthority("ROLE_USER")
