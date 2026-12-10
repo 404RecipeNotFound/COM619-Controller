@@ -33,7 +33,6 @@ public class SecurityConfig {
     @Bean
     public SecurityFilterChain securityFilterChain(HttpSecurity http){
         http
-                // Disable CSRF (not needed for stateless JWT)
                 .csrf(Customizer.withDefaults())
 
                 // Configure endpoint authorization
