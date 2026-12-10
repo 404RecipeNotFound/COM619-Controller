@@ -101,7 +101,7 @@ public class RecipeCommentService implements RecipeCommentServiceInterface {
         if (request.isPinned() != null) {
             comment.setIsPinned(request.isPinned());
         }
-        comment.setLastModified(LocalDateTime.now());
+        comment.setLastModified(LocalDateTime.now(ZoneId.of("UTC")));
         return toDtos(List.of(comment), recipeUuid).getFirst();
     }
 

@@ -1,0 +1,61 @@
+spring:
+  application:
+    name: 404-recipe-not-found
+  # Without this, Spring Security turns 400 and 404 errors into an empty 403.
+  mvc:
+    problemdetails:
+      enabled: true
+  servlet:
+    multipart:
+      max-file-size: 5MB
+  datasource:
+    url: jdbc:postgresql://com619-postgres:5432/recipe
+    username: postgres
+    password: ENC(yHE5MiRdwgythIQ38BNWxGWgj/zqp2Avkh/8+ShsSoXtN/M0Q16yp0nDltmxzJHo)
+  jpa:
+    properties:
+      hibernate:
+        default_schema: recipe
+
+  liquibase:
+    change-log: classpath:/db/changelog/db.changelog-master.xml
+    enabled: true
+    database-change-log-table: DATABASECHANGELOG
+    default-schema: recipe
+
+server:
+  tomcat:
+    # Lets oversized photo uploads get a 413 response instead of a dropped connection.
+    max-swallow-size: 50MB
+
+app:
+  jwt:
+    secret: ${APP_JWT_SECRET}
+    expiration: ${APP_JWT_EXPIRATION:3600000}
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,metrics
+
+  endpoint:
+    health:
+      show-details: always
+
+  graphite:
+    metrics:
+      export:
+        enabled: true
+        host: ENC(aH+LobWznURn10TRRiBCeMKy+FnXlXq+R/pdQmEdqaS06HcFra9Nc9kt2mvXf4cg)
+        port: 2003
+        step: 10s
+        protocol: plaintext
+        graphite-tags-enabled: false
+
+  metrics:
+    tags:
+      application: ${spring.application.name}
+
+jasypt:
+  encryptor:
+    password: ${JASYPT_ENCRYPTOR_PASSWORD}

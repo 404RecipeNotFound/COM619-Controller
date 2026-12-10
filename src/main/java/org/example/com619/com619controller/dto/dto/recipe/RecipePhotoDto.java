@@ -1,6 +1,8 @@
 package org.example.com619.com619controller.dto.dto.recipe;
 
 import java.time.LocalDateTime;
+import java.util.Arrays;
+import java.util.Objects;
 import java.util.UUID;
 
 public record RecipePhotoDto(
@@ -9,4 +11,42 @@ public record RecipePhotoDto(
         Integer orderId,
         LocalDateTime createdAt
 ) {
+    @Override
+    public String toString() {
+        return "RecipePhotoDto{" +
+                "uuid=" + uuid +
+                ", imageData=" + Arrays.toString(imageData) +
+                ", orderId=" + orderId +
+                ", createdAt=" + createdAt +
+                '}';
+    }
+
+    @Override
+    public boolean equals(Object obj) {
+        if (this == obj) {
+            return true;
+        }
+
+        if (!(obj instanceof RecipePhotoDto(
+                UUID otherUuid,
+                byte[] otherImageData,
+                Integer otherOrderId,
+                LocalDateTime otherCreatedAt
+        ))) {
+            return false;
+        }
+
+        return Objects.equals(uuid, otherUuid)
+                && Arrays.equals(imageData, otherImageData)
+                && Objects.equals(orderId, otherOrderId)
+                && Objects.equals(createdAt, otherCreatedAt);
+    }
+
+    @Override
+    public int hashCode() {
+        int result = Objects.hash(uuid, orderId, createdAt);
+        result = 31 * result + Arrays.hashCode(imageData);
+        return result;
+    }
+
 }

@@ -57,7 +57,7 @@ public class Recipes {
     private Float preparationTime;
 
     @Column(name = "yield", nullable = true)
-    private Long yield;
+    private Long portion;
 
     @Column(name = "is_public", nullable = false)
     private Boolean isPublic = true;
