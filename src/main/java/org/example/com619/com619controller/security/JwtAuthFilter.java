@@ -17,13 +17,25 @@ import org.springframework.web.servlet.HandlerExceptionResolver;
 
 import java.io.IOException;
 
+/** Reads bearer tokens from HTTP requests and establishes the authenticated security context. */
 @Component
 public class JwtAuthFilter extends OncePerRequestFilter {
+    /** Resolves authentication failures into application responses. */
     private final HandlerExceptionResolver handlerExceptionResolver;
 
+    /** Service used to parse and validate JWTs. */
     private final JwtService jwtService;
+
+    /** Loads user details for the subject encoded in a JWT. */
     private final UserDetailsService userDetailsService;
 
+    /**
+     * Creates the filter with its token and user lookup services.
+     *
+     * @param jwtService service for reading and validating JWTs
+     * @param userDetailsService service for loading authenticated users
+     * @param handlerExceptionResolver resolver for authentication failures
+     */
     public JwtAuthFilter(
             JwtService jwtService,
             UserDetailsService userDetailsService,
@@ -34,6 +46,16 @@ public class JwtAuthFilter extends OncePerRequestFilter {
         this.handlerExceptionResolver = handlerExceptionResolver;
     }
 
+    /**
+     * Authenticates a bearer token when present, then continues the servlet filter chain.
+     * Requests without a bearer token continue unauthenticated for authorization rules to handle.
+     *
+     * @param request current HTTP request
+     * @param response current HTTP response
+     * @param filterChain remaining filters in the chain
+     * @throws ServletException if a servlet error occurs while continuing the chain
+     * @throws IOException if an I/O error occurs while continuing the chain
+     */
     @Override
     protected void doFilterInternal(
             @NonNull HttpServletRequest request,
