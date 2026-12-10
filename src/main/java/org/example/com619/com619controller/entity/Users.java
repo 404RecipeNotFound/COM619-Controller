@@ -38,10 +38,11 @@ public class Users implements UserDetails {
     @Column(name = "password_hash", nullable = false)
     private String password;
 
-    @Column(name = "first_name", nullable = false)
+    // Optional (UK GDPR data minimisation): users don't have to give us their name.
+    @Column(name = "first_name", nullable = true)
     private String firstName;
 
-    @Column(name = "surname", nullable = false)
+    @Column(name = "surname", nullable = true)
     private String surname;
 
     @Lob

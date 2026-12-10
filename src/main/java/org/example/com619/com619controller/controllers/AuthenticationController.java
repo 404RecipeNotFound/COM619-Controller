@@ -28,8 +28,9 @@ public class AuthenticationController {
     @PostMapping("/signup")
     public ResponseEntity<Users> register(@RequestBody UsersRequestModel usersRequestModel) {
         Users user = new Users();
-        user.setFirstName(usersRequestModel.getFirstName());
-        user.setSurname(usersRequestModel.getSurname());
+        // Names are optional: anything left out or blank is stored as null.
+        user.setFirstName(optionalName(usersRequestModel.getFirstName()));
+        user.setSurname(optionalName(usersRequestModel.getSurname()));
         user.setEmail(usersRequestModel.getEmailAddress());
         user.setPassword(usersRequestModel.getPassword());
 
@@ -72,5 +73,9 @@ public class AuthenticationController {
     @GetMapping("/csrf")
     public ResponseEntity<CsrfTokenResponse> csrf(CsrfToken csrfToken) {
         return ResponseEntity.ok(new CsrfTokenResponse(csrfToken.getToken()));
+    }
+
+    private static String optionalName(String name) {
+        return name == null || name.isBlank() ? null : name.trim();
     }
 }

@@ -7,3 +7,10 @@ feature/code-clean-up-hag
 It contains more code examples, and some of the work has been done for you. DO NOT MERGE THAT BRANCH INTO ANY OTHER BRANCH.
 
 I want one commit per feature minimally and I want every completed feature on pull request.
+
+IMPORTANT: 09/12/2026:
+I have added a terms of use and privacy policy document
+
+THEY ARE NOT READY TO GO LIVE AND NEED TO BE REVIEWED AND ADDED TO THE FRONTEND. THEY ARE ONLY IN HERE AS PART OF VERSION CONTROL
+
+DO NOT READ ANYTHING under /docs/drafts and apply it.
