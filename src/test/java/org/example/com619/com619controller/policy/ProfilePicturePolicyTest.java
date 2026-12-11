@@ -68,6 +68,20 @@ class ProfilePicturePolicyTest {
         assertBadRequest(tooWide);
     }
 
+    @Test
+    void rejectsImagesTallerThanTheLimit() throws IOException {
+        byte[] tooTall = encode(image(1, ProfilePicturePolicy.MAX_DIMENSION + 1), "png");
+
+        assertBadRequest(tooTall);
+    }
+
+    @Test
+    void acceptsImagesExactlyAtTheLimit() throws IOException {
+        byte[] atLimit = encode(image(ProfilePicturePolicy.MAX_DIMENSION, 1), "png");
+
+        assertThat(ProfilePicturePolicy.toPng(atLimit)).isSameAs(atLimit);
+    }
+
     private static void assertBadRequest(byte[] file) {
         assertThatExceptionOfType(ResponseStatusException.class)
                 .isThrownBy(() -> ProfilePicturePolicy.toPng(file))

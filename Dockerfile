@@ -7,6 +7,8 @@ WORKDIR /app
 
 COPY pom.xml .
 COPY src ./src
+# Only public policy docs are copied into the build; internal docs stay out of the image.
+COPY docs/policies/public ./docs/policies/public
 
 # Mount Maven settings securely
 RUN --mount=type=secret,id=maven_settings,target=/root/.m2/settings.xml \
