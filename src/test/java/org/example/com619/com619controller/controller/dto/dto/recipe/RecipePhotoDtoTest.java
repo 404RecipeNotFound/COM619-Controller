@@ -1,0 +1,57 @@
+package org.example.com619.com619controller.controller.dto.dto.recipe;
+
+import org.example.com619.com619controller.dto.dto.recipe.RecipePhotoDto;
+import org.junit.jupiter.api.Test;
+
+import java.time.LocalDateTime;
+import java.util.UUID;
+
+import static org.junit.jupiter.api.Assertions.*;
+
+class RecipePhotoDtoTest {
+
+    private static final UUID UUID_1 = UUID.fromString("00000000-0000-0000-0000-000000000001");
+    private static final LocalDateTime CREATED = LocalDateTime.of(2026, 12, 11, 12, 0);
+
+    private static RecipePhotoDto photo(byte[] data) {
+        return new RecipePhotoDto(UUID_1, data, 1, CREATED);
+    }
+
+    @Test
+    void photosWithTheSameImageBytesAreEqual() {
+        RecipePhotoDto a = photo(new byte[]{1, 2, 3});
+        RecipePhotoDto b = photo(new byte[]{1, 2, 3});
+
+        assertEquals(a, b);
+        assertEquals(a.hashCode(), b.hashCode());
+    }
+
+    @Test
+    void photoEqualsItself() {
+        RecipePhotoDto a = photo(new byte[]{1});
+
+        assertEquals(a, a);
+    }
+
+    @Test
+    void photosThatDifferInAnyFieldAreNotEqual() {
+        RecipePhotoDto base = photo(new byte[]{1, 2, 3});
+
+        assertNotEquals(base, photo(new byte[]{9}));
+        assertNotEquals(base, new RecipePhotoDto(UUID.randomUUID(), new byte[]{1, 2, 3}, 1, CREATED));
+        assertNotEquals(base, new RecipePhotoDto(UUID_1, new byte[]{1, 2, 3}, 2, CREATED));
+        assertNotEquals(base, new RecipePhotoDto(UUID_1, new byte[]{1, 2, 3}, 1, CREATED.plusDays(1)));
+        assertNotEquals(base, null);
+        assertNotEquals(base, "not a photo");
+    }
+
+    @Test
+    void toStringShowsEveryField() {
+        String text = photo(new byte[]{1, 2}).toString();
+
+        assertTrue(text.contains("uuid=" + UUID_1));
+        assertTrue(text.contains("imageData=[1, 2]"));
+        assertTrue(text.contains("orderId=1"));
+        assertTrue(text.contains("createdAt=" + CREATED));
+    }
+}

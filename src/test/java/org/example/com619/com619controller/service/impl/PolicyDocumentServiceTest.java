@@ -9,10 +9,13 @@ import org.springframework.core.io.ResourceLoader;
 import org.springframework.http.HttpStatus;
 import org.springframework.web.server.ResponseStatusException;
 
+import java.io.IOException;
+import java.io.InputStream;
 import java.nio.charset.StandardCharsets;
 import java.util.Map;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertInstanceOf;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 
 class PolicyDocumentServiceTest {
@@ -56,6 +59,26 @@ class PolicyDocumentServiceTest {
 
         ResponseStatusException exception = assertThrows(ResponseStatusException.class, service::getTermsOfUse);
         assertEquals(HttpStatus.INTERNAL_SERVER_ERROR, exception.getStatusCode());
+    }
+
+    @Test
+    void unreadableDocumentIsServerError() {
+        ResourceLoader loader = new DefaultResourceLoader() {
+            @Override
+            public Resource getResource(String location) {
+                return new ByteArrayResource(new byte[0]) {
+                    @Override
+                    public InputStream getInputStream() throws IOException {
+                        throw new IOException("disk error");
+                    }
+                };
+            }
+        };
+        PolicyDocumentService service = new PolicyDocumentService(loader);
+
+        ResponseStatusException exception = assertThrows(ResponseStatusException.class, service::getPrivacyPolicy);
+        assertEquals(HttpStatus.INTERNAL_SERVER_ERROR, exception.getStatusCode());
+        assertInstanceOf(IOException.class, exception.getCause());
     }
 
     @Test
