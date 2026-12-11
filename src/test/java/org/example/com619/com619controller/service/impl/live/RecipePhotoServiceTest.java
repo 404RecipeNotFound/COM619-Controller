@@ -55,6 +55,7 @@ class RecipePhotoServiceTest {
         assertThat(photos).extracting(RecipePhotoDto::uuid).containsExactly(first.uuid(), second.uuid());
         assertThat(photos).extracting(RecipePhotoDto::orderId).containsExactly(1, 2);
         assertThat(photos.get(0).imageData()).isEqualTo(JPEG);
+        assertThat(photos.get(0).imageType()).isEqualTo("image/jpeg");
     }
 
     @Test

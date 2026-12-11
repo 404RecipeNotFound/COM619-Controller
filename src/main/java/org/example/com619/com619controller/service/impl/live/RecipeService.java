@@ -191,7 +191,8 @@ public class RecipeService implements RecipeServiceInterface {
                         .toList(),
                 recipePhotosRepository.findByRecipeOrderByOrderId(recipe).stream()
                         .map(photo -> new RecipePhotoDto(
-                                photo.getUuid(), photo.getImageData(), photo.getOrderId(), photo.getCreatedAt()))
+                                photo.getUuid(), photo.getImageData(), photo.getImageType(),
+                                photo.getOrderId(), photo.getCreatedAt()))
                         .toList(),
                 recipeStepsRepository.findByRecipeOrderByOrderId(recipe).stream()
                         .map(step -> new RecipeStepDto(step.getUuid(), step.getInstruction(), step.getOrderId()))

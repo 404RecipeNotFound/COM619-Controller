@@ -59,6 +59,10 @@ public class RecipePhotos {
     @Column(name = "image_data", nullable = false)
     private byte[] imageData;
 
+    /** MIME type of {@link #imageData}, such as {@code image/png}. */
+    @Column(name = "image_type", nullable = false, length = 32)
+    private String imageType;
+
     @Column(name = "order_id", nullable = false)
     private Integer orderId;
 
