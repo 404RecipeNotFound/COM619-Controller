@@ -59,7 +59,7 @@ public class SecurityConfig {
                                 "/", "/index.html", "/favicon.ico", "/manifest.json",
                                 "/assets/**", "/static/**", "/css/**", "/js/**", "/images/**",
                                 "/api/v1/auth/signup", "/api/v1/auth/login", "/api/v1/auth/csrf",
-                                "/api/v1/recipe/up"
+                                "/api/v1/recipe/up", "api/v1/guest/**", "api/v1/policies/**"
                         ).permitAll()
 
                         // Role-based endpoints
