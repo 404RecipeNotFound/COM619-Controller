@@ -16,6 +16,7 @@ Because this is a student project, the platform is provided on an "as-is" and "a
 ---
 
 ## 2. Eligibility & Account Responsibilities
+* You must agree to these Terms of Use and to our Privacy Policy to create an account. Registration cannot be completed without agreeing to both.
 * You must provide accurate information when registering an account.
 * You are responsible for keeping your password secure and for all activity that occurs under your account.
 * We reserve the right to suspend or delete accounts that violate these Terms of Use.
@@ -81,7 +82,12 @@ Below are key areas your team should review and decide on, particularly regardin
 * **Data Retention After Grading:** Decide what happens to user accounts and uploaded recipes once the module is graded (e.g., "All data will be permanently deleted on [Date]" or "The site will remain live until [Date]"). Mention this in both your Privacy Policy and Terms of Use.
 
 ### 3. Technical & UI Alignment
-* **Sign-Up Consent:** Ensure your registration form has an **unchecked** checkbox:  
-  `I agree to the [Privacy Policy] and [Terms of Use]`  
-  and block form submission until it is checked.
+* **Sign-Up Agreement:**
+  * [x] **Backend enforced (11 December 2026):** `POST /api/v1/auth/signup` returns `400 Bad Request` and creates no account unless both `agreedToTermsOfService` and `agreedToPrivacyPolicy` are `true`. The time of agreement is stored in `users.terms_of_service_accepted_at` and `users.privacy_policy_accepted_at` (migration `014-add-policy-consent-to-users`).
+  * [ ] **Frontend:** the registration form needs two **separate, unchecked** checkboxes, matching the Privacy Policy draft's guidance to keep Terms agreement separate:  
+    `I agree to the [Terms of Use]` → `agreedToTermsOfService`  
+    `I have read the [Privacy Policy]` → `agreedToPrivacyPolicy`  
+    Block submission until both are checked, and show the server's 400 message if either is missing.
+  * [ ] **Existing accounts:** accounts created before 11 December 2026 have no agreement record. Decide whether to ask them to agree at their next sign-in.
+  * [ ] **Changes to these terms:** section 7 says continued use counts as acceptance. Now that agreement is recorded at sign-up, decide whether significant changes should instead require users to agree again, and whether to store which version each user agreed to.
 * **Placeholders to Fill In:** Search this document for `[Insert ...]` and replace all placeholders before publishing.

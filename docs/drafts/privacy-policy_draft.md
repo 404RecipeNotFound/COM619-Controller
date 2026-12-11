@@ -2,7 +2,7 @@
 
 > **Draft — do not publish until the items in “Before publication” are completed and the policy has been reviewed by the project supervisor or the university's privacy contact.** This draft describes the expected recipe-sharing system based on the backend currently in this repository. It is not legal advice.
 
-**Last updated:** 9 December 2026
+**Last updated:** 11 December 2026
 
 ## 1. Who operates this service?
 
@@ -16,7 +16,8 @@ For privacy questions, data deletion requests, or reports about content, contact
 
 Depending on how you use the service, it may handle:
 
-- **Account information:** email address, first name, surname, account identifier, and account creation time.
+- **Account information:** email address, first name and surname (both optional), account identifier, and account creation time.
+- **Sign-up agreement records:** the date and time you agreed to the Terms of Use and confirmed you had read this Privacy Policy. We keep these as a record that you agreed when you created your account.
 - **Authentication information:** a password hash. The application uses BCrypt password hashing; it does not need to store your password in readable form.
 - **Profile image:** the image you choose to upload as your profile picture.
 - **Recipe content:** recipe titles and descriptions, ingredients and quantities, instructions, preparation and cooking details, and recipe photos.
@@ -38,6 +39,8 @@ The project expects to use this information to:
 - respond to privacy, support, or content reports.
 
 **The project's UK GDPR lawful basis must be confirmed before publication.** We should not yet describe account data or public recipe content as processed under a particular lawful basis unless it has been checked by the appropriate university/privacy adviser. A sign-up checkbox must not be treated as a substitute for selecting an appropriate lawful basis. Agreement to Terms of Use, where required, should be presented separately from consent to any optional processing.
+
+> **Internal note (implemented 11 December 2026):** the sign-up endpoint (`POST /api/v1/auth/signup`) now refuses registration with `400 Bad Request` unless the request has both `agreedToPrivacyPolicy: true` and `agreedToTermsOfService: true`. Missing, `null` or `false` values are all refused, and no account is created. When both are true, the time of agreement is stored in `users.privacy_policy_accepted_at` and `users.terms_of_service_accepted_at` (migration `014-add-policy-consent-to-users`). Accounts created before this change have `null` in both columns. These records show that the user agreed to the terms and saw the policy. They are **not** a UK GDPR lawful basis or consent for processing, so the lawful-basis item below is still open.
 
 ## 4. Content visibility
 
@@ -107,5 +110,9 @@ The project team must resolve each item below and update this draft:
 - Verify HTTPS and secure certificate/redirect configuration on the public deployment.
 - Complete the image metadata-stripping story and verify that EXIF/location metadata is removed before images are stored or published.
 - Confirm which information is visible to signed-out visitors, including recipes, comments, reactions, and profile fields.
-- Link this policy from account registration and other relevant screens. If the project requires users to agree to Terms of Use, link those terms separately and use an unchecked agreement control; do not describe that control as consent to all personal-data processing.
+- [x] Backend: refuse sign-up unless the user has agreed to both the Privacy Policy and the Terms of Use, and record when each was agreed (done 11 December 2026; see the internal note in section 3).
+- Frontend: link this policy from account registration and other relevant screens. Show **two separate, unchecked** controls, one for this Privacy Policy and one for the Terms of Use, that send `agreedToPrivacyPolicy` and `agreedToTermsOfService`. Do not describe either control as consent to all personal-data processing.
+- Decide what happens to accounts created before 11 December 2026, which have no agreement record (for example, ask them to agree at their next sign-in).
+- Decide whether to record *which version* of each document a user agreed to. At present only the time is stored, so the version has to be worked out from each document's "Last updated" date.
+- Add the sign-up agreement timestamps to section 8 retention and to the mid-January wipe.
 - Have the final text reviewed by the university's appropriate privacy contact before publication.
