@@ -2,9 +2,12 @@ package org.example.com619.com619controller.controller.dto.dto.recipe;
 
 import org.example.com619.com619controller.dto.dto.recipe.RecipePhotoDto;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.MethodSource;
 
 import java.time.LocalDateTime;
 import java.util.UUID;
+import java.util.stream.Stream;
 
 import static org.junit.jupiter.api.Assertions.*;
 
@@ -34,17 +37,30 @@ class RecipePhotoDtoTest {
         assertEquals(a, a);
     }
 
-    @Test
-    void photosThatDifferInAnyFieldAreNotEqual() {
-        RecipePhotoDto base = photo(new byte[]{1, 2, 3});
+    static Stream<RecipePhotoDto> photosDifferingInOneField() {
+        return Stream.of(
+                photo(new byte[]{9}),
+                new RecipePhotoDto(UUID.randomUUID(), new byte[]{1, 2, 3}, PNG, 1, CREATED),
+                new RecipePhotoDto(UUID_1, new byte[]{1, 2, 3}, "image/jpeg", 1, CREATED),
+                new RecipePhotoDto(UUID_1, new byte[]{1, 2, 3}, PNG, 2, CREATED),
+                new RecipePhotoDto(UUID_1, new byte[]{1, 2, 3}, PNG, 1, CREATED.plusDays(1))
+        );
+    }
 
-        assertNotEquals(base, photo(new byte[]{9}));
-        assertNotEquals(base, new RecipePhotoDto(UUID.randomUUID(), new byte[]{1, 2, 3}, PNG, 1, CREATED));
-        assertNotEquals(base, new RecipePhotoDto(UUID_1, new byte[]{1, 2, 3}, "image/jpeg", 1, CREATED));
-        assertNotEquals(base, new RecipePhotoDto(UUID_1, new byte[]{1, 2, 3}, PNG, 2, CREATED));
-        assertNotEquals(base, new RecipePhotoDto(UUID_1, new byte[]{1, 2, 3}, PNG, 1, CREATED.plusDays(1)));
-        assertNotEquals(null, base);
-        assertNotEquals("not a photo", base);
+    @ParameterizedTest
+    @MethodSource("photosDifferingInOneField")
+    void photosThatDifferInAnyFieldAreNotEqual(RecipePhotoDto different) {
+        RecipePhotoDto actual = photo(new byte[]{1, 2, 3});
+
+        assertNotEquals(different, actual);
+    }
+
+    @Test
+    void photoIsNotEqualToNullOrAnotherType() {
+        RecipePhotoDto actual = photo(new byte[]{1, 2, 3});
+
+        assertNotEquals(null, actual);
+        assertNotEquals("not a photo", actual);
     }
 
     @Test
