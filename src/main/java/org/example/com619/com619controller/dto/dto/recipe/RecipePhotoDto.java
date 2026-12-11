@@ -8,6 +8,7 @@ import java.util.UUID;
 public record RecipePhotoDto(
         UUID uuid,
         byte[] imageData,
+        String imageType,
         Integer orderId,
         LocalDateTime createdAt
 ) {
@@ -15,7 +16,8 @@ public record RecipePhotoDto(
     public String toString() {
         return "RecipePhotoDto{" +
                 "uuid=" + uuid +
-                ", imageData=" + Arrays.toString(imageData) +
+                ", imageData=" + (imageData == null ? "null" : "byte[" + imageData.length + "]") +
+                ", imageType=" + imageType +
                 ", orderId=" + orderId +
                 ", createdAt=" + createdAt +
                 '}';
@@ -30,6 +32,7 @@ public record RecipePhotoDto(
         if (!(obj instanceof RecipePhotoDto(
                 UUID otherUuid,
                 byte[] otherImageData,
+                String otherImageType,
                 Integer otherOrderId,
                 LocalDateTime otherCreatedAt
         ))) {
@@ -38,13 +41,14 @@ public record RecipePhotoDto(
 
         return Objects.equals(uuid, otherUuid)
                 && Arrays.equals(imageData, otherImageData)
+                && Objects.equals(imageType, otherImageType)
                 && Objects.equals(orderId, otherOrderId)
                 && Objects.equals(createdAt, otherCreatedAt);
     }
 
     @Override
     public int hashCode() {
-        int result = Objects.hash(uuid, orderId, createdAt);
+        int result = Objects.hash(uuid, imageType, orderId, createdAt);
         result = 31 * result + Arrays.hashCode(imageData);
         return result;
     }

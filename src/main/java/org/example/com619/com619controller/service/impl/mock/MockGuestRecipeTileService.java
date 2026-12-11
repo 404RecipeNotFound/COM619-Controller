@@ -22,6 +22,7 @@ public class MockGuestRecipeTileService implements GuestRecipeTileServiceInterfa
                     "A sample public recipe tile.",
                     UUID.fromString("cf13223b-6e5d-4dca-b519-6589d0c0ea7e"),
                     null,
+                    null,
                     0L,
                     0L
             )

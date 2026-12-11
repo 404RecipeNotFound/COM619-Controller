@@ -2,7 +2,7 @@
 
 > **Draft — do not publish until all items in the publication checklist are completed and the policy has been reviewed by the project supervisor or the university's privacy contact.** This draft describes the expected recipe-sharing system based on the backend currently in this repository. It is not legal advice.
 
-**Last updated:** 10 December 2026
+**Last updated:** 11 December 2026
 
 ## 1. Who operates this service?
 
@@ -17,6 +17,7 @@ For privacy questions, data deletion requests, or reports about content, contact
 Depending on how you use the service, it may handle:
 
 - **Account information:** email address, optional first name, optional surname, account identifier, and account creation time. (Real names are optional to minimise personal data collected.)
+- **Sign-up agreement records:** the date and time you agreed to the Terms of Use and confirmed you had read this Privacy Policy. We keep these as a record that you agreed when you created your account.
 - **Authentication information:** a password hash. The application uses BCrypt password hashing; it does not store your password in readable form.
 - **Profile image:** the optional image you choose to upload as your profile picture.
 - **Recipe content:** recipe titles and descriptions, ingredients and quantities, instructions, preparation and cooking details, and recipe photos.
@@ -39,6 +40,8 @@ Under the UK GDPR, we rely on the following lawful bases for processing your inf
 - **Support & Communications:** Responding to privacy, support, or content reports.
 
 *(Note: These lawful bases should be verified by the university's privacy contact before publication.)*
+
+> **Internal note (implemented 11 December 2026):** the sign-up endpoint (`POST /api/v1/auth/signup`) refuses registration with `400 Bad Request` unless the request has both `agreedToPrivacyPolicy: true` and `agreedToTermsOfService: true`. Missing, `null` or `false` values are all refused, and no account is created. When both are true, the time of agreement is stored in `users.privacy_policy_accepted_at` and `users.terms_of_service_accepted_at` (migration `014-add-policy-consent-to-users`). Accounts created before this change have `null` in both columns. These records show that the user agreed to the terms and saw this policy. They are **not** a lawful basis or consent for processing: account processing still relies on Contract, as listed above.
 
 ## 4. Content visibility
 

@@ -16,6 +16,7 @@ Because this is a student project, the platform is provided on an "as-is" and "a
 ---
 
 ## 2. Eligibility & Account Responsibilities
+* You must agree to these Terms of Use and to our Privacy Policy to create an account. Registration cannot be completed without agreeing to both.
 * You must provide accurate information when registering an account.
 * You are responsible for keeping your password secure and for all activity that occurs under your account.
 * We reserve the right to suspend or delete accounts that violate these Terms of Use.

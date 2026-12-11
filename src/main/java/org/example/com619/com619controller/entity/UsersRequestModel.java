@@ -15,4 +15,9 @@ public class UsersRequestModel {
     private String firstName;
 
     private String surname;
+
+    // Both must be true to sign up.
+    private Boolean agreedToPrivacyPolicy;
+
+    private Boolean agreedToTermsOfService;
 }

@@ -31,12 +31,13 @@ public class MockRecipePhotoService implements RecipePhotoServiceInterface {
     @Override
     public RecipePhotoDto addPhoto(UUID recipeUuid, UUID currentUserId, byte[] imageData) {
         List<RecipePhotoDto> updated = recipeService.updatePhotos(recipeUuid, currentUserId, photos -> {
-            RecipePhotoPolicy.validateImage(imageData);
+            String imageType = RecipePhotoPolicy.validateImage(imageData);
             RecipePhotoPolicy.validateCanAddPhoto(photos.size());
 
             int nextOrderId = photos.isEmpty() ? 1 : photos.getLast().orderId() + 1;
             RecipePhotoDto photo =
-                    new RecipePhotoDto(UUID.randomUUID(), imageData, nextOrderId, LocalDateTime.now(ZoneId.of("UTC")));
+                    new RecipePhotoDto(UUID.randomUUID(), imageData, imageType, nextOrderId,
+                            LocalDateTime.now(ZoneId.of("UTC")));
             return Stream.concat(photos.stream(), Stream.of(photo)).toList();
         });
         return updated.getLast();

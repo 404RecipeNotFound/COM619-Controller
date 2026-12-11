@@ -11,10 +11,11 @@ import static org.junit.jupiter.api.Assertions.*;
 class RecipePhotoDtoTest {
 
     private static final UUID UUID_1 = UUID.fromString("00000000-0000-0000-0000-000000000001");
+    private static final String PNG = "image/png";
     private static final LocalDateTime CREATED = LocalDateTime.of(2026, 12, 11, 12, 0);
 
     private static RecipePhotoDto photo(byte[] data) {
-        return new RecipePhotoDto(UUID_1, data, 1, CREATED);
+        return new RecipePhotoDto(UUID_1, data, PNG, 1, CREATED);
     }
 
     @Test
@@ -38,20 +39,27 @@ class RecipePhotoDtoTest {
         RecipePhotoDto base = photo(new byte[]{1, 2, 3});
 
         assertNotEquals(base, photo(new byte[]{9}));
-        assertNotEquals(base, new RecipePhotoDto(UUID.randomUUID(), new byte[]{1, 2, 3}, 1, CREATED));
-        assertNotEquals(base, new RecipePhotoDto(UUID_1, new byte[]{1, 2, 3}, 2, CREATED));
-        assertNotEquals(base, new RecipePhotoDto(UUID_1, new byte[]{1, 2, 3}, 1, CREATED.plusDays(1)));
+        assertNotEquals(base, new RecipePhotoDto(UUID.randomUUID(), new byte[]{1, 2, 3}, PNG, 1, CREATED));
+        assertNotEquals(base, new RecipePhotoDto(UUID_1, new byte[]{1, 2, 3}, "image/jpeg", 1, CREATED));
+        assertNotEquals(base, new RecipePhotoDto(UUID_1, new byte[]{1, 2, 3}, PNG, 2, CREATED));
+        assertNotEquals(base, new RecipePhotoDto(UUID_1, new byte[]{1, 2, 3}, PNG, 1, CREATED.plusDays(1)));
         assertNotEquals(base, null);
         assertNotEquals(base, "not a photo");
     }
 
     @Test
-    void toStringShowsEveryField() {
+    void toStringShowsEveryFieldButOnlyTheImageSize() {
         String text = photo(new byte[]{1, 2}).toString();
 
         assertTrue(text.contains("uuid=" + UUID_1));
-        assertTrue(text.contains("imageData=[1, 2]"));
+        assertTrue(text.contains("imageData=byte[2]"));
+        assertTrue(text.contains("imageType=" + PNG));
         assertTrue(text.contains("orderId=1"));
         assertTrue(text.contains("createdAt=" + CREATED));
+    }
+
+    @Test
+    void toStringHandlesMissingImageData() {
+        assertTrue(photo(null).toString().contains("imageData=null"));
     }
 }

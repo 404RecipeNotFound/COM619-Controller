@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<databaseChangeLog
+        xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+        xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+        xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog
+        http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-latest.xsd">
+
+    <changeSet id="013-add-recipe-photo-image-type" author="0granh12">
+        <comment>Store each recipe photo's MIME type so clients can render the image bytes</comment>
+        <addColumn tableName="recipe_photos">
+            <column name="image_type" type="VARCHAR(32)"
+                    remarks="MIME type of image_data, e.g. image/png or image/jpeg"/>
+        </addColumn>
+
+        <!-- Existing photos were only ever accepted as JPEG or PNG, so tell them apart by their
+             first bytes. image_data is a Postgres large object, so read it with lo_get. -->
+        <sql dbms="postgresql">
+            UPDATE recipe.recipe_photos
+            SET image_type = CASE
+                WHEN lo_get(image_data, 0, 3) = '\xffd8ff'::bytea THEN 'image/jpeg'
+                ELSE 'image/png'
+            END
+        </sql>
+
+        <addNotNullConstraint tableName="recipe_photos"
+                              columnName="image_type"
+                              columnDataType="VARCHAR(32)"/>
+    </changeSet>
+
+</databaseChangeLog>
