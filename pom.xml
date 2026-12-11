@@ -159,6 +159,19 @@
     </dependencies>
 
     <build>
+        <resources>
+            <resource>
+                <directory>src/main/resources</directory>
+            </resource>
+            <!-- Only docs/policies/public is packaged; internal docs must never reach the classpath. -->
+            <resource>
+                <directory>${project.basedir}/docs/policies/public</directory>
+                <targetPath>docs/policies/public</targetPath>
+                <includes>
+                    <include>*.md</include>
+                </includes>
+            </resource>
+        </resources>
         <plugins>
             <plugin>
                 <groupId>com.github.ulisesbocchio</groupId>
