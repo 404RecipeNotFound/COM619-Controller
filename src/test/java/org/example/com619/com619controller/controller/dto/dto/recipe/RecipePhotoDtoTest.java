@@ -43,8 +43,8 @@ class RecipePhotoDtoTest {
         assertNotEquals(base, new RecipePhotoDto(UUID_1, new byte[]{1, 2, 3}, "image/jpeg", 1, CREATED));
         assertNotEquals(base, new RecipePhotoDto(UUID_1, new byte[]{1, 2, 3}, PNG, 2, CREATED));
         assertNotEquals(base, new RecipePhotoDto(UUID_1, new byte[]{1, 2, 3}, PNG, 1, CREATED.plusDays(1)));
-        assertNotEquals(base, null);
-        assertNotEquals(base, "not a photo");
+        assertNotEquals(null, base);
+        assertNotEquals("not a photo", base);
     }
 
     @Test
