@@ -131,13 +131,13 @@ public final class ImageMetadataStripper {
         int h = image.getHeight();
         // new AffineTransform(m00, m10, m01, m11, m02, m12): x' = m00*x + m01*y + m02, y' = m10*x + m11*y + m12
         AffineTransform transform = switch (orientation) {
-            case 2 -> new AffineTransform(-1, 0, 0, 1, w, 0);   // mirrored left-right
-            case 3 -> new AffineTransform(-1, 0, 0, -1, w, h);  // upside down
-            case 4 -> new AffineTransform(1, 0, 0, -1, 0, h);   // mirrored top-bottom
-            case 5 -> new AffineTransform(0, 1, 1, 0, 0, 0);    // mirrored along the main diagonal
-            case 6 -> new AffineTransform(0, 1, -1, 0, h, 0);   // needs turning 90 degrees clockwise
-            case 7 -> new AffineTransform(0, -1, -1, 0, h, w);  // mirrored along the other diagonal
-            case 8 -> new AffineTransform(0, -1, 1, 0, 0, w);   // needs turning 90 degrees anticlockwise
+            case 2 -> new AffineTransform(-1.0, 0.0, 0.0, 1.0, w, 0.0);   // mirrored left-right
+            case 3 -> new AffineTransform(-1.0, 0.0, 0.0, -1.0, w, h);    // upside down
+            case 4 -> new AffineTransform(1.0, 0.0, 0.0, -1.0, 0.0, h);   // mirrored top-bottom
+            case 5 -> new AffineTransform(0.0, 1.0, 1.0, 0.0, 0.0, 0.0);  // mirrored along the main diagonal
+            case 6 -> new AffineTransform(0.0, 1.0, -1.0, 0.0, h, 0.0);   // needs turning 90 degrees clockwise
+            case 7 -> new AffineTransform(0.0, -1.0, -1.0, 0.0, h, w);   // mirrored along the other diagonal
+            case 8 -> new AffineTransform(0.0, -1.0, 1.0, 0.0, 0.0, w);   // needs turning 90 degrees anticlockwise
             default -> null;                                     // 1 or missing: already upright
         };
         if (transform == null) {

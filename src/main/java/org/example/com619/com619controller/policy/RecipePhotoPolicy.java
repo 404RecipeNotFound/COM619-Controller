@@ -63,6 +63,23 @@ public final class RecipePhotoPolicy {
 
     /** A photo ready to store: its bytes without metadata, and their MIME type. */
     public record StrippedPhoto(byte[] imageData, String imageType) {
+        @Override
+        public boolean equals(Object other) {
+            return this == other || other instanceof StrippedPhoto(byte[] imageData, String imageType)
+                    && Arrays.equals(imageData, StrippedPhoto.this.imageData)
+                    && java.util.Objects.equals(imageType, StrippedPhoto.this.imageType);
+        }
+
+        @Override
+        public int hashCode() {
+            return 31 * Arrays.hashCode(imageData) + java.util.Objects.hashCode(imageType);
+        }
+
+        @Override
+        public String toString() {
+            return "StrippedPhoto[imageData=" + Arrays.toString(imageData)
+                    + ", imageType=" + imageType + "]";
+        }
     }
 
     public static boolean isJpeg(byte[] data) {
