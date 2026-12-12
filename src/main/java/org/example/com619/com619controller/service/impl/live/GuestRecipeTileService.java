@@ -33,13 +33,13 @@ public class GuestRecipeTileService implements GuestRecipeTileServiceInterface {
                 .map(RecipeTileRepository.RecipeTileProjection::getUuid)
                 .toList();
 
-        Map<UUID, byte[]> photosByRecipe = new HashMap<>();
+        Map<UUID, RecipeTileRepository.RecipePhotoProjection> photosByRecipe = new HashMap<>();
         Map<UUID, ReactionCounts> reactionsByRecipe = new HashMap<>();
         // Fetch related data in batches for this page instead of querying once per recipe.
         if (!recipeUuids.isEmpty()) {
             for (RecipeTileRepository.RecipePhotoProjection photo :
                     recipeTileRepository.findFirstPhotos(recipeUuids)) {
-                photosByRecipe.put(photo.getRecipeUuid(), photo.getPhotoBytes());
+                photosByRecipe.put(photo.getRecipeUuid(), photo);
             }
 
             for (RecipeTileRepository.ReactionCountProjection reaction :
@@ -63,12 +63,14 @@ public class GuestRecipeTileService implements GuestRecipeTileServiceInterface {
                     recipe.getUuid(),
                     new ReactionCounts(0L, 0L)
             );
+            RecipeTileRepository.RecipePhotoProjection photo = photosByRecipe.get(recipe.getUuid());
             return new RecipeTileDto(
                     recipe.getUuid(),
                     recipe.getTitle(),
                     recipe.getDescription(),
                     recipe.getAuthorUuid(),
-                    photosByRecipe.get(recipe.getUuid()),
+                    photo == null ? null : photo.getPhotoBytes(),
+                    photo == null ? null : photo.getPhotoType(),
                     counts.likesCount(),
                     counts.favouritesCount()
             );

@@ -176,6 +176,13 @@ public class MockRecipeCommentService implements RecipeCommentServiceInterface {
         comments.values().removeIf(comment -> commentUuid.equals(comment.parentCommentUuid()));
     }
 
+    /**
+     * Lets {@link MockUserStatsService} count a recipe's comments, including replies.
+     */
+    long countComments(UUID recipeUuid) {
+        return comments.values().stream().filter(comment -> comment.recipeUuid().equals(recipeUuid)).count();
+    }
+
     private void requireVisible(UUID recipeUuid, UUID currentUserId) {
         // Throws 404 or 403 if the user cannot see the recipe.
         recipeService.getRecipeByUuid(recipeUuid, currentUserId);

@@ -9,6 +9,7 @@ import org.springframework.stereotype.Service;
 import org.springframework.web.server.ResponseStatusException;
 
 import java.time.LocalDateTime;
+import java.time.ZoneId;
 import java.util.List;
 import java.util.UUID;
 import java.util.stream.Stream;
@@ -30,12 +31,13 @@ public class MockRecipePhotoService implements RecipePhotoServiceInterface {
     @Override
     public RecipePhotoDto addPhoto(UUID recipeUuid, UUID currentUserId, byte[] imageData) {
         List<RecipePhotoDto> updated = recipeService.updatePhotos(recipeUuid, currentUserId, photos -> {
-            RecipePhotoPolicy.validateImage(imageData);
+            RecipePhotoPolicy.StrippedPhoto stripped = RecipePhotoPolicy.stripMetadata(imageData);
             RecipePhotoPolicy.validateCanAddPhoto(photos.size());
 
             int nextOrderId = photos.isEmpty() ? 1 : photos.getLast().orderId() + 1;
             RecipePhotoDto photo =
-                    new RecipePhotoDto(UUID.randomUUID(), imageData, nextOrderId, LocalDateTime.now());
+                    new RecipePhotoDto(UUID.randomUUID(), stripped.imageData(), stripped.imageType(), nextOrderId,
+                            LocalDateTime.now(ZoneId.of("UTC")));
             return Stream.concat(photos.stream(), Stream.of(photo)).toList();
         });
         return updated.getLast();

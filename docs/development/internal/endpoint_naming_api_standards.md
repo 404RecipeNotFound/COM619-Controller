@@ -4,6 +4,8 @@ This document defines the standard conventions for RESTful endpoint paths, HTTP 
 
 ## 1. URL & Path Conventions
 
+* **Global `/api/v1` Prefix:** Every `@RestController` is served under `/api/v1`, applied once in `config/WebConfig.java`. Controllers declare only their resource path (e.g. `@RequestMapping("/recipe")` → `/api/v1/recipe`); never repeat the prefix in a controller. Security matchers in `SecurityConfig` use the full path, prefix included.
+
 * **Lowercase & Kebab-Case:** All URL path segments must be lowercase. Multi-word segments must use `kebab-case` (e.g., `/profile-picture`, `/order-items`).
 * **Resource-Oriented Nouns:** Use nouns rather than verbs in endpoint paths. Let the HTTP method (`GET`, `POST`, `PUT`, `PATCH`, `DELETE`) express the action.
 * **Singular vs. Plural:**
