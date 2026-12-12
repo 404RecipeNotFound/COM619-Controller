@@ -1,25 +1,29 @@
-package org.example.com619.com619controller.controller;
+package org.example.com619.com619controller.controllers;
 
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
-import org.example.com619.com619controller.entity.LoginResponse;
-import org.example.com619.com619controller.entity.Users;
-import org.example.com619.com619controller.entity.UsersLoginModel;
-import org.example.com619.com619controller.entity.UsersRequestModel;
+import org.example.com619.com619controller.dto.dto.user.UserDetailDto;
+import org.example.com619.com619controller.entity.*;
 import org.example.com619.com619controller.repository.UsersRepository;
 import org.example.com619.com619controller.security.JwtService;
 import org.example.com619.com619controller.service.impl.UsersService;
+import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.authentication.AuthenticationManager;
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
 import org.springframework.security.core.Authentication;
 import org.springframework.security.core.context.SecurityContextHolder;
+import org.springframework.security.web.csrf.CsrfToken;
 import org.springframework.web.bind.annotation.*;
+import org.springframework.web.server.ResponseStatusException;
+
+import java.time.LocalDateTime;
+import java.time.ZoneId;
 
 @Slf4j
 @RequiredArgsConstructor
 @RestController
-@RequestMapping("/api/v1/auth")
+@RequestMapping("/auth")
 public class AuthenticationController {
 
     private final JwtService jwtService;
@@ -28,15 +32,26 @@ public class AuthenticationController {
     private final UsersService usersService;
 
     @PostMapping("/signup")
-    public ResponseEntity<Users> register(@RequestBody UsersRequestModel usersRequestModel) {
+    public ResponseEntity<UserDetailDto> register(@RequestBody UsersRequestModel usersRequestModel) {
+        if (!Boolean.TRUE.equals(usersRequestModel.getAgreedToPrivacyPolicy())) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "You must agree to the privacy policy to sign up");
+        }
+        if (!Boolean.TRUE.equals(usersRequestModel.getAgreedToTermsOfService())) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "You must agree to the terms of service to sign up");
+        }
+
         Users user = new Users();
-        user.setFirstName(usersRequestModel.getFirstName());
-        user.setSurname(usersRequestModel.getSurname());
+        LocalDateTime agreedAt = LocalDateTime.now(ZoneId.of("UTC"));
+        user.setPrivacyPolicyAcceptedAt(agreedAt);
+        user.setTermsOfServiceAcceptedAt(agreedAt);
+        // Names are optional: anything left out or blank is stored as null.
+        user.setFirstName(optionalName(usersRequestModel.getFirstName()));
+        user.setSurname(optionalName(usersRequestModel.getSurname()));
         user.setEmail(usersRequestModel.getEmailAddress());
         user.setPassword(usersRequestModel.getPassword());
 
         Users registeredUser = usersService.createUser(user);
-        return ResponseEntity.ok(registeredUser);
+        return ResponseEntity.ok(UserDetailDto.from(registeredUser));
     }
 
     @PostMapping("/login")
@@ -62,12 +77,21 @@ public class AuthenticationController {
     }
 
     @GetMapping("/me")
-    public ResponseEntity<Users> authenticatedUser() {
+    public ResponseEntity<UserDetailDto> authenticatedUser() {
         log.info("/me hit");
         Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
 
         Users currentUser = (Users) authentication.getPrincipal();
 
-        return ResponseEntity.ok(currentUser);
+        return ResponseEntity.ok(UserDetailDto.from(currentUser));
+    }
+
+    @GetMapping("/csrf")
+    public ResponseEntity<CsrfTokenResponse> csrf(CsrfToken csrfToken) {
+        return ResponseEntity.ok(new CsrfTokenResponse(csrfToken.getToken()));
+    }
+
+    private static String optionalName(String name) {
+        return name == null || name.isBlank() ? null : name.trim();
     }
 }

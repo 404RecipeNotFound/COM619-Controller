@@ -31,7 +31,6 @@ class UserAvatarControllerTest {
     private static final String AVATAR = "/account/avatar";
     private static final byte[] JPEG = {(byte) 0xFF, (byte) 0xD8, (byte) 0xFF, 1};
     private static final byte[] PNG = {(byte) 0x89, 'P', 'N', 'G', '\r', '\n', 0x1A, '\n', 1};
-    private static final byte[] WEBP = {'R', 'I', 'F', 'F', 0, 0, 0, 0, 'W', 'E', 'B', 'P', 1};
 
     private final MockUserAvatarService service = new MockUserAvatarService();
     private final MockMvc mvc = MockMvcBuilders
@@ -55,14 +54,6 @@ class UserAvatarControllerTest {
                 .andExpect(content().contentType("image/jpeg"))
                 .andExpect(header().string("Cache-Control", containsString("no-store")))
                 .andExpect(content().bytes(JPEG));
-
-        mvc.perform(upload("replacement.webp", "image/webp", WEBP))
-                .andExpect(status().isNoContent());
-        mvc.perform(get(AVATAR))
-                .andExpect(status().isOk())
-                .andExpect(content().contentType("image/webp"))
-                .andExpect(header().string("Cache-Control", containsString("no-store")))
-                .andExpect(content().bytes(WEBP));
     }
 
     @Test

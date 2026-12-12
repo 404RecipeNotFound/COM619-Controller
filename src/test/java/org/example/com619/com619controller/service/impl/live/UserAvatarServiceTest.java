@@ -27,7 +27,7 @@ class UserAvatarServiceTest {
     @Test
     void uploadsAndReturnsProfilePicture() {
         Users user = new Users();
-        when(usersRepository.findByUuid(USER_UUID)).thenReturn(Optional.of(user));
+        when(usersRepository.findByUuidForUpdate(USER_UUID)).thenReturn(Optional.of(user));
 
         service.uploadProfilePicture(USER_UUID, JPEG);
 
@@ -38,21 +38,21 @@ class UserAvatarServiceTest {
 
     @Test
     void returnsEmptyWhenProfilePictureIsNotSet() {
-        when(usersRepository.findByUuid(USER_UUID)).thenReturn(Optional.of(new Users()));
+        when(usersRepository.findByUuidForUpdate(USER_UUID)).thenReturn(Optional.of(new Users()));
 
         assertThat(service.getProfilePicture(USER_UUID)).isEmpty();
     }
 
     @Test
     void reportsMissingUserAndRejectsUnsupportedImage() {
-        when(usersRepository.findByUuid(USER_UUID)).thenReturn(Optional.empty());
+        when(usersRepository.findByUuidForUpdate(USER_UUID)).thenReturn(Optional.empty());
 
         assertThatExceptionOfType(ResponseStatusException.class)
                 .isThrownBy(() -> service.uploadProfilePicture(USER_UUID, JPEG))
                 .satisfies(e -> assertThat(e.getStatusCode()).isEqualTo(HttpStatus.NOT_FOUND));
 
         Users user = new Users();
-        when(usersRepository.findByUuid(USER_UUID)).thenReturn(Optional.of(user));
+        when(usersRepository.findByUuidForUpdate(USER_UUID)).thenReturn(Optional.of(user));
         assertThatExceptionOfType(ResponseStatusException.class)
                 .isThrownBy(() -> service.uploadProfilePicture(USER_UUID, new byte[]{1, 2, 3}))
                 .satisfies(e -> assertThat(e.getStatusCode()).isEqualTo(HttpStatus.BAD_REQUEST));

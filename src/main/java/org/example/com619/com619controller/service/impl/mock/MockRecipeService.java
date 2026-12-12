@@ -16,6 +16,7 @@ import org.springframework.stereotype.Service;
 import org.springframework.web.server.ResponseStatusException;
 
 import java.time.LocalDateTime;
+import java.time.ZoneId;
 import java.util.Comparator;
 import java.util.List;
 import java.util.Map;
@@ -39,7 +40,7 @@ public class MockRecipeService implements RecipeServiceInterface {
             String description,
             Float timeToCook,
             Float preparationTime,
-            Long yield,
+            Long portion,
             boolean isPublic,
             boolean isDraft,
             LocalDateTime createdAt,
@@ -48,7 +49,7 @@ public class MockRecipeService implements RecipeServiceInterface {
             List<RecipeStepDto> steps
     ) {
         private RecipeRecord withPhotos(List<RecipePhotoDto> newPhotos) {
-            return new RecipeRecord(uuid, authorUuid, title, description, timeToCook, preparationTime, this.yield,
+            return new RecipeRecord(uuid, authorUuid, title, description, timeToCook, preparationTime, this.portion,
                     isPublic, isDraft, createdAt, ingredients, newPhotos, steps);
         }
     }
@@ -136,7 +137,7 @@ public class MockRecipeService implements RecipeServiceInterface {
                 null,
                 false,
                 true,
-                LocalDateTime.now(),
+                LocalDateTime.now(ZoneId.of("UTC")),
                 List.of(),
                 List.of(),
                 List.of()
@@ -160,7 +161,7 @@ public class MockRecipeService implements RecipeServiceInterface {
                     request.description(),
                     request.timeToCook(),
                     request.preparationTime(),
-                    request.yield(),
+                    request.portion(),
                     request.isPublic(),
                     request.isDraft(),
                     existing.createdAt(),
@@ -251,6 +252,16 @@ public class MockRecipeService implements RecipeServiceInterface {
         return requireFound(recipes.get(recipeUuid)).authorUuid();
     }
 
+    /**
+     * Lets {@link MockUserStatsService} find the recipes of one author that other people can see.
+     */
+    List<RecipeDetailDto> getSharedRecipes(UUID authorUuid) {
+        return recipes.values().stream()
+                .filter(recipe -> recipe.authorUuid().equals(authorUuid) && recipe.isPublic() && !recipe.isDraft())
+                .map(this::toDto)
+                .toList();
+    }
+
     private RecipeRecord requireFound(RecipeRecord recipe) {
         if (recipe == null) {
             throw new ResponseStatusException(HttpStatus.NOT_FOUND, "Recipe not found");
@@ -272,7 +283,7 @@ public class MockRecipeService implements RecipeServiceInterface {
                 recipe.description(),
                 recipe.timeToCook(),
                 recipe.preparationTime(),
-                recipe.yield(),
+                recipe.portion(),
                 recipe.isPublic(),
                 recipe.isDraft(),
                 recipe.createdAt(),

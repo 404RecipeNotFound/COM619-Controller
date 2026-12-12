@@ -35,6 +35,7 @@ class RecipeTileDtoTest {
                 "A sample description",
                 UUID.fromString("cf13223b-6e5d-4dca-b519-6589d0c0ea7e"),
                 photo,
+                photo == null ? null : "image/png",
                 4L,
                 2L
         );

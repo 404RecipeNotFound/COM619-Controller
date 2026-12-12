@@ -88,7 +88,7 @@ public class RecipeService implements RecipeServiceInterface {
         recipe.setDescription(request.description());
         recipe.setTimeToCook(request.timeToCook());
         recipe.setPreparationTime(request.preparationTime());
-        recipe.setYield(request.yield());
+        recipe.setPortion(request.portion());
         recipe.setIsPublic(request.isPublic());
         recipe.setIsDraft(request.isDraft());
 
@@ -177,7 +177,7 @@ public class RecipeService implements RecipeServiceInterface {
                 recipe.getDescription(),
                 recipe.getTimeToCook(),
                 recipe.getPreparationTime(),
-                recipe.getYield(),
+                recipe.getPortion(),
                 recipe.getIsPublic(),
                 recipe.getIsDraft(),
                 recipe.getCreatedAt(),
@@ -191,7 +191,8 @@ public class RecipeService implements RecipeServiceInterface {
                         .toList(),
                 recipePhotosRepository.findByRecipeOrderByOrderId(recipe).stream()
                         .map(photo -> new RecipePhotoDto(
-                                photo.getUuid(), photo.getImageData(), photo.getOrderId(), photo.getCreatedAt()))
+                                photo.getUuid(), photo.getImageData(), photo.getImageType(),
+                                photo.getOrderId(), photo.getCreatedAt()))
                         .toList(),
                 recipeStepsRepository.findByRecipeOrderByOrderId(recipe).stream()
                         .map(step -> new RecipeStepDto(step.getUuid(), step.getInstruction(), step.getOrderId()))
