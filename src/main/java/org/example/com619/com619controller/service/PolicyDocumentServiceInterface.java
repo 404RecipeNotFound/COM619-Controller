@@ -7,4 +7,10 @@ public interface PolicyDocumentServiceInterface {
     PolicyDocumentDto getPrivacyPolicy();
 
     PolicyDocumentDto getTermsOfUse();
+
+    PolicyDocumentDto getIllegalContentRiskAssessment();
+
+    PolicyDocumentDto getChildrensAccessAssessment();
+
+    PolicyDocumentDto getChildrensRiskAssessment();
 }

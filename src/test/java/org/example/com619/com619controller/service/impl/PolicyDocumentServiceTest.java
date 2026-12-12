@@ -44,6 +44,22 @@ class PolicyDocumentServiceTest {
     }
 
     @Test
+    void returnsTheOnlineSafetyAssessments() {
+        PolicyDocumentService service = serviceWith(Map.of(
+                BASE + "illegal_content_risk_assessment_master.md", "# Illegal",
+                BASE + "childrens_access_assessment_master.md", "# Access",
+                BASE + "childrens_risk_assessment_master.md", "# Children"
+        ));
+
+        assertEquals(new PolicyDocumentDto("illegal-content-risk-assessment", "# Illegal"),
+                service.getIllegalContentRiskAssessment());
+        assertEquals(new PolicyDocumentDto("childrens-access-assessment", "# Access"),
+                service.getChildrensAccessAssessment());
+        assertEquals(new PolicyDocumentDto("childrens-risk-assessment", "# Children"),
+                service.getChildrensRiskAssessment());
+    }
+
+    @Test
     void blankDocumentIsNotFound() {
         PolicyDocumentService service = serviceWith(Map.of(
                 BASE + "privacy_policy_master.md", " \n"
@@ -87,6 +103,9 @@ class PolicyDocumentServiceTest {
 
         assertEquals(true, loader.getResource(BASE + "privacy_policy_master.md").exists());
         assertEquals(true, loader.getResource(BASE + "terms_of_use_master.md").exists());
+        assertEquals(true, loader.getResource(BASE + "illegal_content_risk_assessment_master.md").exists());
+        assertEquals(true, loader.getResource(BASE + "childrens_access_assessment_master.md").exists());
+        assertEquals(true, loader.getResource(BASE + "childrens_risk_assessment_master.md").exists());
     }
 
     private static PolicyDocumentService serviceWith(Map<String, String> files) {

@@ -39,6 +39,21 @@ public class PolicyDocumentService implements PolicyDocumentServiceInterface {
         return load(TERMS_OF_USE_NAME, TERMS_OF_USE_FILE);
     }
 
+    @Override
+    public PolicyDocumentDto getIllegalContentRiskAssessment() {
+        return load(ILLEGAL_CONTENT_RISK_ASSESSMENT_NAME, ILLEGAL_CONTENT_RISK_ASSESSMENT_FILE);
+    }
+
+    @Override
+    public PolicyDocumentDto getChildrensAccessAssessment() {
+        return load(CHILDRENS_ACCESS_ASSESSMENT_NAME, CHILDRENS_ACCESS_ASSESSMENT_FILE);
+    }
+
+    @Override
+    public PolicyDocumentDto getChildrensRiskAssessment() {
+        return load(CHILDRENS_RISK_ASSESSMENT_NAME, CHILDRENS_RISK_ASSESSMENT_FILE);
+    }
+
     private PolicyDocumentDto load(String name, String fileName) {
         Resource resource = resourceLoader.getResource(PUBLIC_POLICY_LOCATION + fileName);
         if (!resource.exists()) {

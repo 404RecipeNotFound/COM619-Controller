@@ -7,6 +7,8 @@ import org.example.com619.com619controller.security.JwtAuthFilter;
 import org.example.com619.com619controller.security.JwtService;
 import org.example.com619.com619controller.service.impl.PolicyDocumentService;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.ValueSource;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.webmvc.test.autoconfigure.WebMvcTest;
 import org.springframework.context.annotation.Import;
@@ -60,6 +62,16 @@ class PolicyEndpointsTest {
                 .andExpect(jsonPath("$.name").value("terms-of-use"))
                 .andExpect(jsonPath("$.content", startsWith("# Terms of Use")))
                 .andExpect(jsonPath("$.content", containsString("## 7. Changes to These Terms")));
+    }
+
+    @ParameterizedTest
+    @ValueSource(strings = {
+            "illegal-content-risk-assessment", "childrens-access-assessment", "childrens-risk-assessment"
+    })
+    void assessmentsArePublicButNotPublishedUntilTheirMasterFileIsFilledIn(String name) throws Exception {
+        // 404 (not 401/403): signed-out visitors may read them; the master files are empty until finished
+        mvc.perform(get("/api/v1/policies/" + name))
+                .andExpect(status().isNotFound());
     }
 
     @Test

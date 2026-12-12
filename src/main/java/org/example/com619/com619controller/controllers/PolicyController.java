@@ -39,4 +39,34 @@ public class PolicyController {
     public PolicyDocumentDto getTermsOfUse() {
         return policyDocumentService.getTermsOfUse();
     }
+
+    /**
+     * Returns the published Online Safety Act illegal content risk assessment.
+     *
+     * @return the assessment as Markdown, or {@code 404} until it has been published
+     */
+    @GetMapping("/illegal-content-risk-assessment")
+    public PolicyDocumentDto getIllegalContentRiskAssessment() {
+        return policyDocumentService.getIllegalContentRiskAssessment();
+    }
+
+    /**
+     * Returns the published Online Safety Act children's access assessment.
+     *
+     * @return the assessment as Markdown, or {@code 404} until it has been published
+     */
+    @GetMapping("/childrens-access-assessment")
+    public PolicyDocumentDto getChildrensAccessAssessment() {
+        return policyDocumentService.getChildrensAccessAssessment();
+    }
+
+    /**
+     * Returns the published Online Safety Act children's risk assessment.
+     *
+     * @return the assessment as Markdown, or {@code 404} until it has been published
+     */
+    @GetMapping("/childrens-risk-assessment")
+    public PolicyDocumentDto getChildrensRiskAssessment() {
+        return policyDocumentService.getChildrensRiskAssessment();
+    }
 }

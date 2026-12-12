@@ -41,6 +41,8 @@ public class SecurityConfig {
                         // Public endpoints
                         .requestMatchers("/api/v1/auth/signup", "/api/v1/recipe/up", "/api/v1/auth/login", "/api/v1/auth/csrf").permitAll()
                         .requestMatchers(HttpMethod.GET, "/api/v1/policies/**").permitAll()
+                        // Guest routes are for signed-out visitors (e.g. the public recipe tile feed)
+                        .requestMatchers(HttpMethod.GET, "/api/v1/guest/**").permitAll()
 
                         // Role-based endpoints
                         .requestMatchers("/auth/user/**").hasAuthority("ROLE_USER")

@@ -9,7 +9,7 @@ Welcome to **404RecipeNotFound**. By creating an account, accessing, or using th
 ---
 
 ## 1. About This Platform (Student Project)
-This website is a **non-commercial university student project** created for educational and coursework purposes (COM619 module). It is not officially endorsed by, or affiliated with, **[Insert University Name]**.
+This website is a **non-commercial university student project** created for educational and coursework purposes (COM619 module). It is not officially endorsed by, or affiliated with, the university.
 
 The university does not control the information on this site and is not given access to it. Only the project team has access to the stored data. The lecturer who marks the project will sign up and use the site in the same way as any other user, with no extra privileges. See the Privacy Policy for details.
 
@@ -51,6 +51,19 @@ If you see a recipe, photo or comment that breaks these Terms of Use, email **40
 The quickest way to report is to use the report links on the site, which open an email to this address with the details already filled in:
 * **A recipe:** the **Report** flag on the recipe page puts the recipe ID in the subject line.
 * **A comment:** the **flag** next to the comment puts that comment's ID and the recipe ID in the subject line, so we know exactly which comment you mean. If you email us another way, copy the comment's text and say roughly when it was posted.
+
+### How we deal with illegal content
+When we find out about content on the site that is illegal, or that breaks these Terms of Use, a member of the project team reviews it and removes it as quickly as possible. We may also suspend or delete the account that posted it. Where the law requires it, or where someone may be at risk, we will report it to the police or the relevant authority.
+
+### Complaints and appeals
+You can complain to us about:
+* **Content on the site** that you think is illegal or breaks these Terms of Use (see "Reporting content" above).
+* **A decision we made about you:** for example, if we removed your recipe, photo or comment, or suspended or deleted your account, and you think we got it wrong.
+* **How we run the site's safety measures:** for example, if you reported something and we didn't deal with it properly.
+
+To complain, email **404.recipe.not.found@spudsstuff.uk** with "Complaint" in the subject line. If the complaint is about your own account or content, send it from the email address registered to your account, so we know it's you. Tell us what the complaint is about (include the recipe ID if there is one) and why you are unhappy.
+
+We will reply within **7 days** of receiving your complaint (including weekends), telling you what we decided and why. If we agree that we removed your content or restricted your account by mistake, we will restore your account, and restore your content where we can or let you post it again.
 
 > **Internal note (12 December 2026):** author IDs are not shown in the website (recipe pages are at `/recipes/<recipeId>` and there are no public profile pages); the recipe ID is enough to find the author in the database. Comment IDs are not shown on the page either, but each comment's report flag (frontend `comment-item.vue`, not shown on your own comments) puts the comment's uuid in the email subject. Remove this note before publication.
 

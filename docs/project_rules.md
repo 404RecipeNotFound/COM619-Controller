@@ -28,8 +28,8 @@ Each folder directly under `docs/` groups documents by **function**:
 | Folder | Function |
 |---|---|
 | `docs/development/` | Coding standards: API/endpoint naming, DTOs & requests, entities, Liquibase migrations, service/controller architecture. These are **authoritative**: follow them when writing code. |
-| `docs/drafts/` | Unreviewed or unapproved documents, including draft legal documents and the pre-publication compliance checklist. These are **not approved**: see Section 3. |
-| `docs/policies/` | Approved, final versions of the site's policies (privacy policy, terms of use) in `public/`, and old versions of them in `internal/legacy/` (see 2.6). |
+| `docs/drafts/` | Unreviewed or unapproved documents, including draft legal documents, the pre-publication compliance checklist, and the Online Safety Act assessments (illegal content risk assessment, children's access assessment). These are **not approved**: see Section 3. |
+| `docs/policies/` | Approved, final versions of the site's policies (privacy policy, terms of use) and Online Safety Act assessments (illegal content risk assessment, children's access assessment, children's risk assessment) in `public/`, and old versions of them in `internal/legacy/` (see 2.6). |
 
 To add a new function, create a new folder under `docs/` and set it up as described in 2.3.
 
@@ -54,11 +54,11 @@ docs/
 ├── development/
 │   └── internal/                 coding standards
 ├── drafts/
-│   └── internal/                 draft privacy policy, draft terms of use, compliance checklist
+│   └── internal/                 draft privacy policy, draft terms of use, compliance checklist, illegal content risk assessment, children's access assessment
 └── policies/
     ├── internal/
     │   └── legacy/               old versions of the public policies (see 2.6)
-    └── public/                   privacy_policy_master.md, terms_of_use_master.md, policy_dates.json (see 2.7)
+    └── public/                   privacy_policy_master.md, terms_of_use_master.md, the three *_assessment_master.md files (see 2.8), policy_dates.json (see 2.7)
 ```
 `development/` and `drafts/` have no public content yet, so only their `internal/` subfolder exists.
 
@@ -89,6 +89,19 @@ docs/
 * The date must match the "Last updated" date shown in the master file.
 * The backend could compare these dates with `users.privacy_policy_accepted_at` and `users.terms_of_service_accepted_at` to tell a user their agreement is out of date. **This is not being built:** the policies will not change once the site is live. The file is kept so the current dates are recorded in one place.
 * It is packaged with the master files (`pom.xml` includes `policy_dates.json` from `docs/policies/public/`). It is the only non-Markdown file allowed in a `public/` folder.
+
+### 2.8 Online Safety Act assessments
+The assessments the Online Safety Act requires are published like the policies, so anyone can read them without signing in:
+
+| Assessment | Draft (internal) | Master (public) | Endpoint |
+|---|---|---|---|
+| Illegal content risk assessment | `drafts/internal/illegal_content_risk_assessment.md` | `policies/public/illegal_content_risk_assessment_master.md` | `GET /api/v1/policies/illegal-content-risk-assessment` |
+| Children's access assessment | `drafts/internal/childrens_access_assessment.md` | `policies/public/childrens_access_assessment_master.md` | `GET /api/v1/policies/childrens-access-assessment` |
+| Children's risk assessment | not started | `policies/public/childrens_risk_assessment_master.md` | `GET /api/v1/policies/childrens-risk-assessment` |
+
+* Each master file stays **empty** until the team has finished and agreed that assessment. An empty master makes its endpoint return `404` ("not published yet").
+* To publish an assessment, copy the finished draft into its master file, without the draft banner, placeholders or internal notes, and set its `lastUpdated` date in `policy_dates.json` in the same commit.
+* Reviewing or changing a published assessment follows the same rules as the policies: update the draft and master together, and archive the old master in `internal/legacy/` first (see 2.6).
 
 ---
 

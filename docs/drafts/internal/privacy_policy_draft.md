@@ -12,6 +12,19 @@ The project team operates the system for the duration of the module and is respo
 
 For privacy questions, data deletion requests, or reports about content, contact: **404.recipe.not.found@spudsstuff.uk**. To report content that breaks the Terms of Use, include the recipe ID from the recipe's web address, as explained in the Terms of Use (Section 3, "Reporting content").
 
+### Who is responsible for your information
+
+The four members of the project team listed below are jointly responsible for your personal information: under data protection law they are its joint "controllers". They decide how the information on this site is used, and they are the only people with access to it.
+
+| Name | Contact email |
+|---|---|
+| [Team member 1 name] | [Team member 1 email address] |
+| [Team member 2 name] | [Team member 2 email address] |
+| [Team member 3 name] | [Team member 3 email address] |
+| [Team member 4 name] | [Team member 4 email address] |
+
+Please send privacy questions and requests to the shared address, **404.recipe.not.found@spudsstuff.uk**, so the whole team sees them. You can also contact any of the people above directly.
+
 ## 2. Information we handle
 
 Depending on how you use the service, it may handle:
@@ -22,10 +35,18 @@ Depending on how you use the service, it may handle:
 - **Profile image:** the optional image you choose to upload as your profile picture.
 - **Recipe content:** recipe titles and descriptions, ingredients and quantities, instructions, preparation and cooking details, and recipe photos.
 - **User interactions:** comments and reactions such as likes, bookmarks, or ratings, where those features are used.
-- **Technical, security, and diagnostic information:** IP addresses are transmitted in HTTP request headers for security checks and DDoS mitigation (via Cloudflare), though we do not store IP addresses locally on our servers. The backend is also configured to export operational application metrics to a Graphite service.
+- **Technical, security, and diagnostic information:** IP addresses are transmitted in HTTP request headers for security checks and DDoS mitigation (via Cloudflare), though we do not store IP addresses locally on our servers. The backend is also configured to export operational application metrics to a Graphite service. These are counts and timings (for example, how many requests the server handled and how long they took), not information about individual users.
 - **Information in communications:** details you choose to include when contacting the project team.
 
 Do not include sensitive personal information (such as medical dietary requirements or allergies) in recipes, comments, images, or other content.
+
+### What you have to provide
+
+To create an account, you must give an email address and a password, and tick the box agreeing to the Terms of Use and confirming you have read this Privacy Policy. These are needed to set up and run your account under our agreement with you (the Terms of Use). If you don't provide them, you can't create an account, although you can still see the recipe feed without one.
+
+Everything else is optional: your name, a profile picture, recipes, photos, comments and reactions. You can use your account without giving any of them.
+
+You don't have to type anything in to see the recipe feed, but, as with any website, your browser sends your IP address when it loads the pages (see Section 6).
 
 ## 3. How we use information and lawful bases
 
@@ -48,11 +69,22 @@ Under the UK GDPR, we rely on the following lawful bases for processing your inf
 
 ## 4. Content visibility
 
-Recipes marked public or published, and their associated recipe information and photos, may be viewable by anyone, including people who are not signed in. The guest recipe view currently returns recipe tile information, including title, description, the recipe author's public identifier (a random identifier, not their email address or name), a photo, and reaction counts.
+Recipes that are public and published appear in a recipe feed that **anyone can see, including people who are not signed in**. For each recipe the feed shows its title, description, one photo, its like and favourite counts, and the author's public identifier (a random identifier, not their email address or name). To open the full recipe, read or write comments, or like a recipe, you need to sign in: the website takes you to the sign-in page and back to the recipe afterwards.
 
 > **Internal note (12 December 2026):** account and recipe records are only ever exposed by uuid. Sign up and `GET /api/v1/auth/me` return `UserDetailDto`, without the internal `users.id`, the password hash or the picture bytes, and the frontend never reads or sends numeric database ids.
 
-Only publish material you are comfortable sharing publicly. The current backend provides authenticated users with access to their own profile image; this draft does not promise that profile images or other account details are displayed publicly.
+> **Internal note (checked 12 December 2026):** `SecurityConfig` lets signed-out visitors use `GET /api/v1/guest/**` (currently only `/guest/tiles`), the policy documents, sign-up, sign-in, the CSRF token and the health check; everything else needs sign-in (`GuestEndpointsTest`). The full recipe (`GET /api/v1/recipe/{uuid}`), its comments and profile pictures need sign-in by design, and the frontend's recipe page (`guest.recipe`, `requiresAuth`) sends signed-out visitors to sign in. Remove this note before publication.
+
+Recipes you keep private, and drafts, are only visible to you.
+
+If you sign in, other signed-in users can see:
+- **Your profile picture**, if you upload one. Anyone signed in can view it using your public identifier, for example next to your recipes or comments.
+- **Your name next to your comments**, if you have given one. Comments show the author's public identifier and their first name and surname where provided; otherwise they show a generic name. The website does not currently ask for names, so comments normally show the generic name.
+- Your public recipes and comments.
+
+Your email address is never shown to other users.
+
+Only publish material you are comfortable sharing publicly.
 
 The source repository is not open source and is being kept inaccessible to the public until marking is complete. This does not automatically make recipe content or account profiles private; the application separately controls what signed-in and signed-out users can access.
 
@@ -72,6 +104,14 @@ We use **Cloudflare** as a sub-processor to route traffic, run security checks, 
 
 The website loads its fonts from **Google Fonts** (`fonts.googleapis.com` and `fonts.gstatic.com`). When a page loads, your browser requests the fonts from Google, which receives your IP address and browser information. Further details can be found in [Google's Privacy Policy](https://policies.google.com/privacy).
 
+### Transfers outside the UK
+
+Cloudflare and Google are based in the United States and run their services around the world, so the information they receive may be processed outside the UK, including in the United States. For Google, that is your IP address and browser information when the fonts load. Cloudflare routes all traffic to and from the website, so everything sent between your browser and the website passes through its network.
+
+Both companies are certified under the UK Extension to the EU–US Data Privacy Framework (the "UK–US data bridge"). The UK government recognises this as giving adequate protection to personal information sent to certified US companies.
+
+> **Internal note (added 12 December 2026):** before launch, check on the Data Privacy Framework list (dataprivacyframework.gov) that Cloudflare, Inc. and Google LLC are both still active participants **with the UK Extension**. If either is not, replace the paragraph above with the safeguard that company relies on instead (usually the UK International Data Transfer Addendum in its data processing terms). Remove this note before publication.
+
 The project does not sell personal information or use it for targeted advertising. Any additional analytics, tracking, error-monitoring, or third-party integrations will be listed here before they are enabled.
 
 ## 7. Login tokens, cookies, and analytics
@@ -83,7 +123,6 @@ The website stores the following in your browser:
 - **Login token (session storage):** after you sign in, your login token and its expiry time are kept in your browser's session storage. It is removed when you sign out, when it expires, or when you close the tab.
 - **Security cookie (`JSESSIONID`):** set by the backend when the website changes data, so it can check that requests come from this website (CSRF protection). It does not identify you and is removed when you close your browser.
 - **Theme (local storage):** whether you chose light or dark mode, so the choice is remembered on your next visit. It contains no personal information.
-- **Unsent comment (session storage):** if you write a comment and are asked to sign in first, the comment is kept until you return to the recipe, then removed.
 
 The website does not use analytics, advertising, or other tracking cookies or scripts. The fonts are loaded from Google Fonts (see Section 6).
 
@@ -94,6 +133,10 @@ The website does not use analytics, advertising, or other tracking cookies or sc
 The project keeps information only while it is needed to operate and assess the student project. **All locally stored user accounts, personal data, and the live deployment—including stored profiles, profile photos, recipes, recipe photos, comments, and reactions—will be permanently deleted by 14 February 2027** (16:00 on 15 January 2027 + 30 days).
 
 Transient security logs processed by Cloudflare are subject to Cloudflare's short-term retention schedules.
+
+The application's own log files record when the application starts and when some pages of the service are used. They do not record your email address, IP address or the content you post. They are kept on the same server and deleted with everything else by 14 February 2027.
+
+> **Internal note (checked 12 December 2026):** `log4j2.xml` writes `org.example.com619` messages to `logs/404-recipe-not-found.log`, rolling at 10 MB and keeping 5 compressed old files. The only messages are "Application Started", "/login hit" and "/me hit". No access log is enabled. Recheck if logging is added.
 
 ## 9. Your choices and data protection rights
 
@@ -107,7 +150,7 @@ You may also complain to the UK Information Commissioner's Office (ICO): [ico.or
 
 ## 10. Keeping information secure
 
-The project uses access controls and BCrypt password hashing in the backend. No internet service can be guaranteed completely secure. The deployed service is publicly presented over HTTPS, with traffic routed through Cloudflare.
+The project uses access controls and BCrypt password hashing in the backend. Almost every part of the service requires you to be signed in, and changes are protected against cross-site request forgery. Passwords and keys used by the server are kept encrypted or outside the source code. No internet service can be guaranteed completely secure. The deployed service is publicly presented over HTTPS, with traffic routed through Cloudflare.
 
 ## 11. Children
 
