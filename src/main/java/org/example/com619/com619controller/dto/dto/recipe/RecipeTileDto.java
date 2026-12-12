@@ -27,6 +27,7 @@ public record RecipeTileDto(
         String description,
         UUID authorUuid,
         byte[] photo,
+        String photoType,
         Long likesCount,
         Long favouritesCount
 ) {
@@ -42,6 +43,7 @@ public record RecipeTileDto(
                 var otherDescription,
                 var otherAuthorUuid,
                 var otherPhoto,
+                var otherPhotoType,
                 var otherLikesCount,
                 var otherFavouritesCount
         ))) {
@@ -52,13 +54,14 @@ public record RecipeTileDto(
                 && Objects.equals(description, otherDescription)
                 && Objects.equals(authorUuid, otherAuthorUuid)
                 && Arrays.equals(photo, otherPhoto)
+                && Objects.equals(photoType, otherPhotoType)
                 && Objects.equals(likesCount, otherLikesCount)
                 && Objects.equals(favouritesCount, otherFavouritesCount);
     }
 
     @Override
     public int hashCode() {
-        int result = Objects.hash(uuid, title, description, authorUuid, likesCount, favouritesCount);
+        int result = Objects.hash(uuid, title, description, authorUuid, photoType, likesCount, favouritesCount);
         return 31 * result + Arrays.hashCode(photo);
     }
 
@@ -70,6 +73,7 @@ public record RecipeTileDto(
                 + ", description=" + description
                 + ", authorUuid=" + authorUuid
                 + ", photo=" + photoDescription
+                + ", photoType=" + photoType
                 + ", likesCount=" + likesCount
                 + ", favouritesCount=" + favouritesCount
                 + "]";

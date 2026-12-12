@@ -8,6 +8,9 @@ import org.example.com619.com619controller.security.JwtAuthFilter;
 import org.example.com619.com619controller.security.JwtService;
 import org.example.com619.com619controller.service.impl.UsersService;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.ValueSource;
+import org.mockito.ArgumentCaptor;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.webmvc.test.autoconfigure.WebMvcTest;
 import org.springframework.context.annotation.Import;
@@ -18,6 +21,7 @@ import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.security.core.userdetails.UserDetailsService;
 import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.test.web.servlet.MockMvc;
+import org.springframework.test.web.servlet.request.MockHttpServletRequestBuilder;
 
 import java.util.Optional;
 
@@ -25,6 +29,9 @@ import static org.mockito.ArgumentMatchers.any;
 
 import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.authentication;
 
+import static org.junit.jupiter.api.Assertions.assertNotNull;
+import static org.mockito.Mockito.never;
+import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.csrf;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
@@ -69,6 +76,7 @@ public class AuthenticationControllerTest {
                 user.setPassword("P@ssw0rd1");
                 user.setFirstName("First");
                 user.setSurname("Surname");
+                user.setId(42L);
 
 
                 TestingAuthenticationToken authentication =
@@ -78,7 +86,12 @@ public class AuthenticationControllerTest {
 
                 mvc.perform(get("/api/v1/auth/me")
                                 .with(authentication(authentication)))
-                        .andExpect(status().isOk());
+                        .andExpect(status().isOk())
+                        .andExpect(jsonPath("$.uuid").value(user.getUuid().toString()))
+                        .andExpect(jsonPath("$.id").doesNotExist())
+                        .andExpect(jsonPath("$.email").value("user@example.com"))
+                        .andExpect(jsonPath("$.firstName").value("First"))
+                        .andExpect(jsonPath("$.surname").value("Surname"));
 
                 SecurityContextHolder.clearContext();
 
@@ -104,20 +117,71 @@ public class AuthenticationControllerTest {
                     "firstName": "John",
                     "surname": "Doe",
                     "emailAddress": "Test@Email.com",
-                    "password": "P@ssw0rd123"
+                    "password": "P@ssw0rd123",
+                    "agreedToPrivacyPolicy": true,
+                    "agreedToTermsOfService": true
                 }
                 """))
                         .andExpect(status().isOk())
-                        .andExpect(jsonPath("$.accountNonExpired").value(true))
-                        .andExpect(jsonPath("$.accountNonLocked").value(true))
-                        .andExpect(jsonPath("$.credentialsNonExpired").value(true))
-                        .andExpect(jsonPath("$.enabled").value(true))
-                        .andExpect(jsonPath("$.profilePictureThumbnail").isEmpty())
-                        .andExpect(jsonPath("$.authorities").isEmpty())
+                        .andExpect(jsonPath("$.uuid").value(user.getUuid().toString()))
+                        .andExpect(jsonPath("$.id").doesNotExist())
+                        .andExpect(jsonPath("$.password").doesNotExist())
+                        .andExpect(jsonPath("$.profilePictureThumbnail").doesNotExist())
+                        .andExpect(jsonPath("$.authorities").doesNotExist())
+                        .andExpect(jsonPath("$.username").doesNotExist())
+                        .andExpect(jsonPath("$.enabled").doesNotExist())
                         .andExpect(jsonPath("$.email").value("Test@Email.com"))
                         .andExpect(jsonPath("$.firstName").value("John"))
                         .andExpect(jsonPath("$.surname").value("Doe"));
 
+        }
+
+        @Test
+        void testSignup_recordsWhenPoliciesWereAccepted() throws Exception {
+                when(usersService.createUser(any(Users.class))).thenAnswer(inv -> inv.getArgument(0));
+
+                mvc.perform(signup("""
+                {
+                    "emailAddress": "Test@Email.com",
+                    "password": "P@ssw0rd123",
+                    "agreedToPrivacyPolicy": true,
+                    "agreedToTermsOfService": true
+                }
+                """))
+                        .andExpect(status().isOk());
+
+                ArgumentCaptor<Users> saved = ArgumentCaptor.forClass(Users.class);
+                verify(usersService).createUser(saved.capture());
+                assertNotNull(saved.getValue().getPrivacyPolicyAcceptedAt());
+                assertNotNull(saved.getValue().getTermsOfServiceAcceptedAt());
+        }
+
+        @ParameterizedTest
+        @ValueSource(strings = {
+                "\"agreedToPrivacyPolicy\": false, \"agreedToTermsOfService\": true",
+                "\"agreedToPrivacyPolicy\": true, \"agreedToTermsOfService\": false",
+                "\"agreedToTermsOfService\": true",
+                "\"agreedToPrivacyPolicy\": true",
+                "\"agreedToPrivacyPolicy\": null, \"agreedToTermsOfService\": null"
+        })
+        void testSignup_withoutAgreeingToBothPolicies_isRejected(String consentFields) throws Exception {
+                mvc.perform(signup("""
+                {
+                    "emailAddress": "Test@Email.com",
+                    "password": "P@ssw0rd123",
+                    %s
+                }
+                """.formatted(consentFields)))
+                        .andExpect(status().isBadRequest());
+
+                verify(usersService, never()).createUser(any(Users.class));
+        }
+
+        private static MockHttpServletRequestBuilder signup(String body) {
+                return post("/api/v1/auth/signup")
+                        .with(csrf())
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(body);
         }
 
         @Test

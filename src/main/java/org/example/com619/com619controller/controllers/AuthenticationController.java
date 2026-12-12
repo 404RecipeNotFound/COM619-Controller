@@ -3,11 +3,13 @@ package org.example.com619.com619controller.controllers;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.example.com619.com619controller.ValidationUtility;
+import org.example.com619.com619controller.dto.dto.user.UserDetailDto;
 import org.example.com619.com619controller.entity.*;
 import org.example.com619.com619controller.exceptions.InvalidRegistrationException;
 import org.example.com619.com619controller.repository.UsersRepository;
 import org.example.com619.com619controller.security.JwtService;
 import org.example.com619.com619controller.service.impl.UsersService;
+import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.authentication.AuthenticationManager;
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
@@ -15,6 +17,9 @@ import org.springframework.security.core.Authentication;
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.security.web.csrf.CsrfToken;
 import org.springframework.web.bind.annotation.*;
+import org.springframework.web.server.ResponseStatusException;
+
+import java.time.LocalDateTime;
 
 /** Handles account registration, login, and authenticated-user endpoints. */
 @Slf4j
@@ -39,8 +44,18 @@ public class AuthenticationController {
      * @return the registered user
      */
     @PostMapping("/signup")
-    public ResponseEntity<Users> register(@RequestBody UsersRequestModel usersRequestModel) {
+    public ResponseEntity<UserDetailDto> register(@RequestBody UsersRequestModel usersRequestModel) {
+        if (!Boolean.TRUE.equals(usersRequestModel.getAgreedToPrivacyPolicy())) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "You must agree to the privacy policy to sign up");
+        }
+        if (!Boolean.TRUE.equals(usersRequestModel.getAgreedToTermsOfService())) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "You must agree to the terms of service to sign up");
+        }
+
         Users user = new Users();
+        LocalDateTime agreedAt = LocalDateTime.now();
+        user.setPrivacyPolicyAcceptedAt(agreedAt);
+        user.setTermsOfServiceAcceptedAt(agreedAt);
         // Names are optional: anything left out or blank is stored as null.
         user.setFirstName(optionalName(usersRequestModel.getFirstName()));
         user.setSurname(optionalName(usersRequestModel.getSurname()));
@@ -54,7 +69,7 @@ public class AuthenticationController {
         }
 
         Users registeredUser = usersService.createUser(user);
-        return ResponseEntity.ok(registeredUser);
+        return ResponseEntity.ok(UserDetailDto.from(registeredUser));
     }
 
     /**
@@ -105,13 +120,13 @@ public class AuthenticationController {
      * @return current user details
      */
     @GetMapping("/me")
-    public ResponseEntity<Users> authenticatedUser() {
+    public ResponseEntity<UserDetailDto> authenticatedUser() {
         log.info("/me hit");
         Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
 
         Users currentUser = (Users) authentication.getPrincipal();
 
-        return ResponseEntity.ok(currentUser);
+        return ResponseEntity.ok(UserDetailDto.from(currentUser));
     }
 
     /**

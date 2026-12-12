@@ -57,6 +57,13 @@ public class Users implements UserDetails {
     private byte[] profilePictureThumbnail;
 
     /** Timestamp set when the user is created. */
+    // When the user agreed to each policy. Null for accounts created before consent was required.
+    @Column(name = "privacy_policy_accepted_at", nullable = true)
+    private LocalDateTime privacyPolicyAcceptedAt;
+
+    @Column(name = "terms_of_service_accepted_at", nullable = true)
+    private LocalDateTime termsOfServiceAcceptedAt;
+
     @CreationTimestamp
     @Column(name = "created_at", nullable = false)
     private LocalDateTime createdAt;

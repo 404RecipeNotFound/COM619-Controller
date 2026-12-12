@@ -20,4 +20,9 @@ public class UsersRequestModel {
 
     /** Optional family name for the new user. */
     private String surname;
+
+    // Both must be true to sign up.
+    private Boolean agreedToPrivacyPolicy;
+
+    private Boolean agreedToTermsOfService;
 }
