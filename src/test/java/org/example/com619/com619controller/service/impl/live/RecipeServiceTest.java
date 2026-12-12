@@ -31,6 +31,7 @@ import java.util.UUID;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatExceptionOfType;
+import static org.example.com619.com619controller.policy.RecipePhotoPolicy.PNG_TYPE;
 
 /**
  * Runs against the real database. Every test is rolled back.
@@ -220,6 +221,7 @@ class RecipeServiceTest {
         RecipePhotos photo = new RecipePhotos();
         photo.setRecipe(recipesRepository.findByUuid(recipeUuid).orElseThrow());
         photo.setImageData(new byte[]{1, 2, 3});
+        photo.setImageType(PNG_TYPE);
         photo.setOrderId(1);
         entityManager.persist(photo);
     }

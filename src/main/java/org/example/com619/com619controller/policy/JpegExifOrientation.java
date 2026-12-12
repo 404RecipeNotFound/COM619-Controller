@@ -27,11 +27,11 @@ final class JpegExifOrientation {
             while (offset + 4 <= jpeg.length && (jpeg[offset] & 0xFF) == 0xFF) {
                 int marker = jpeg[offset + 1] & 0xFF;
                 if (marker == MARKER_START_OF_SCAN || marker == MARKER_END_OF_IMAGE) {
-                    break; // image data starts: no more metadata segments
+                    return UPRIGHT; // image data starts: no more metadata segments
                 }
                 int length = readShort(jpeg, offset + 2, true); // includes the two length bytes
                 if (length < 2) {
-                    break;
+                    return UPRIGHT;
                 }
                 int body = offset + 4;
                 if (marker == MARKER_APP1 && startsWith(jpeg, body, EXIF_HEADER)) {
