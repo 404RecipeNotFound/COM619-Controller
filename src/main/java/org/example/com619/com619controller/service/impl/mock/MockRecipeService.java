@@ -252,6 +252,16 @@ public class MockRecipeService implements RecipeServiceInterface {
         return requireFound(recipes.get(recipeUuid)).authorUuid();
     }
 
+    /**
+     * Lets {@link MockUserStatsService} find the recipes of one author that other people can see.
+     */
+    List<RecipeDetailDto> getSharedRecipes(UUID authorUuid) {
+        return recipes.values().stream()
+                .filter(recipe -> recipe.authorUuid().equals(authorUuid) && recipe.isPublic() && !recipe.isDraft())
+                .map(this::toDto)
+                .toList();
+    }
+
     private RecipeRecord requireFound(RecipeRecord recipe) {
         if (recipe == null) {
             throw new ResponseStatusException(HttpStatus.NOT_FOUND, "Recipe not found");
