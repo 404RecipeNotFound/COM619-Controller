@@ -2,7 +2,7 @@
 
 > **Draft — do not publish until all items in the publication checklist are completed and the policy has been reviewed by the project supervisor or the university's privacy contact.** This draft describes the expected recipe-sharing system based on the backend currently in this repository. It is not legal advice.
 
-**Last updated:** 11 December 2026
+**Last updated:** 12 December 2026
 
 ## 1. Who operates this service?
 
@@ -16,8 +16,8 @@ For privacy questions, data deletion requests, or reports about content, contact
 
 Depending on how you use the service, it may handle:
 
-- **Account information:** email address, optional first name, optional surname, account identifier, and account creation time. (Real names are optional to minimise personal data collected.)
-- **Sign-up agreement records:** the date and time you agreed to the Terms of Use and confirmed you had read this Privacy Policy. We keep these as a record that you agreed when you created your account.
+- **Account information:** email address, optional first name, optional surname, a randomly generated account identifier, and account creation time. (Real names are optional to minimise personal data collected.)
+- **Sign-up agreement records:** when you sign up, you tick a single box to agree to the Terms of Use and confirm you have read this Privacy Policy. We record the date and time you ticked it, as a record that you agreed when you created your account.
 - **Authentication information:** a password hash. The application uses BCrypt password hashing; it does not store your password in readable form.
 - **Profile image:** the optional image you choose to upload as your profile picture.
 - **Recipe content:** recipe titles and descriptions, ingredients and quantities, instructions, preparation and cooking details, and recipe photos.
@@ -36,16 +36,21 @@ Under the UK GDPR, we rely on the following lawful bases for processing your inf
 - **Recipe (creating, editing, publishing):** **Contract** — Art. 6(1)(b), as it is necessary to deliver the core user-generated content feature.
 - **Reactions (likes, bookmarks, ratings):** **Legitimate Interests** — Art. 6(1)(f), supporting standard community engagement within users' reasonable expectations.
 - **Comments (posting, displaying, moderating):** **Legitimate Interests** — Art. 6(1)(f), enabling discussion and moderation of spam or abuse.
+- **Website fonts (Google Fonts):** **Legitimate Interests** — Art. 6(1)(f), to display the website's text consistently. Your browser sends your IP address and browser information to Google when it loads the fonts.
 - **Security Processing (DDoS mitigation, security checks):** **Legitimate Interests** — Art. 6(1)(f) and **Recognised Legitimate Interest** — Art. 6(1)(ea), necessary to protect the service from unauthorised access, DDoS attacks, and abuse.
 - **Support & Communications:** Responding to privacy, support, or content reports.
 
 *(Note: These lawful bases should be verified by the university's privacy contact before publication.)*
 
-> **Internal note (implemented 11 December 2026):** the sign-up endpoint (`POST /api/v1/auth/signup`) refuses registration with `400 Bad Request` unless the request has both `agreedToPrivacyPolicy: true` and `agreedToTermsOfService: true`. Missing, `null` or `false` values are all refused, and no account is created. When both are true, the time of agreement is stored in `users.privacy_policy_accepted_at` and `users.terms_of_service_accepted_at` (migration `014-add-policy-consent-to-users`). Accounts created before this change have `null` in both columns. These records show that the user agreed to the terms and saw this policy. They are **not** a lawful basis or consent for processing: account processing still relies on Contract, as listed above.
+> **Internal note (implemented 11 December 2026):** the sign-up endpoint (`POST /api/v1/auth/signup`) refuses registration with `400 Bad Request` unless the request has both `agreedToPrivacyPolicy: true` and `agreedToTermsOfService: true`. Missing, `null` or `false` values are all refused, and no account is created. When both are true, the time of agreement is stored in `users.privacy_policy_accepted_at` and `users.terms_of_service_accepted_at` (migration `014-add-policy-consent-to-users`). Accounts created before this change have `null` in both columns.
+>
+> **Frontend (implemented 12 December 2026):** the sign-up form links to this policy and the Terms of Use, and cannot be submitted until its agreement checkbox is ticked. It then sends both flags as `true`. It is one combined checkbox by design (decided 12 December 2026), so both times are recorded together. These records show that the user agreed to the terms and saw this policy. They are **not** a lawful basis or consent for processing: account processing still relies on Contract, as listed above.
 
 ## 4. Content visibility
 
-Recipes marked public or published, and their associated recipe information and photos, may be viewable by anyone, including people who are not signed in. The guest recipe view currently returns recipe tile information, including title, description, the recipe author's public identifier, a photo, and reaction counts.
+Recipes marked public or published, and their associated recipe information and photos, may be viewable by anyone, including people who are not signed in. The guest recipe view currently returns recipe tile information, including title, description, the recipe author's public identifier (a random identifier, not their email address or name), a photo, and reaction counts.
+
+> **Internal note (12 December 2026):** account and recipe records are only ever exposed by uuid. Sign up and `GET /api/v1/auth/me` return `UserDetailDto`, without the internal `users.id`, the password hash or the picture bytes, and the frontend never reads or sends numeric database ids.
 
 Only publish material you are comfortable sharing publicly. The current backend provides authenticated users with access to their own profile image; this draft does not promise that profile images or other account details are displayed publicly.
 
@@ -53,9 +58,9 @@ The source repository is not open source and is being kept inaccessible to the p
 
 ## 5. Images and metadata
 
-The application accepts JPEG, PNG, and WebP image data and limits an individual multipart upload to 5 MB. It checks image signatures; this does not guarantee that an image is harmless or remove information embedded in it.
+The application accepts JPEG and PNG images only, and limits an individual upload to 5 MB. Profile pictures may be at most 4096 pixels wide or tall, and a recipe can have at most 10 photos. It checks the image's contents; this does not guarantee that an image is harmless.
 
-Hidden metadata (such as GPS coordinates or device details) is removed from optional profile pictures upon upload. **A story is in progress to ensure metadata is stripped from all uploaded recipe photos. Until that work is verified, do not assume the backend strips EXIF or other embedded metadata from recipe photos.** Remove metadata yourself before uploading an image that will be displayed publicly.
+JPEG profile pictures are converted to PNG when uploaded, which removes hidden metadata such as GPS coordinates or device details. **PNG profile pictures and all recipe photos are currently stored as uploaded, so any metadata in them is kept.** A story is in progress to strip metadata from all uploaded images. Until that work is verified, remove metadata yourself before uploading an image that will be displayed publicly.
 
 ## 6. Sharing and service providers
 
@@ -63,13 +68,24 @@ Information may be accessible to authorised members of the student project team 
 
 We use **Cloudflare** as a sub-processor to route traffic, run security checks, and mitigate DDoS attacks. Cloudflare may temporarily process and retain IP addresses for a short period for these security purposes. Further details can be found in [Cloudflare's Privacy Policy](https://www.cloudflare.com/privacypolicy/).
 
+The website loads its fonts from **Google Fonts** (`fonts.googleapis.com` and `fonts.gstatic.com`). When a page loads, your browser requests the fonts from Google, which receives your IP address and browser information. Further details can be found in [Google's Privacy Policy](https://policies.google.com/privacy).
+
 The project does not sell personal information or use it for targeted advertising. Any additional analytics, tracking, error-monitoring, or third-party integrations will be listed here before they are enabled.
 
 ## 7. Login tokens, cookies, and analytics
 
-The backend uses stateless authentication with signed bearer tokens. Its configured token lifetime defaults to one hour. The backend configuration reviewed for this draft does not establish a traditional server-side login session or show a login cookie.
+The backend uses stateless authentication with signed bearer tokens. Its configured token lifetime defaults to one hour. There is no login cookie.
 
-The frontend is maintained outside this repository, so its JWT storage, browser storage, cookies, analytics, advertising, and other tracking behaviour must be verified against the deployed frontend before publication.
+The website stores the following in your browser:
+
+- **Login token (session storage):** after you sign in, your login token and its expiry time are kept in your browser's session storage. It is removed when you sign out, when it expires, or when you close the tab.
+- **Security cookie (`JSESSIONID`):** set by the backend when the website changes data, so it can check that requests come from this website (CSRF protection). It does not identify you and is removed when you close your browser.
+- **Theme (local storage):** whether you chose light or dark mode, so the choice is remembered on your next visit. It contains no personal information.
+- **Unsent comment (session storage):** if you write a comment and are asked to sign in first, the comment is kept until you return to the recipe, then removed.
+
+The website does not use analytics, advertising, or other tracking cookies or scripts. The fonts are loaded from Google Fonts (see Section 6).
+
+> **Internal note (12 December 2026):** reviewed against the frontend source (`src/api/core/token-store.ts`, `src/composables/use-theme.ts`, `src/components/comments/comment-section.vue`, `src/assets/main.css`). Recheck against the live deployment before publication.
 
 ## 8. How long information is kept
 
@@ -95,4 +111,8 @@ Users must meet the minimum age required by applicable law for the jurisdiction 
 
 ## 12. Changes to this policy
 
-If the service or its data practices change, the project team will update this policy and show the revised date. Significant changes should be brought to users' attention before they take effect.
+If the service or its data practices change, the project team will update this policy and change the "Last updated" date at the top of this page.
+
+If we make a significant change, you will be asked to confirm that you have read the updated policy the next time you sign in. You will not be able to keep using your account until you do. If you do not want to continue under the updated policy, you can ask us to delete your account by contacting **404.recipe.not.found@spudsstuff.uk**.
+
+> **Internal note (decided 12 December 2026):** asking users to confirm again will not be built, because this policy will not change once the site is live. The backend records the time of the original confirmation at sign-up (`users.privacy_policy_accepted_at`), and the current master's date is in `docs/policies/public/policy_dates.json`, so the check could be added later by comparing the two. Remove this note before publication.

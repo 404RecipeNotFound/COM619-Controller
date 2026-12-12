@@ -1,6 +1,6 @@
 # Terms of Use
 
-**Last Updated:** 10 December 2026  
+**Last Updated:** 12 December 2026  
 **Project Name:** 404RecipeNotFound  
 **Contact:** 404.recipe.not.found@spudsstuff.uk
 
@@ -16,7 +16,10 @@ Because this is a student project, the platform is provided on an "as-is" and "a
 ---
 
 ## 2. Eligibility & Account Responsibilities
-* You must agree to these Terms of Use and to our Privacy Policy to create an account. Registration cannot be completed without agreeing to both.
+* You must agree to these Terms of Use and to our Privacy Policy to create an account, by ticking the agreement box when you sign up. Registration cannot be completed without it.
+
+> **Internal note (implemented 12 December 2026):** the backend (`POST /api/v1/auth/signup`) refuses registration with `400 Bad Request` unless `agreedToTermsOfService` and `agreedToPrivacyPolicy` are both `true`. It records the time of each agreement (`users.terms_of_service_accepted_at`, `users.privacy_policy_accepted_at`). The frontend sign-up form links to both documents and cannot be submitted until its agreement checkbox is ticked; it is one combined checkbox by design, which records both agreements at the same time. The Terms of Use page shows `docs/policies/public/terms_of_use_master.md`, served by `GET /api/v1/policies/terms-of-use`. Remove this note before publication.
+
 * You must provide accurate information when registering an account.
 * You are responsible for keeping your password secure and for all activity that occurs under your account.
 * We reserve the right to suspend or delete accounts that violate these Terms of Use.
@@ -63,4 +66,8 @@ To the fullest extent permitted by law, **404RecipeNotFound** and its student cr
 ---
 
 ## 7. Changes to These Terms
-We may update these Terms of Use from time to time. Continued use of the platform after changes are posted constitutes acceptance of the updated terms.
+We may update these Terms of Use from time to time. When we do, we will change the "Last Updated" date at the top of this page.
+
+If we make a significant change, you will be asked to agree to the updated Terms of Use the next time you sign in. You will not be able to keep using your account until you agree. If you do not agree, you can ask us to delete your account by contacting **404.recipe.not.found@spudsstuff.uk**.
+
+> **Internal note (decided 12 December 2026):** asking users to agree again will not be built, because these terms will not change once the site is live. The backend records the time of the original agreement at sign-up (`users.terms_of_service_accepted_at`), and the current master's date is in `docs/policies/public/policy_dates.json`, so the check could be added later by comparing the two. Remove this note before publication.

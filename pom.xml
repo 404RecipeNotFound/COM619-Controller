@@ -169,6 +169,7 @@
                 <targetPath>docs/policies/public</targetPath>
                 <includes>
                     <include>*.md</include>
+                    <include>policy_dates.json</include>
                 </includes>
             </resource>
         </resources>
