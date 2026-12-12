@@ -2,6 +2,7 @@ package org.example.com619.com619controller.controllers;
 
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
+import org.example.com619.com619controller.dto.dto.user.UserDetailDto;
 import org.example.com619.com619controller.entity.*;
 import org.example.com619.com619controller.repository.UsersRepository;
 import org.example.com619.com619controller.security.JwtService;
@@ -30,7 +31,7 @@ public class AuthenticationController {
     private final UsersService usersService;
 
     @PostMapping("/signup")
-    public ResponseEntity<Users> register(@RequestBody UsersRequestModel usersRequestModel) {
+    public ResponseEntity<UserDetailDto> register(@RequestBody UsersRequestModel usersRequestModel) {
         if (!Boolean.TRUE.equals(usersRequestModel.getAgreedToPrivacyPolicy())) {
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "You must agree to the privacy policy to sign up");
         }
@@ -49,7 +50,7 @@ public class AuthenticationController {
         user.setPassword(usersRequestModel.getPassword());
 
         Users registeredUser = usersService.createUser(user);
-        return ResponseEntity.ok(registeredUser);
+        return ResponseEntity.ok(UserDetailDto.from(registeredUser));
     }
 
     @PostMapping("/login")
@@ -75,13 +76,13 @@ public class AuthenticationController {
     }
 
     @GetMapping("/me")
-    public ResponseEntity<Users> authenticatedUser() {
+    public ResponseEntity<UserDetailDto> authenticatedUser() {
         log.info("/me hit");
         Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
 
         Users currentUser = (Users) authentication.getPrincipal();
 
-        return ResponseEntity.ok(currentUser);
+        return ResponseEntity.ok(UserDetailDto.from(currentUser));
     }
 
     @GetMapping("/csrf")

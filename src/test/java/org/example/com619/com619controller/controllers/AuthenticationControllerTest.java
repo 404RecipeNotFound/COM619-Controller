@@ -76,6 +76,7 @@ public class AuthenticationControllerTest {
                 user.setPassword("P@ssw0rd1");
                 user.setFirstName("First");
                 user.setSurname("Surname");
+                user.setId(42L);
 
 
                 TestingAuthenticationToken authentication =
@@ -85,7 +86,12 @@ public class AuthenticationControllerTest {
 
                 mvc.perform(get("/api/v1/auth/me")
                                 .with(authentication(authentication)))
-                        .andExpect(status().isOk());
+                        .andExpect(status().isOk())
+                        .andExpect(jsonPath("$.uuid").value(user.getUuid().toString()))
+                        .andExpect(jsonPath("$.id").doesNotExist())
+                        .andExpect(jsonPath("$.email").value("user@example.com"))
+                        .andExpect(jsonPath("$.firstName").value("First"))
+                        .andExpect(jsonPath("$.surname").value("Surname"));
 
                 SecurityContextHolder.clearContext();
 
@@ -117,12 +123,13 @@ public class AuthenticationControllerTest {
                 }
                 """))
                         .andExpect(status().isOk())
-                        .andExpect(jsonPath("$.accountNonExpired").value(true))
-                        .andExpect(jsonPath("$.accountNonLocked").value(true))
-                        .andExpect(jsonPath("$.credentialsNonExpired").value(true))
-                        .andExpect(jsonPath("$.enabled").value(true))
-                        .andExpect(jsonPath("$.profilePictureThumbnail").isEmpty())
-                        .andExpect(jsonPath("$.authorities").isEmpty())
+                        .andExpect(jsonPath("$.uuid").value(user.getUuid().toString()))
+                        .andExpect(jsonPath("$.id").doesNotExist())
+                        .andExpect(jsonPath("$.password").doesNotExist())
+                        .andExpect(jsonPath("$.profilePictureThumbnail").doesNotExist())
+                        .andExpect(jsonPath("$.authorities").doesNotExist())
+                        .andExpect(jsonPath("$.username").doesNotExist())
+                        .andExpect(jsonPath("$.enabled").doesNotExist())
                         .andExpect(jsonPath("$.email").value("Test@Email.com"))
                         .andExpect(jsonPath("$.firstName").value("John"))
                         .andExpect(jsonPath("$.surname").value("Doe"));
