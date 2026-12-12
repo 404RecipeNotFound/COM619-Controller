@@ -5,6 +5,7 @@ import org.assertj.core.api.ThrowableAssert.ThrowingCallable;
 import org.example.com619.com619controller.dto.dto.recipe.RecipeDetailDto;
 import org.example.com619.com619controller.dto.dto.recipe.RecipeIngredientDto;
 import org.example.com619.com619controller.dto.dto.recipe.RecipeStepDto;
+import org.example.com619.com619controller.dto.dto.recipe.RecipeSummaryDto;
 import org.example.com619.com619controller.dto.request.recipe.CreateRecipeDraftRequest;
 import org.example.com619.com619controller.dto.request.recipe.UpdateRecipeRequest;
 import org.example.com619.com619controller.dto.request.recipe.UpdateRecipeRequest.UpsertRecipeIngredientRequest;
@@ -22,6 +23,8 @@ import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.PageRequest;
 import org.springframework.http.HttpStatus;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.server.ResponseStatusException;
@@ -94,6 +97,22 @@ class RecipeServiceTest {
         service.updateRecipe(published.uuid(), authorUuid,
                 update(false, false, keepSteps(published), keepIngredients(published)));
         assertStatus(HttpStatus.FORBIDDEN, () -> service.getRecipeByUuid(published.uuid(), otherUuid));
+    }
+
+    @Test
+    void ownRecipesIncludeDraftsAndPrivateButNotOtherUsers() {
+        UUID draft = service.createRecipeDraft(authorUuid, null).uuid();
+        UUID published = publishedRecipe().uuid();
+        UUID others = service.createRecipeDraft(otherUuid, null).uuid();
+        entityManager.flush();
+
+        Page<RecipeSummaryDto> own = service.getOwnRecipes(authorUuid, PageRequest.of(0, 10));
+
+        assertThat(own.getContent()).extracting(RecipeSummaryDto::uuid)
+                .containsExactlyInAnyOrder(draft, published)
+                .doesNotContain(others);
+        assertThat(own.getContent()).filteredOn(RecipeSummaryDto::isDraft).hasSize(1);
+        assertThat(service.getOwnRecipes(authorUuid, PageRequest.of(0, 1)).getTotalElements()).isEqualTo(2);
     }
 
     @Test
