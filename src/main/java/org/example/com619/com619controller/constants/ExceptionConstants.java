@@ -26,6 +26,9 @@ public final class ExceptionConstants {
     /** Message returned for an unexpected server error. */
     public static final String SERVER_ERROR_MESSAGE = "Unknown internal server error.";
 
+    /** Message returned for an invalid email or password during registration. */
+    public static final String INVALID_REGISTRATION = "Registration failed due to  invalid email or password";
+
     /** Prevents instantiation of this constants utility class. */
     private ExceptionConstants() {
     }

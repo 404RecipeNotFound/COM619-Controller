@@ -2,7 +2,9 @@ package org.example.com619.com619controller.controllers;
 
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
+import org.example.com619.com619controller.ValidationUtility;
 import org.example.com619.com619controller.entity.*;
+import org.example.com619.com619controller.exceptions.InvalidRegistrationException;
 import org.example.com619.com619controller.repository.UsersRepository;
 import org.example.com619.com619controller.security.JwtService;
 import org.example.com619.com619controller.service.impl.UsersService;
@@ -44,6 +46,13 @@ public class AuthenticationController {
         user.setSurname(optionalName(usersRequestModel.getSurname()));
         user.setEmail(usersRequestModel.getEmailAddress());
         user.setPassword(usersRequestModel.getPassword());
+
+        if (!ValidationUtility.validateEmail(user.getEmail())) {
+            throw new InvalidRegistrationException("Email address is invalid");
+        }
+        if (!ValidationUtility.validatePassword(user.getPassword())) {
+            throw new InvalidRegistrationException("Password does not meet the requirements");
+        }
 
         Users registeredUser = usersService.createUser(user);
         return ResponseEntity.ok(registeredUser);
