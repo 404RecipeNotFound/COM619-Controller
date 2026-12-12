@@ -19,10 +19,14 @@ import static org.assertj.core.api.Assertions.assertThatExceptionOfType;
 class RecipePhotoPolicyTest {
 
     @Test
-    void acceptsJpegAndPng() {
+    void acceptsJpegPngAndWebp() {
         byte[] jpeg = {(byte) 0xFF, (byte) 0xD8, (byte) 0xFF, (byte) 0xE0, 1};
         byte[] png = {(byte) 0x89, 'P', 'N', 'G', '\r', '\n', 0x1A, '\n', 1};
+        byte[] webp = {'R', 'I', 'F', 'F', 0, 0, 0, 0, 'W', 'E', 'B', 'P', 1};
 
+        assertThatCode(() -> RecipePhotoPolicy.validateImage(jpeg)).doesNotThrowAnyException();
+        assertThatCode(() -> RecipePhotoPolicy.validateImage(png)).doesNotThrowAnyException();
+        assertThatCode(() -> RecipePhotoPolicy.validateImage(webp)).doesNotThrowAnyException();
         assertThat(RecipePhotoPolicy.validateImage(jpeg)).isEqualTo("image/jpeg");
         assertThat(RecipePhotoPolicy.validateImage(png)).isEqualTo("image/png");
     }
