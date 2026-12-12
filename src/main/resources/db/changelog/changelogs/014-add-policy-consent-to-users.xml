@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<databaseChangeLog
+        xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+        xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+        xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog
+        http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-latest.xsd">
+
+    <changeSet id="014-add-policy-consent-to-users" author="0granh12">
+        <comment>Record when each user agreed to the privacy policy and terms of service at sign-up</comment>
+        <!-- Nullable: accounts created before this change never agreed, so they stay null.
+             The sign-up endpoint refuses new accounts that have not agreed to both. -->
+        <addColumn tableName="users">
+            <column name="privacy_policy_accepted_at" type="TIMESTAMP"
+                    remarks="When the user agreed to the privacy policy; null if they never have">
+                <constraints nullable="true"/>
+            </column>
+            <column name="terms_of_service_accepted_at" type="TIMESTAMP"
+                    remarks="When the user agreed to the terms of service; null if they never have">
+                <constraints nullable="true"/>
+            </column>
+        </addColumn>
+    </changeSet>
+
+</databaseChangeLog>

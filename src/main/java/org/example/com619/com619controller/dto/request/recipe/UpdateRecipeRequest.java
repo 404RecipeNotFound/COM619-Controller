@@ -8,7 +8,7 @@ public record UpdateRecipeRequest(
         String description,
         Float timeToCook,
         Float preparationTime,
-        Long yield,
+        Long portion,
         Boolean isPublic,
         Boolean isDraft,
         List<UpsertRecipeStepRequest> steps,

@@ -40,7 +40,8 @@ public interface RecipeTileRepository extends JpaRepository<Recipes, Long> {
      */
     @Query("""
             SELECT photo.recipe.uuid AS recipeUuid,
-                   photo.imageData AS photoBytes
+                   photo.imageData AS photoBytes,
+                   photo.imageType AS photoType
             FROM RecipePhotos photo
             WHERE photo.recipe.uuid IN :recipeUuids
               AND NOT EXISTS (
@@ -88,6 +89,8 @@ public interface RecipeTileRepository extends JpaRepository<Recipes, Long> {
         UUID getRecipeUuid();
 
         byte[] getPhotoBytes();
+
+        String getPhotoType();
     }
 
     interface ReactionCountProjection {

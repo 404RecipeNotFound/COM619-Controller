@@ -20,7 +20,7 @@ public final class RecipePolicy {
 
     // Preparation and cooking times are in minutes.
     public static final float MIN_TIME_MINUTES = 0;
-    public static final float MAX_TIME_MINUTES = 24 * 60;
+    public static final float MAX_TIME_MINUTES = 24 * 60.0f;
 
     public static final long MIN_YIELD = 1;
 
@@ -50,12 +50,12 @@ public final class RecipePolicy {
 
         validateTime(request.preparationTime(), "Preparation time");
         validateTime(request.timeToCook(), "Cooking time");
-        require(request.yield() == null || request.yield() >= MIN_YIELD, "Yield must be at least " + MIN_YIELD);
+        require(request.portion() == null || request.portion() >= MIN_YIELD, "Yield must be at least " + MIN_YIELD);
 
         validateSteps(request.steps());
         validateIngredients(request.ingredients());
 
-        if (!request.isDraft()) {
+        if (Boolean.FALSE.equals(request.isDraft())) {
             validatePublishable(request);
         }
     }
@@ -63,7 +63,7 @@ public final class RecipePolicy {
     private static void validatePublishable(UpdateRecipeRequest request) {
         require(!request.steps().isEmpty(), "A published recipe needs at least one step");
         require(!request.ingredients().isEmpty(), "A published recipe needs at least one ingredient");
-        require(request.yield() != null, "A published recipe needs a yield");
+        require(request.portion() != null, "A published recipe needs a yield");
         require(request.preparationTime() != null, "A published recipe needs a preparation time");
         require(request.timeToCook() != null, "A published recipe needs a cooking time");
     }
