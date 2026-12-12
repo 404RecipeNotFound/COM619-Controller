@@ -78,6 +78,20 @@ public class AuthenticationController {
     }
 
     /**
+     * Clears the authentication context for the current request.
+     *
+     * <p>This application uses stateless JWT authentication, so the client must also discard
+     * its bearer token. Clearing the context here does not revoke an already issued JWT.</p>
+     *
+     * @return an empty successful response
+     */
+    @PostMapping("/logout")
+    public ResponseEntity<Void> logout() {
+        SecurityContextHolder.clearContext();
+        return ResponseEntity.noContent().build();
+    }
+
+    /**
      * Returns the currently authenticated user.
      *
      * @return current user details
