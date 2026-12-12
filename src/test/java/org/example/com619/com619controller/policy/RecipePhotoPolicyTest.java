@@ -23,6 +23,8 @@ class RecipePhotoPolicyTest {
         byte[] jpeg = {(byte) 0xFF, (byte) 0xD8, (byte) 0xFF, (byte) 0xE0, 1};
         byte[] png = {(byte) 0x89, 'P', 'N', 'G', '\r', '\n', 0x1A, '\n', 1};
 
+        assertThatCode(() -> RecipePhotoPolicy.validateImage(jpeg)).doesNotThrowAnyException();
+        assertThatCode(() -> RecipePhotoPolicy.validateImage(png)).doesNotThrowAnyException();
         assertThat(RecipePhotoPolicy.validateImage(jpeg)).isEqualTo("image/jpeg");
         assertThat(RecipePhotoPolicy.validateImage(png)).isEqualTo("image/png");
     }
