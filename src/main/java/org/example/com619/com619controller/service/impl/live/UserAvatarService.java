@@ -38,7 +38,7 @@ public class UserAvatarService implements UserAvatarServiceInterface {
     }
 
     private Users findUser(UUID userUuid) {
-        return usersRepository.findByUuid(userUuid)
+        return usersRepository.findByUuidForUpdate(userUuid)
                 .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "User not found"));
     }
 }
