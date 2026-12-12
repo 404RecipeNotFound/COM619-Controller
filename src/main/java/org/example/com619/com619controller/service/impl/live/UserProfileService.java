@@ -34,7 +34,7 @@ public class UserProfileService implements UserProfileServiceInterface {
         String firstName = UserProfilePolicy.normalizeName(request.firstName(), "firstName");
         String surname = UserProfilePolicy.normalizeName(request.surname(), "surname");
 
-        Users user = usersRepository.findByUuid(authenticatedProfile.uuid())
+        Users user = usersRepository.findByUuidForUpdate(authenticatedProfile.uuid())
                 .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "User not found"));
         user.setFirstName(firstName);
         user.setSurname(surname);

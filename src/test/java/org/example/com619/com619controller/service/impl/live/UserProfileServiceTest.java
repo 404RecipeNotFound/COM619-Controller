@@ -36,7 +36,7 @@ class UserProfileServiceTest {
         user.setSurname("Update");
         user.setCreatedAt(CREATED_AT);
         user.setProfilePictureThumbnail(new byte[]{1, 2, 3});
-        when(usersRepository.findByUuid(USER_UUID)).thenReturn(Optional.of(user));
+        when(usersRepository.findByUuidForUpdate(USER_UUID)).thenReturn(Optional.of(user));
 
         UserProfileDto result = service.updateProfile(
                 new UserProfileDto(USER_UUID, "stale@example.com", "Before", "Update", CREATED_AT),
@@ -51,17 +51,17 @@ class UserProfileServiceTest {
 
     @Test
     void reportsMissingUserAndRejectsInvalidRequest() {
-        when(usersRepository.findByUuid(USER_UUID)).thenReturn(Optional.empty());
+        when(usersRepository.findByUuidForUpdate(USER_UUID)).thenReturn(Optional.empty());
         UserProfileDto authenticated = new UserProfileDto(USER_UUID, "user@example.com", "", "", CREATED_AT);
         UpdateUserProfileRequest request = new UpdateUserProfileRequest("Test", "User");
+        UpdateUserProfileRequest invalidRequest = new UpdateUserProfileRequest("Test", null);
 
         assertThatExceptionOfType(ResponseStatusException.class)
                 .isThrownBy(() -> service.updateProfile(authenticated, request))
                 .satisfies(e -> assertThat(e.getStatusCode()).isEqualTo(HttpStatus.NOT_FOUND));
 
         assertThatExceptionOfType(ResponseStatusException.class)
-                .isThrownBy(() -> service.updateProfile(
-                        authenticated, new UpdateUserProfileRequest("Test", null)))
+                .isThrownBy(() -> service.updateProfile(authenticated, invalidRequest))
                 .satisfies(e -> assertThat(e.getStatusCode()).isEqualTo(HttpStatus.BAD_REQUEST));
     }
 }
