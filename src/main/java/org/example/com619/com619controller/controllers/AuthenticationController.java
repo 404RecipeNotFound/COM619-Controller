@@ -46,11 +46,10 @@ public class AuthenticationController {
         user.setSurname(optionalName(usersRequestModel.getSurname()));
         user.setEmail(usersRequestModel.getEmailAddress());
         user.setPassword(usersRequestModel.getPassword());
-
-        if (!ValidationUtility.validateEmail(user.getEmail())) {
+        if (Boolean.FALSE.equals(ValidationUtility.validateEmail(user.getEmail()))) {
             throw new InvalidRegistrationException("Email address is invalid");
         }
-        if (!ValidationUtility.validatePassword(user.getPassword())) {
+        if (Boolean.FALSE.equals(ValidationUtility.validatePassword(user.getPassword()))) {
             throw new InvalidRegistrationException("Password does not meet the requirements");
         }
 
