@@ -11,6 +11,8 @@ Welcome to **404RecipeNotFound**. By creating an account, accessing, or using th
 ## 1. About This Platform (Student Project)
 This website is a **non-commercial university student project** created for educational and coursework purposes (COM619 module). It is not officially endorsed by, or affiliated with, **[Insert University Name]**.
 
+The university does not control the information on this site and is not given access to it. Only the project team has access to the stored data. The lecturer who marks the project will sign up and use the site in the same way as any other user, with no extra privileges. See the Privacy Policy for details.
+
 Because this is a student project, the platform is provided on an "as-is" and "as-available" basis. We do not guarantee uninterrupted access, and the site or its data may be modified, reset, or taken offline after the coursework period ends. All locally stored user accounts and data will be permanently deleted by **14 February 2027**.
 
 ---
@@ -36,6 +38,21 @@ To keep this platform safe and compliant with applicable UK law (including the *
 * **Contains spam, malware, or phishing links.**
 
 We reserve the right to remove any content that violates these rules without prior notice and to suspend or terminate the responsible account.
+
+### Reporting content
+If you see a recipe, photo or comment that breaks these Terms of Use, email **404.recipe.not.found@spudsstuff.uk** with:
+* **The recipe ID.** Open the recipe and look at the address in your browser's address bar. It looks like this:
+
+  `/recipes/3f2b8c1e-7a4d-4e9b-9c2a-5d6e7f8a9b0c?section=instructions`
+
+  The recipe ID is the long code of letters, numbers and dashes straight after `/recipes/`, up to the `?`. Copy it, or the whole address, into your email. You don't need the author's details: we can find the author from the recipe ID.
+* **What the problem is.** Say which part breaks the rules (the recipe text, a photo, or a comment).
+
+The quickest way to report is to use the report links on the site, which open an email to this address with the details already filled in:
+* **A recipe:** the **Report** flag on the recipe page puts the recipe ID in the subject line.
+* **A comment:** the **flag** next to the comment puts that comment's ID and the recipe ID in the subject line, so we know exactly which comment you mean. If you email us another way, copy the comment's text and say roughly when it was posted.
+
+> **Internal note (12 December 2026):** author IDs are not shown in the website (recipe pages are at `/recipes/<recipeId>` and there are no public profile pages); the recipe ID is enough to find the author in the database. Comment IDs are not shown on the page either, but each comment's report flag (frontend `comment-item.vue`, not shown on your own comments) puts the comment's uuid in the email subject. Remove this note before publication.
 
 ---
 

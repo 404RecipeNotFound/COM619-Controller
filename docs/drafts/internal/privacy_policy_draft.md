@@ -8,9 +8,9 @@
 
 This service is a non-commercial university student project named **404RecipeNotFound**, developed for the **COM619** module.
 
-The project team is responsible for operating the system for the duration of the module, but the precise data-controller arrangement with the university has not yet been confirmed by university privacy advisers. This policy does not state or imply that the university endorses or operates the service unless that is confirmed.
+The project team operates the system for the duration of the module and is responsible for the information stored on it. **Although this is a university project, the university does not control the information on this site and is not given access to it.** Only the project team has access to the stored data (see Section 6). This policy does not state or imply that the university endorses or operates the service.
 
-For privacy questions, data deletion requests, or reports about content, contact: **404.recipe.not.found@spudsstuff.uk**.
+For privacy questions, data deletion requests, or reports about content, contact: **404.recipe.not.found@spudsstuff.uk**. To report content that breaks the Terms of Use, include the recipe ID from the recipe's web address, as explained in the Terms of Use (Section 3, "Reporting content").
 
 ## 2. Information we handle
 
@@ -64,7 +64,9 @@ Every uploaded image, including profile pictures and recipe photos, is copied in
 
 ## 6. Sharing and service providers
 
-Information may be accessible to authorised members of the student project team who operate or maintain the service. The application and database are hosted locally on a virtual machine at a team member's home.
+Only the members of the student project team who operate and maintain the service have access to the stored data. The application and database are hosted locally on a virtual machine at a team member's home.
+
+The university is not given access to the stored data. The lecturer who marks the project will sign up and use the website in the same way as any other user, with no extra privileges: they can only see what any other signed-in user can see.
 
 We use **Cloudflare** as a sub-processor to route traffic, run security checks, and mitigate DDoS attacks. Cloudflare may temporarily process and retain IP addresses for a short period for these security purposes. Further details can be found in [Cloudflare's Privacy Policy](https://www.cloudflare.com/privacypolicy/).
 
@@ -101,7 +103,7 @@ The current backend does not provide a self-service account-deletion endpoint. T
 
 We will respond within **7 days** of receiving your request (including weekends).
 
-You may also complain to the UK Information Commissioner's Office (ICO): [ico.org.uk](https://ico.org.uk/). If the university is the controller or is involved in the project, its privacy contact may also be able to advise you.
+You may also complain to the UK Information Commissioner's Office (ICO): [ico.org.uk](https://ico.org.uk/). The university does not control or have access to the information on this site, so please send requests about your data to the project team.
 
 ## 10. Keeping information secure
 
