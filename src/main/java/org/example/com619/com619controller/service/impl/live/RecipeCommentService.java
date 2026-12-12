@@ -25,6 +25,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.UUID;
 import java.util.stream.Collectors;
+import java.util.stream.Stream;
 
 /**
  * Database-backed recipe comments.
@@ -37,6 +38,8 @@ import java.util.stream.Collectors;
 @Transactional(readOnly = true)
 @RequiredArgsConstructor
 public class RecipeCommentService implements RecipeCommentServiceInterface {
+
+    static final String ANONYMOUS_AUTHOR = "Anonymous";
 
     private final RecipesRepository recipesRepository;
     private final RecipeCommentsRepository recipeCommentsRepository;
@@ -98,7 +101,7 @@ public class RecipeCommentService implements RecipeCommentServiceInterface {
         if (request.isPinned() != null) {
             comment.setIsPinned(request.isPinned());
         }
-        comment.setLastModified(LocalDateTime.now());
+        comment.setLastModified(LocalDateTime.now(ZoneId.of("UTC")));
         return toDtos(List.of(comment), recipeUuid).getFirst();
     }
 
@@ -170,7 +173,7 @@ public class RecipeCommentService implements RecipeCommentServiceInterface {
                 comment.getUuid(),
                 recipeUuid,
                 author.getUuid(),
-                author.getFirstName() + " " + author.getSurname(),
+                displayName(author),
                 parent == null ? null : parent.getUuid(),
                 comment.getValue(),
                 comment.getIsPinned(),
@@ -178,6 +181,14 @@ public class RecipeCommentService implements RecipeCommentServiceInterface {
                 toInstant(comment.getLastModified()),
                 replies
         );
+    }
+
+    // Names are optional, so use whichever parts the author gave us.
+    private static String displayName(Users author) {
+        String name = Stream.of(author.getFirstName(), author.getSurname())
+                .filter(part -> part != null && !part.isBlank())
+                .collect(Collectors.joining(" "));
+        return name.isEmpty() ? ANONYMOUS_AUTHOR : name;
     }
 
     // The database connection uses the server's time zone, so stored times are in that zone.
