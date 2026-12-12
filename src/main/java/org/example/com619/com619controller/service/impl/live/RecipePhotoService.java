@@ -36,18 +36,20 @@ public class RecipePhotoService implements RecipePhotoServiceInterface {
         // The recipe stays locked until this finishes, so photos uploaded at the same time
         // cannot take the same position or go over the limit.
         Recipes recipe = findOwnRecipeForUpdate(recipeUuid, currentUserId);
-        RecipePhotoPolicy.validateImage(imageData);
+        RecipePhotoPolicy.StrippedPhoto stripped = RecipePhotoPolicy.stripMetadata(imageData);
         RecipePhotoPolicy.validateCanAddPhoto(recipePhotosRepository.countByRecipe(recipe));
 
         RecipePhotos photo = new RecipePhotos();
         photo.setRecipe(recipe);
-        photo.setImageData(imageData);
+        photo.setImageData(stripped.imageData());
+        photo.setImageType(stripped.imageType());
         photo.setOrderId(recipePhotosRepository.findLastOrderId(recipe) + 1);
         recipePhotosRepository.saveAndFlush(photo);
 
         // The database sets createdAt, so read it back.
         entityManager.refresh(photo);
-        return new RecipePhotoDto(photo.getUuid(), photo.getImageData(), photo.getOrderId(), photo.getCreatedAt());
+        return new RecipePhotoDto(
+                photo.getUuid(), photo.getImageData(), photo.getImageType(), photo.getOrderId(), photo.getCreatedAt());
     }
 
     @Override

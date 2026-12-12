@@ -1,5 +1,6 @@
 package org.example.com619.com619controller.controllers;
 
+import org.example.com619.com619controller.policy.TestImages;
 import org.example.com619.com619controller.entity.Users;
 import org.example.com619.com619controller.service.impl.mock.MockRecipePhotoService;
 import org.example.com619.com619controller.service.impl.mock.MockRecipeService;
@@ -26,7 +27,7 @@ class RecipePhotoControllerTest {
     private static final UUID RECIPE = UUID.fromString("11111111-1111-1111-1111-111111111111");
     private static final UUID AUTHOR = UUID.fromString("22222222-2222-2222-2222-222222222222");
     private static final String PHOTOS = "/recipe/" + RECIPE + "/photos";
-    private static final byte[] JPEG = {(byte) 0xFF, (byte) 0xD8, (byte) 0xFF, 1};
+    private static final byte[] JPEG = TestImages.jpeg(4, 3);
 
     private final MockRecipePhotoService service = new MockRecipePhotoService(new MockRecipeService());
     private final MockMvc mvc = MockMvcBuilders

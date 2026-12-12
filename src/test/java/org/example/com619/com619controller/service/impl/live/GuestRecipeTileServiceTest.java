@@ -64,11 +64,13 @@ class GuestRecipeTileServiceTest {
         assertEquals("Fresh pasta", recipeWithEngagement.description());
         assertEquals(authorUuid, recipeWithEngagement.authorUuid());
         assertArrayEquals(photoBytes, recipeWithEngagement.photo());
+        assertEquals("image/png", recipeWithEngagement.photoType());
         assertEquals(4L, recipeWithEngagement.likesCount());
         assertEquals(2L, recipeWithEngagement.favouritesCount());
 
         RecipeTileDto recipeWithoutEngagement = result.getContent().get(1);
         assertNull(recipeWithoutEngagement.photo());
+        assertNull(recipeWithoutEngagement.photoType());
         assertEquals(0L, recipeWithoutEngagement.likesCount());
         assertEquals(0L, recipeWithoutEngagement.favouritesCount());
     }
@@ -120,6 +122,11 @@ class GuestRecipeTileServiceTest {
             @Override
             public byte[] getPhotoBytes() {
                 return photoBytes;
+            }
+
+            @Override
+            public String getPhotoType() {
+                return "image/png";
             }
         };
     }
