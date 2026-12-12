@@ -60,7 +60,7 @@ The source repository is not open source and is being kept inaccessible to the p
 
 The application accepts JPEG and PNG images only, and limits an individual upload to 5 MB. Profile pictures may be at most 4096 pixels wide or tall, and a recipe can have at most 10 photos. It checks the image's contents; this does not guarantee that an image is harmless.
 
-JPEG profile pictures are converted to PNG when uploaded, which removes hidden metadata such as GPS coordinates or device details. **PNG profile pictures and all recipe photos are currently stored as uploaded, so any metadata in them is kept.** A story is in progress to strip metadata from all uploaded images. Until that work is verified, remove metadata yourself before uploading an image that will be displayed publicly.
+Every uploaded image, including profile pictures and recipe photos, is copied into a new image file before it is stored. Only the picture itself is kept: hidden metadata such as GPS location, the date and time a photo was taken, and camera or device details is removed. If a phone recorded which way up a photo should be shown, the photo is turned the right way up before that information is removed.
 
 ## 6. Sharing and service providers
 
@@ -97,7 +97,9 @@ Transient security logs processed by Cloudflare are subject to Cloudflare's shor
 
 You can ask the project team to provide a copy of your personal information, correct inaccurate information, or delete information, and you may have rights to restrict or object to certain processing or to request data portability. These rights depend on the circumstances and applicable law.
 
-The current backend does not provide a self-service account-deletion endpoint. To make a request before the scheduled wipe, contact **404.recipe.not.found@spudsstuff.uk** and include enough information for the team to locate your account. Do not send your password.
+The current backend does not provide a self-service account-deletion endpoint. To make a request before the scheduled wipe, email **404.recipe.not.found@spudsstuff.uk** **from the email address registered to your account**. This is how we confirm the request comes from you: we will not act on requests about an account sent from any other address. Do not send your password.
+
+We will respond within **7 days** of receiving your request (including weekends).
 
 You may also complain to the UK Information Commissioner's Office (ICO): [ico.org.uk](https://ico.org.uk/). If the university is the controller or is involved in the project, its privacy contact may also be able to advise you.
 

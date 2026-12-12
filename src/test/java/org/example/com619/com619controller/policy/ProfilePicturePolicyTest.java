@@ -20,10 +20,36 @@ import static org.assertj.core.api.Assertions.assertThatExceptionOfType;
 class ProfilePicturePolicyTest {
 
     @Test
-    void keepsPngUnchanged() throws IOException {
+    void reencodesPng() throws IOException {
         byte[] png = encode(image(4, 3), "png");
 
-        assertThat(ProfilePicturePolicy.toPng(png)).isSameAs(png);
+        byte[] result = ProfilePicturePolicy.toPng(png);
+
+        assertThat(result).isNotSameAs(png);
+        assertThat(RecipePhotoPolicy.isPng(result)).isTrue();
+        BufferedImage decoded = ImageIO.read(new ByteArrayInputStream(result));
+        assertThat(decoded.getWidth()).isEqualTo(4);
+        assertThat(decoded.getHeight()).isEqualTo(3);
+    }
+
+    @Test
+    void removesMetadataFromPng() {
+        byte[] result = ProfilePicturePolicy.toPng(TestImages.withPngMetadata(TestImages.png(4, 3)));
+
+        assertThat(TestImages.contains(result, TestImages.SECRET)).isFalse();
+        assertThat(TestImages.contains(result, "tEXt")).isFalse();
+        assertThat(TestImages.contains(result, "eXIf")).isFalse();
+    }
+
+    @Test
+    void removesExifFromJpegAndTurnsItUpright() throws IOException {
+        byte[] result = ProfilePicturePolicy.toPng(TestImages.withExif(TestImages.jpeg(4, 2), 6));
+
+        assertThat(TestImages.contains(result, TestImages.SECRET)).isFalse();
+        assertThat(TestImages.contains(result, "Exif")).isFalse();
+        BufferedImage decoded = ImageIO.read(new ByteArrayInputStream(result));
+        assertThat(decoded.getWidth()).isEqualTo(2);
+        assertThat(decoded.getHeight()).isEqualTo(4);
     }
 
     @Test
@@ -79,7 +105,8 @@ class ProfilePicturePolicyTest {
     void acceptsImagesExactlyAtTheLimit() throws IOException {
         byte[] atLimit = encode(image(ProfilePicturePolicy.MAX_DIMENSION, 1), "png");
 
-        assertThat(ProfilePicturePolicy.toPng(atLimit)).isSameAs(atLimit);
+        BufferedImage decoded = ImageIO.read(new ByteArrayInputStream(ProfilePicturePolicy.toPng(atLimit)));
+        assertThat(decoded.getWidth()).isEqualTo(ProfilePicturePolicy.MAX_DIMENSION);
     }
 
     private static void assertBadRequest(byte[] file) {

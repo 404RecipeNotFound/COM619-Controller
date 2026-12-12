@@ -1,5 +1,6 @@
 package org.example.com619.com619controller.service.impl.mock;
 
+import org.example.com619.com619controller.policy.TestImages;
 import org.assertj.core.api.ThrowableAssert.ThrowingCallable;
 import org.example.com619.com619controller.dto.dto.recipe.RecipePhotoDto;
 import org.junit.jupiter.api.Test;
@@ -17,7 +18,7 @@ class MockRecipePhotoServiceTest {
     private static final UUID OTHER_RECIPE = UUID.fromString("66666666-6666-6666-6666-666666666666");
     private static final UUID AUTHOR = UUID.fromString("22222222-2222-2222-2222-222222222222");
     private static final UUID OTHER_USER = UUID.fromString("33333333-3333-3333-3333-333333333333");
-    private static final byte[] JPEG = {(byte) 0xFF, (byte) 0xD8, (byte) 0xFF, 1};
+    private static final byte[] JPEG = TestImages.jpeg(4, 3);
 
     private final MockRecipeService recipeService = new MockRecipeService();
     private final MockRecipePhotoService service = new MockRecipePhotoService(recipeService);
