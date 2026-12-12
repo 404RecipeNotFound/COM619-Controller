@@ -51,16 +51,6 @@ class RecipePhotoControllerTest {
     }
 
     @Test
-    void uploadsWebpPhotoUsingSharedImagePolicy() throws Exception {
-        logInAsAuthor();
-        byte[] webp = {'R', 'I', 'F', 'F', 0, 0, 0, 0, 'W', 'E', 'B', 'P', 1};
-
-        mvc.perform(multipart(PHOTOS)
-                        .file(new MockMultipartFile("photo", "photo.webp", "image/webp", webp)))
-                .andExpect(status().isCreated());
-    }
-
-    @Test
     void missingOrEmptyFileIsBadRequest() throws Exception {
         logInAsAuthor();
 

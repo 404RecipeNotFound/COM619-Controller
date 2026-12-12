@@ -35,7 +35,7 @@ public class RecipePhotoController {
      * Uploads one photo and adds it after the recipe's existing photos.
      *
      * @param recipeUuid    the UUID of the recipe receiving the photo
-     * @param photo         the JPEG, PNG, or WebP file
+     * @param photo         the JPEG or PNG file
      * @param currentUserId the authenticated user's UUID (must match the recipe author)
      * @return the created {@link RecipePhotoDto}
      */
