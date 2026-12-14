@@ -7,7 +7,6 @@ import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
 import jakarta.persistence.JoinColumn;
-import jakarta.persistence.Lob;
 import jakarta.persistence.ManyToOne;
 import jakarta.persistence.PrePersist;
 import jakarta.persistence.Table;
@@ -18,6 +17,8 @@ import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.Setter;
 import lombok.ToString;
+import org.hibernate.annotations.JdbcTypeCode;
+import org.hibernate.type.SqlTypes;
 
 import java.time.LocalDateTime;
 import java.util.UUID;
@@ -59,8 +60,11 @@ public class RecipePhotos {
     @JoinColumn(name = "recipe_id", nullable = false)
     private Recipes recipe;
 
-    /** Raw image bytes stored for the photo. */
-    @Lob
+    /**
+     * Raw image bytes stored for the photo. Stored as bytea, not a Postgres large object (see
+     * migration 016): large objects can only be read inside a transaction and outlive their row.
+     */
+    @JdbcTypeCode(SqlTypes.VARBINARY)
     @Column(name = "image_data", nullable = false)
     private byte[] imageData;
 

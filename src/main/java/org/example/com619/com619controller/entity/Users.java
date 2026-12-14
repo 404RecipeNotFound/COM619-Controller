@@ -7,6 +7,8 @@ import lombok.Data;
 import lombok.NoArgsConstructor;
 import lombok.Setter;
 import org.hibernate.annotations.CreationTimestamp;
+import org.hibernate.annotations.JdbcTypeCode;
+import org.hibernate.type.SqlTypes;
 import org.springframework.security.core.GrantedAuthority;
 import org.springframework.security.core.userdetails.UserDetails;
 
@@ -51,8 +53,12 @@ public class Users implements UserDetails {
     @Column(name = "surname", nullable = true)
     private String surname;
 
-    /** Optional thumbnail image for the user's profile. */
-    @Lob
+    /**
+     * Optional profile picture as PNG bytes. Stored as bytea, not a Postgres large object (see
+     * migration 015): large objects can only be read inside a transaction, and Users is loaded
+     * outside one in several places.
+     */
+    @JdbcTypeCode(SqlTypes.VARBINARY)
     @Column(name = "profile_picture_thumbnail", nullable = true)
     private byte[] profilePictureThumbnail;
 

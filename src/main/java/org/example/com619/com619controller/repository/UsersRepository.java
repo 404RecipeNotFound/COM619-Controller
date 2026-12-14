@@ -28,12 +28,4 @@ public interface UsersRepository extends JpaRepository<Users, Integer> {
      */
     @Query("select u.profilePictureThumbnail from Users u where u.uuid = :uuid")
     List<byte[]> findProfilePicture(UUID uuid);
-
-    // Postgres stores the picture as a large object, outside the users table. Replacing or clearing
-    // the column does not delete the old picture, so call this first or it stays in the database forever.
-    @Query(value = """
-            select lo_unlink(profile_picture_thumbnail) from recipe.users
-            where uuid = :uuid and profile_picture_thumbnail is not null
-            """, nativeQuery = true)
-    List<Integer> deleteProfilePictureImage(UUID uuid);
 }

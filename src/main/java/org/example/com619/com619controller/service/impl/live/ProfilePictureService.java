@@ -32,7 +32,6 @@ public class ProfilePictureService implements ProfilePictureServiceInterface {
         // Convert before locking the user, so a slow conversion does not hold the lock.
         byte[] png = ProfilePicturePolicy.toPng(imageData);
         Users user = findForUpdate(userUuid);
-        usersRepository.deleteProfilePictureImage(userUuid);
         user.setProfilePictureThumbnail(png);
         usersRepository.saveAndFlush(user);
     }
@@ -53,7 +52,6 @@ public class ProfilePictureService implements ProfilePictureServiceInterface {
         if (user.getProfilePictureThumbnail() == null) {
             return;
         }
-        usersRepository.deleteProfilePictureImage(userUuid);
         user.setProfilePictureThumbnail(null);
         usersRepository.saveAndFlush(user);
     }
