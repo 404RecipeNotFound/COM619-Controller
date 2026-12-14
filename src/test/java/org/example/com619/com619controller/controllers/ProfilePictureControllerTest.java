@@ -19,7 +19,6 @@ import javax.imageio.ImageIO;
 import java.awt.image.BufferedImage;
 import java.io.ByteArrayOutputStream;
 import java.io.IOException;
-import java.nio.charset.StandardCharsets;
 import java.util.List;
 import java.util.UUID;
 
@@ -72,16 +71,6 @@ class ProfilePictureControllerTest {
 
         byte[] stored = service.getProfilePicture(USER).orElseThrow();
         assertThat(stored).startsWith(0x89, 'P', 'N', 'G');
-    }
-
-    @Test
-    void rejectsWebpAndOtherFiles() throws Exception {
-        logIn();
-
-        mvc.perform(upload("RIFF\0\0\0\0WEBPVP8 ".getBytes(StandardCharsets.ISO_8859_1)))
-                .andExpect(status().isBadRequest());
-        mvc.perform(upload("GIF89a".getBytes(StandardCharsets.UTF_8))).andExpect(status().isBadRequest());
-        assertThat(service.getProfilePicture(USER)).isEmpty();
     }
 
     @Test

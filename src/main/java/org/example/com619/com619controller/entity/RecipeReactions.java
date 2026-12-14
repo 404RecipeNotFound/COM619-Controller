@@ -18,6 +18,7 @@ import lombok.NoArgsConstructor;
 import lombok.Setter;
 import lombok.ToString;
 
+import java.time.LocalDateTime;
 import java.util.UUID;
 
 @Getter
@@ -60,6 +61,9 @@ public class RecipeReactions {
     @ManyToOne(fetch = FetchType.LAZY, optional = false)
     @JoinColumn(name = "reaction_id", nullable = false)
     private Reactions reaction;
+
+    @Column(name = "created_at", nullable = false, insertable = false, updatable = false)
+    private LocalDateTime createdAt;
 
     @PrePersist
     private void ensureUuid() {
