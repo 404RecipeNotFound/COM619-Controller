@@ -4,6 +4,23 @@ import java.util.Arrays;
 import java.util.Objects;
 import java.util.UUID;
 
+/**
+ * Summary data used to display a recipe tile.
+
+ * @param uuid unique identifier of the recipe
+
+ * @param title recipe title
+
+ * @param description recipe description
+
+ * @param authorUuid unique identifier of the recipe author
+
+ * @param photo thumbnail image bytes, if available
+
+ * @param likesCount number of likes
+
+ * @param favouritesCount number of favourites
+ */
 public record RecipeTileDto(
         UUID uuid,
         String title,

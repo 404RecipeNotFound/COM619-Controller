@@ -22,13 +22,20 @@ import java.util.List;
 import java.util.UUID;
 
 // The current user is read with expression = "uuid" because Users.id is the internal Long id.
+/** Handles authenticated requests to read and manage recipe comments. */
 @RestController
 @RequestMapping("/recipe/{recipeUuid}/comments")
 @PreAuthorize("isAuthenticated()")
 public class RecipeCommentController {
 
+    /** Service that applies comment rules and performs comment operations. */
     private final RecipeCommentServiceInterface recipeCommentService;
 
+    /**
+     * Creates the controller with the recipe comment service.
+     *
+     * @param recipeCommentService service for retrieving and managing comments
+     */
     public RecipeCommentController(RecipeCommentServiceInterface recipeCommentService) {
         this.recipeCommentService = recipeCommentService;
     }
@@ -115,6 +122,12 @@ public class RecipeCommentController {
         recipeCommentService.deleteComment(recipeUuid, commentUuid, currentUserId);
     }
 
+    /**
+     * Rejects a request when the authenticated user's UUID is unavailable.
+     *
+     * @param currentUserId UUID resolved from the authenticated principal
+     * @throws ResponseStatusException with {@code 401 Unauthorized} if the UUID is {@code null}
+     */
     private void requireAuthenticated(UUID currentUserId) {
         if (currentUserId == null) {
             throw new ResponseStatusException(HttpStatus.UNAUTHORIZED);

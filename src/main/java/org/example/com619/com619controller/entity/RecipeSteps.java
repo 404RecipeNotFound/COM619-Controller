@@ -20,6 +20,7 @@ import lombok.ToString;
 
 import java.util.UUID;
 
+/** Ordered instruction step belonging to a recipe. */
 @Getter
 @Setter
 @NoArgsConstructor
@@ -38,27 +39,33 @@ import java.util.UUID;
 )
 public class RecipeSteps {
 
+    /** Database-generated primary key. */
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     @EqualsAndHashCode.Include
     @Column(name = "id", nullable = false)
     private Long id;
 
+    /** Stable public identifier generated when this entity is created. */
     @Setter(AccessLevel.NONE)
     @EqualsAndHashCode.Include
     @Column(name = "uuid", nullable = false, unique = true, updatable = false)
     private UUID uuid = UUID.randomUUID();
 
+    /** Recipe that contains this step. */
     @ManyToOne(fetch = FetchType.LAZY, optional = false)
     @JoinColumn(name = "recipe_id", nullable = false)
     private Recipes recipe;
 
+    /** Instruction text for this step. */
     @Column(name = "instruction", columnDefinition = "TEXT", nullable = false)
     private String instruction;
 
+    /** Position of this step in the recipe's instructions. */
     @Column(name = "order_id", nullable = false)
     private Integer orderId;
 
+    /** Assigns a UUID before the entity is first stored if it has none. */
     @PrePersist
     private void ensureUuid() {
         if (uuid == null) {

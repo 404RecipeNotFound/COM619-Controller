@@ -14,17 +14,25 @@ import java.util.List;
 import java.util.Map;
 import java.util.UUID;
 
+/** Database-backed service for paginated public recipe tiles. */
 @Service
 @ConditionalOnProperty(name = "app.test-data.enabled", havingValue = "false", matchIfMissing = true)
 @Transactional(readOnly = true)
 public class GuestRecipeTileService implements GuestRecipeTileServiceInterface {
 
+    /** Repository that queries visible recipes and their tile data. */
     private final RecipeTileRepository recipeTileRepository;
 
+    /**
+     * Creates the service with the repository used for recipe tile queries.
+     *
+     * @param recipeTileRepository repository for visible recipe tile data
+     */
     public GuestRecipeTileService(RecipeTileRepository recipeTileRepository) {
         this.recipeTileRepository = recipeTileRepository;
     }
 
+    /** {@inheritDoc} */
     @Override
     public Page<RecipeTileDto> getRecipeTiles(Pageable pageable) {
         Page<RecipeTileRepository.RecipeTileProjection> recipes =
@@ -77,6 +85,11 @@ public class GuestRecipeTileService implements GuestRecipeTileServiceInterface {
         });
     }
 
+    /** Reaction totals used to populate a recipe tile.
+     *
+     * @param likesCount number of like reactions
+     * @param favouritesCount number of favourite reactions
+     */
     private record ReactionCounts(Long likesCount, Long favouritesCount) {
     }
 }

@@ -17,12 +17,21 @@ import org.springframework.web.cors.UrlBasedCorsConfigurationSource;
 
 import java.util.List;
 
+/**
+ * Configuration setup related to Springboot Security
+ */
 @Configuration
 @EnableWebSecurity
 public class SecurityConfig {
     private final AuthenticationProvider authenticationProvider;
     private final JwtAuthFilter jwtAuthenticationFilter;
 
+    /**
+     * Creates the security configuration with the application's authentication components.
+     *
+     * @param jwtAuthenticationFilter filter that authenticates requests using JWTs
+     * @param authenticationProvider provider used to authenticate user credentials
+     */
     public SecurityConfig(
             JwtAuthFilter jwtAuthenticationFilter,
             AuthenticationProvider authenticationProvider
@@ -31,14 +40,28 @@ public class SecurityConfig {
         this.jwtAuthenticationFilter = jwtAuthenticationFilter;
     }
 
+    /**
+     * Builds the HTTP security filter chain, including public routes and protected endpoints.
+     *
+     * @param http Spring Security HTTP configuration
+     * @return the configured security filter chain
+     * @throws Exception if the security filter chain cannot be configured
+     */
     @Bean
     public SecurityFilterChain securityFilterChain(HttpSecurity http){
         http
+                .cors(Customizer.withDefaults())
                 .csrf(Customizer.withDefaults())
 
                 // Configure endpoint authorization
                 .authorizeHttpRequests(auth -> auth
                         // Public endpoints
+                        .requestMatchers(
+                                "/", "/index.html", "/favicon.ico", "/manifest.json",
+                                "/assets/**", "/static/**", "/css/**", "/js/**", "/images/**",
+                                "/api/v1/auth/signup", "/api/v1/auth/login", "/api/v1/auth/csrf",
+                                "/api/v1/recipe/up", "/api/v1/guest/**", "/api/v1/policies/**"
+                        ).permitAll()
                         .requestMatchers("/api/v1/auth/signup", "/api/v1/recipe/up", "/api/v1/auth/login", "/api/v1/auth/csrf").permitAll()
                         .requestMatchers(HttpMethod.GET, "/api/v1/policies/**").permitAll()
                         // Guest routes are for signed-out visitors (e.g. the public recipe tile feed)
@@ -64,6 +87,11 @@ public class SecurityConfig {
         return http.build();
     }
 
+    /**
+     * Creates the CORS policy for browser requests to the application.
+     *
+     * @return CORS settings allowing the configured frontend origin, methods, and headers
+     */
     @Bean
     CorsConfigurationSource corsConfigurationSource() {
         CorsConfiguration configuration = new CorsConfiguration();

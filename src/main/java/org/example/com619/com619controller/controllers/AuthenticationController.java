@@ -2,8 +2,10 @@ package org.example.com619.com619controller.controllers;
 
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
+import org.example.com619.com619controller.ValidationUtility;
 import org.example.com619.com619controller.dto.dto.user.UserDetailDto;
 import org.example.com619.com619controller.entity.*;
+import org.example.com619.com619controller.exceptions.InvalidRegistrationException;
 import org.example.com619.com619controller.repository.UsersRepository;
 import org.example.com619.com619controller.security.JwtService;
 import org.example.com619.com619controller.service.impl.UsersService;
@@ -20,17 +22,28 @@ import org.springframework.web.server.ResponseStatusException;
 import java.time.LocalDateTime;
 import java.time.ZoneId;
 
+/** Handles account registration, login, and authenticated-user endpoints. */
 @Slf4j
 @RequiredArgsConstructor
 @RestController
 @RequestMapping("/auth")
 public class AuthenticationController {
 
+    /** Service used to create and sign tokens for authenticated users. */
     private final JwtService jwtService;
+    /** Repository used to retrieve registered users. */
     private final UsersRepository usersRepository;
+    /** Spring Security manager used to authenticate login credentials. */
     private final AuthenticationManager authenticationManager;
+    /** Service used to register users and encode their passwords. */
     private final UsersService usersService;
 
+    /**
+     * Registers a new account using the supplied user details.
+     *
+     * @param usersRequestModel registration details
+     * @return the registered user
+     */
     @PostMapping("/signup")
     public ResponseEntity<UserDetailDto> register(@RequestBody UsersRequestModel usersRequestModel) {
         if (!Boolean.TRUE.equals(usersRequestModel.getAgreedToPrivacyPolicy())) {
@@ -49,11 +62,23 @@ public class AuthenticationController {
         user.setSurname(optionalName(usersRequestModel.getSurname()));
         user.setEmail(usersRequestModel.getEmailAddress());
         user.setPassword(usersRequestModel.getPassword());
+        if (Boolean.FALSE.equals(ValidationUtility.validateEmail(user.getEmail()))) {
+            throw new InvalidRegistrationException("Email address is invalid");
+        }
+        if (Boolean.FALSE.equals(ValidationUtility.validatePassword(user.getPassword()))) {
+            throw new InvalidRegistrationException("Password does not meet the requirements");
+        }
 
         Users registeredUser = usersService.createUser(user);
         return ResponseEntity.ok(UserDetailDto.from(registeredUser));
     }
 
+    /**
+     * Authenticates login credentials and returns a bearer token.
+     *
+     * @param usersLoginModel submitted email address and password
+     * @return token and its configured lifetime
+     */
     @PostMapping("/login")
     public ResponseEntity<LoginResponse> authenticate(@RequestBody UsersLoginModel usersLoginModel) {
         log.info("/login hit");
@@ -76,6 +101,25 @@ public class AuthenticationController {
         return ResponseEntity.ok(loginResponse);
     }
 
+    /**
+     * Clears the authentication context for the current request.
+     *
+     * <p>This application uses stateless JWT authentication, so the client must also discard
+     * its bearer token. Clearing the context here does not revoke an already issued JWT.</p>
+     *
+     * @return an empty successful response
+     */
+    @PostMapping("/logout")
+    public ResponseEntity<Void> logout() {
+        SecurityContextHolder.clearContext();
+        return ResponseEntity.noContent().build();
+    }
+
+    /**
+     * Returns the currently authenticated user.
+     *
+     * @return current user details
+     */
     @GetMapping("/me")
     public ResponseEntity<UserDetailDto> authenticatedUser() {
         log.info("/me hit");
@@ -86,11 +130,23 @@ public class AuthenticationController {
         return ResponseEntity.ok(UserDetailDto.from(currentUser));
     }
 
+    /**
+     * Returns the CSRF token associated with the current request.
+     *
+     * @param csrfToken CSRF token supplied by Spring Security
+     * @return CSRF token response
+     */
     @GetMapping("/csrf")
     public ResponseEntity<CsrfTokenResponse> csrf(CsrfToken csrfToken) {
         return ResponseEntity.ok(new CsrfTokenResponse(csrfToken.getToken()));
     }
 
+    /**
+     * Normalizes an optional name by trimming it and converting blank values to {@code null}.
+     *
+     * @param name supplied name, possibly {@code null} or blank
+     * @return trimmed name or {@code null} when no name was supplied
+     */
     private static String optionalName(String name) {
         return name == null || name.isBlank() ? null : name.trim();
     }

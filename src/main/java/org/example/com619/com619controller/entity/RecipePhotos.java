@@ -22,6 +22,7 @@ import lombok.ToString;
 import java.time.LocalDateTime;
 import java.util.UUID;
 
+/** Image and display order associated with a recipe. */
 @Getter
 @Setter
 @NoArgsConstructor
@@ -40,35 +41,44 @@ import java.util.UUID;
 )
 public class RecipePhotos {
 
+    /** Database-generated primary key. */
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     @EqualsAndHashCode.Include
     @Column(name = "id", nullable = false)
     private Long id;
 
+    /** Stable public identifier generated when this entity is created. */
     @Setter(AccessLevel.NONE)
     @EqualsAndHashCode.Include
     @Column(name = "uuid", nullable = false, unique = true, updatable = false)
     private UUID uuid = UUID.randomUUID();
 
+    /** Recipe that owns this photo. */
     @ManyToOne(fetch = FetchType.LAZY, optional = false)
     @JoinColumn(name = "recipe_id", nullable = false)
     private Recipes recipe;
 
+    /** Raw image bytes stored for the photo. */
     @Lob
     @Column(name = "image_data", nullable = false)
     private byte[] imageData;
 
-    /** MIME type of {@link #imageData}, such as {@code image/png}. */
+    /**
+     * Position of this photo in the recipe's photo list.
+     * MIME type of {@link #imageData}, such as {@code image/png}.
+     */
     @Column(name = "image_type", nullable = false, length = 32)
     private String imageType;
 
     @Column(name = "order_id", nullable = false)
     private Integer orderId;
 
+    /** Timestamp assigned by the database when the photo is created. */
     @Column(name = "created_at", nullable = false, insertable = false, updatable = false)
     private LocalDateTime createdAt;
 
+    /** Assigns a UUID before the entity is first stored if it has none. */
     @PrePersist
     private void ensureUuid() {
         if (uuid == null) {

@@ -22,12 +22,19 @@ import java.util.stream.Stream;
 @ConditionalOnProperty(name = "app.test-data.enabled", havingValue = "true")
 public class MockRecipePhotoService implements RecipePhotoServiceInterface {
 
+    /** Mock recipe service that stores the in-memory photo lists. */
     private final MockRecipeService recipeService;
 
+    /**
+     * Creates the photo service backed by the mock recipe store.
+     *
+     * @param recipeService in-memory recipe service
+     */
     public MockRecipePhotoService(MockRecipeService recipeService) {
         this.recipeService = recipeService;
     }
 
+    /** {@inheritDoc} */
     @Override
     public RecipePhotoDto addPhoto(UUID recipeUuid, UUID currentUserId, byte[] imageData) {
         List<RecipePhotoDto> updated = recipeService.updatePhotos(recipeUuid, currentUserId, photos -> {
@@ -43,6 +50,7 @@ public class MockRecipePhotoService implements RecipePhotoServiceInterface {
         return updated.getLast();
     }
 
+    /** {@inheritDoc} */
     @Override
     public void deletePhoto(UUID recipeUuid, UUID photoUuid, UUID currentUserId) {
         recipeService.updatePhotos(recipeUuid, currentUserId, photos -> {

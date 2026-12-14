@@ -20,13 +20,20 @@ import java.io.IOException;
 import java.util.UUID;
 
 // The current user is read with expression = "uuid" because Users.id is the internal Long id.
+/** Handles authenticated photo uploads and deletions for recipes. */
 @RestController
 @RequestMapping("/recipe/{recipeUuid}/photos")
 @PreAuthorize("isAuthenticated()")
 public class RecipePhotoController {
 
+    /** Service that validates and manages recipe photos. */
     private final RecipePhotoServiceInterface recipePhotoService;
 
+    /**
+     * Creates the controller with its recipe photo service.
+     *
+     * @param recipePhotoService service for recipe photo operations
+     */
     public RecipePhotoController(RecipePhotoServiceInterface recipePhotoService) {
         this.recipePhotoService = recipePhotoService;
     }
@@ -71,6 +78,12 @@ public class RecipePhotoController {
         recipePhotoService.deletePhoto(recipeUuid, photoUuid, currentUserId);
     }
 
+    /**
+     * Rejects a request when the authenticated user's UUID is unavailable.
+     *
+     * @param currentUserId UUID resolved from the authenticated principal
+     * @throws ResponseStatusException with {@code 401 Unauthorized} if the UUID is {@code null}
+     */
     private void requireAuthenticated(UUID currentUserId) {
         if (currentUserId == null) {
             throw new ResponseStatusException(HttpStatus.UNAUTHORIZED);

@@ -1,6 +1,5 @@
 package org.example.com619.com619controller.entity;
 
-
 import com.fasterxml.jackson.annotation.JsonIgnore;
 import jakarta.persistence.*;
 import lombok.AccessLevel;
@@ -16,39 +15,48 @@ import java.util.List;
 import java.util.UUID;
 import java.time.LocalDateTime;
 
+/** Application user entity and Spring Security user-details implementation. */
 @Data
 @NoArgsConstructor
 @Entity
 @Table(name = "users", schema = "recipe")
 public class Users implements UserDetails {
 
+    /** Database-generated primary key. */
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     @Column(name = "id", nullable = false)
     private Long id;
 
+    /** Stable public identifier generated when this entity is created. */
     @Setter(AccessLevel.NONE)
     @Column(name = "uuid", nullable = false, unique = true, updatable = false)
     private UUID uuid = UUID.randomUUID();
 
+    /** Email address used as the user's login name. */
     @Column(nullable = false, unique = true)
     private String email;
 
+    /** BCrypt password hash; excluded from JSON responses. */
     @JsonIgnore
     @Column(name = "password_hash", nullable = false)
     private String password;
 
     // Optional (UK GDPR data minimisation): users don't have to give us their name.
+    /** Optional given name. */
     @Column(name = "first_name", nullable = true)
     private String firstName;
 
+    /** Optional family name. */
     @Column(name = "surname", nullable = true)
     private String surname;
 
+    /** Optional thumbnail image for the user's profile. */
     @Lob
     @Column(name = "profile_picture_thumbnail", nullable = true)
     private byte[] profilePictureThumbnail;
 
+    /** Timestamp set when the user is created. */
     // When the user agreed to each policy. Null for accounts created before consent was required.
     @Column(name = "privacy_policy_accepted_at", nullable = true)
     private LocalDateTime privacyPolicyAcceptedAt;
@@ -60,6 +68,7 @@ public class Users implements UserDetails {
     @Column(name = "created_at", nullable = false)
     private LocalDateTime createdAt;
 
+    /** Supplies a UUID when one has not been set before persistence. */
     @PrePersist
     private void ensureDefaults() {
         if (uuid == null) {
