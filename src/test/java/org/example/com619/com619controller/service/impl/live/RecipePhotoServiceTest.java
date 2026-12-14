@@ -4,6 +4,8 @@ import jakarta.persistence.EntityManager;
 import org.assertj.core.api.ThrowableAssert.ThrowingCallable;
 import org.example.com619.com619controller.dto.dto.recipe.RecipePhotoDto;
 import org.example.com619.com619controller.entity.Users;
+import org.example.com619.com619controller.policy.RecipePhotoPolicy;
+import org.example.com619.com619controller.policy.TestImages;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -25,7 +27,7 @@ import static org.assertj.core.api.Assertions.assertThatExceptionOfType;
 @Transactional
 class RecipePhotoServiceTest {
 
-    private static final byte[] JPEG = {(byte) 0xFF, (byte) 0xD8, (byte) 0xFF, 1};
+    private static final byte[] JPEG = TestImages.jpeg(4, 3);
 
     @Autowired
     private RecipePhotoService service;
@@ -54,8 +56,19 @@ class RecipePhotoServiceTest {
         List<RecipePhotoDto> photos = photosOnRecipe();
         assertThat(photos).extracting(RecipePhotoDto::uuid).containsExactly(first.uuid(), second.uuid());
         assertThat(photos).extracting(RecipePhotoDto::orderId).containsExactly(1, 2);
-        assertThat(photos.get(0).imageData()).isEqualTo(JPEG);
+        assertThat(RecipePhotoPolicy.isJpeg(photos.get(0).imageData())).isTrue();
         assertThat(photos.get(0).imageType()).isEqualTo("image/jpeg");
+    }
+
+    @Test
+    void storedPhotosHaveNoMetadata() {
+        service.addPhoto(recipe, author, TestImages.withExif(JPEG, 1));
+        service.addPhoto(recipe, author, TestImages.withPngMetadata(TestImages.png(4, 3)));
+
+        List<RecipePhotoDto> photos = photosOnRecipe();
+        assertThat(photos).extracting(RecipePhotoDto::imageType).containsExactly("image/jpeg", "image/png");
+        assertThat(photos).allSatisfy(photo ->
+                assertThat(TestImages.contains(photo.imageData(), TestImages.SECRET)).isFalse());
     }
 
     @Test

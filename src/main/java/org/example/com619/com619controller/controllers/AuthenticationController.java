@@ -20,6 +20,7 @@ import org.springframework.web.bind.annotation.*;
 import org.springframework.web.server.ResponseStatusException;
 
 import java.time.LocalDateTime;
+import java.time.ZoneId;
 
 /** Handles account registration, login, and authenticated-user endpoints. */
 @Slf4j
@@ -53,7 +54,7 @@ public class AuthenticationController {
         }
 
         Users user = new Users();
-        LocalDateTime agreedAt = LocalDateTime.now();
+        LocalDateTime agreedAt = LocalDateTime.now(ZoneId.of("UTC"));
         user.setPrivacyPolicyAcceptedAt(agreedAt);
         user.setTermsOfServiceAcceptedAt(agreedAt);
         // Names are optional: anything left out or blank is stored as null.

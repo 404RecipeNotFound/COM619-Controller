@@ -7,6 +7,8 @@ import org.example.com619.com619controller.security.JwtAuthFilter;
 import org.example.com619.com619controller.security.JwtService;
 import org.example.com619.com619controller.service.impl.PolicyDocumentService;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.ValueSource;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.webmvc.test.autoconfigure.WebMvcTest;
 import org.springframework.context.annotation.Import;
@@ -16,6 +18,7 @@ import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.test.web.servlet.MockMvc;
 
 import static org.hamcrest.Matchers.containsString;
+import static org.hamcrest.Matchers.not;
 import static org.hamcrest.Matchers.startsWith;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
@@ -60,6 +63,19 @@ class PolicyEndpointsTest {
                 .andExpect(jsonPath("$.name").value("terms-of-use"))
                 .andExpect(jsonPath("$.content", startsWith("# Terms of Use")))
                 .andExpect(jsonPath("$.content", containsString("## 7. Changes to These Terms")));
+    }
+
+    @ParameterizedTest
+    @ValueSource(strings = {
+            "illegal-content-risk-assessment", "childrens-access-assessment", "childrens-risk-assessment"
+    })
+    void onlineSafetyAssessmentsArePublic(String name) throws Exception {
+        // Signed-out visitors may read the published assessments
+        mvc.perform(get("/api/v1/policies/" + name))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.name").value(name))
+                .andExpect(jsonPath("$.content", containsString("**Date of assessment:** 12 December 2026")))
+                .andExpect(jsonPath("$.content", not(containsString("Internal note"))));
     }
 
     @Test

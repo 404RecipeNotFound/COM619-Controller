@@ -53,10 +53,10 @@ class ProfilePictureServiceTest {
         byte[] second = encode(5, 5, "png");
 
         service.setProfilePicture(user, first);
-        assertThat(service.getProfilePicture(user)).hasValue(first);
+        assertThat(width(service.getProfilePicture(user).orElseThrow())).isEqualTo(4);
 
         service.setProfilePicture(user, second);
-        assertThat(service.getProfilePicture(user)).hasValue(second);
+        assertThat(width(service.getProfilePicture(user).orElseThrow())).isEqualTo(5);
     }
 
     @Test
@@ -95,5 +95,9 @@ class ProfilePictureServiceTest {
         ByteArrayOutputStream output = new ByteArrayOutputStream();
         ImageIO.write(new BufferedImage(width, height, BufferedImage.TYPE_INT_RGB), format, output);
         return output.toByteArray();
+    }
+
+    private static int width(byte[] png) throws IOException {
+        return ImageIO.read(new java.io.ByteArrayInputStream(png)).getWidth();
     }
 }

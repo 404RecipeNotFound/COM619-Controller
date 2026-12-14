@@ -18,6 +18,7 @@ import lombok.NoArgsConstructor;
 import lombok.Setter;
 import lombok.ToString;
 
+import java.time.LocalDateTime;
 import java.util.UUID;
 
 /** Records a user's reaction to a recipe. */
@@ -68,6 +69,9 @@ public class RecipeReactions {
     private Reactions reaction;
 
     /** Assigns a UUID before the entity is first stored if it has none. */
+    @Column(name = "created_at", nullable = false, insertable = false, updatable = false)
+    private LocalDateTime createdAt;
+
     @PrePersist
     private void ensureUuid() {
         if (uuid == null) {

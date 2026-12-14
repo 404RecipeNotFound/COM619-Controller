@@ -62,6 +62,10 @@ public class SecurityConfig {
                                 "/api/v1/auth/signup", "/api/v1/auth/login", "/api/v1/auth/csrf",
                                 "/api/v1/recipe/up", "/api/v1/guest/**", "/api/v1/policies/**"
                         ).permitAll()
+                        .requestMatchers("/api/v1/auth/signup", "/api/v1/recipe/up", "/api/v1/auth/login", "/api/v1/auth/csrf").permitAll()
+                        .requestMatchers(HttpMethod.GET, "/api/v1/policies/**").permitAll()
+                        // Guest routes are for signed-out visitors (e.g. the public recipe tile feed)
+                        .requestMatchers(HttpMethod.GET, "/api/v1/guest/**").permitAll()
 
                         // Role-based endpoints
                         .requestMatchers("/auth/user/**").hasAuthority("ROLE_USER")
@@ -93,7 +97,7 @@ public class SecurityConfig {
         CorsConfiguration configuration = new CorsConfiguration();
 
         configuration.setAllowedOrigins(List.of("http://localhost:8005"));
-        configuration.setAllowedMethods(List.of("GET","POST"));
+        configuration.setAllowedMethods(List.of("GET", "POST", "PUT"));
         configuration.setAllowedHeaders(List.of("Authorization","Content-Type"));
 
         UrlBasedCorsConfigurationSource source = new UrlBasedCorsConfigurationSource();
