@@ -9,14 +9,14 @@
   },
   "illegalContentRiskAssessment": {
     "file": "illegal_content_risk_assessment_master.md",
-    "lastUpdated": null
+    "lastUpdated": "2026-12-12"
   },
   "childrensAccessAssessment": {
     "file": "childrens_access_assessment_master.md",
-    "lastUpdated": null
+    "lastUpdated": "2026-12-12"
   },
   "childrensRiskAssessment": {
     "file": "childrens_risk_assessment_master.md",
-    "lastUpdated": null
+    "lastUpdated": "2026-12-12"
   }
 }

@@ -65,6 +65,14 @@ To complain, email **404.recipe.not.found@spudsstuff.uk** with "Complaint" in th
 
 We will reply within **7 days** of receiving your complaint (including weekends), telling you what we decided and why. If we agree that we removed your content or restricted your account by mistake, we will restore your account, and restore your content where we can or let you post it again.
 
+### Protecting children
+This site has no age checks, so children may use it. To protect them:
+* Content that is harmful to children is not allowed, even where it would be legal for adults. This includes pornography; content that encourages suicide, self-harm or eating disorders; abuse, hate and bullying; violent content; dangerous stunts and challenges (including dangerous food "challenges"); and content encouraging the use of harmful substances.
+* There are no private messages, user profiles or user search, so other users cannot find or contact anyone privately through the site. Email addresses are never shown, and location data is removed from photos.
+* Anyone can report content using the report links or by emailing us (see "Reporting content" above). We remove content that is harmful to children in the same way as illegal content.
+
+Our [Illegal Content Risk Assessment](/policies/illegal-content-risk-assessment), [Children's Access Assessment](/policies/childrens-access-assessment) and [Children's Risk Assessment](/policies/childrens-risk-assessment) explain the risks we have identified and what we do about them.
+
 > **Internal note (12 December 2026):** author IDs are not shown in the website (recipe pages are at `/recipes/<recipeId>` and there are no public profile pages); the recipe ID is enough to find the author in the database. Comment IDs are not shown on the page either, but each comment's report flag (frontend `comment-item.vue`, not shown on your own comments) puts the comment's uuid in the email subject. Remove this note before publication.
 
 ---

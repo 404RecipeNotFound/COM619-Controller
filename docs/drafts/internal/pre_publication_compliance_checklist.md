@@ -34,23 +34,22 @@ These stop the site working as the policy drafts describe. Fix them, then rechec
   - **Without the links:** users can email the recipe ID from the recipe's URL (`/recipes/<recipeId>`) with a description of the problem, quoting the comment's text for comments. Users are not asked for the author ID; the team finds the author from the recipe ID.
 
   Terms of Use Section 3 ("Reporting content") explains all of this. The flags have unit tests, but recheck them on the live site once the **Frontend and Backend APIs Don't Match** blocker is fixed.
-- [ ] **Content Moderation / Takedown (legal requirement):** Illegal content must be removed swiftly once the team knows about it. **Decided (12 December 2026):** this will be built on the backend, as team moderation endpoints to remove any recipe, photo or comment and suspend accounts. Not built yet: today the backend has no admin or moderator features (`SecurityConfig` has a `/auth/admin/**` rule for `ROLE_ADMIN`, but no endpoint uses it), so removing someone else's content means editing the database. Also decide who checks the reports inbox and the target removal time, and record both in the risk assessment.
-- [ ] **Illegal Content Risk Assessment (legal requirement):** Started 12 December 2026 in `docs/drafts/internal/illegal_content_risk_assessment.md`, following Ofcom's four steps. The service details are filled in from the code, and every kind of illegal content has a proposed risk level. To finish it, the team must:
-  - check each risk level against Ofcom's Risk Profiles and agree it;
-  - fill in the names, dates, inbox owner and removal time;
-  - decide the measures not taken;
-  - keep the finished document as the written record, and publish it (see **Publishing the Assessments**).
-- [ ] **Children's Access Assessment (legal requirement):** Started 12 December 2026 in `docs/drafts/internal/childrens_access_assessment.md`, following Ofcom's two stages. **Proposed conclusion:** likely to be accessed by children, because there are no age checks, the feed is visible without an account, and cooking can attract children. **Route chosen (12 December 2026):** accept the conclusion and do a children's risk assessment, rather than adding age checks. The team must still:
-  - check the reasoning against Ofcom's guidance;
-  - decide question (b), whether the site is likely to attract a significant number of children;
-  - fill in the names, dates and the team decision;
-  - publish it.
-- [ ] **Children's Risk Assessment (legal requirement):** Assess the risk of children meeting content that is harmful to them on the site, and put proportionate measures in place. This covers pornography; content encouraging suicide, self-harm or eating disorders; abuse and hate; bullying; violence; and dangerous challenges. Also say in the Terms of Use how children are protected. Not started. Its master file and endpoint are ready (see **Publishing the Assessments**).
-- [ ] **Publishing the Assessments (decided 12 December 2026):** All three assessments will be public, served like the policies to anyone, signed in or not.
+- [ ] **Content Moderation / Takedown (legal requirement):** Illegal content must be removed swiftly once the team knows about it. **Decided (12 December 2026):** this will be built on the backend, as team moderation endpoints to remove any recipe, photo or comment and suspend accounts. Not built yet: today the backend has no admin or moderator features (`SecurityConfig` has a `/auth/admin/**` rule for `ROLE_ADMIN`, but no endpoint uses it), so removing someone else's content means editing the database. The published Illegal Content Risk Assessment commits the team to checking the reports inbox **at least daily** and removing illegal content **within 24 hours** of a report being read. Agree who does this.
+- [x] **Illegal Content Risk Assessment (legal requirement, published 12 December 2026):** Drafted in `docs/drafts/internal/illegal_content_risk_assessment.md` and published as `illegal_content_risk_assessment_master.md`. It follows Ofcom's four steps.
+  - **Result:** low risk overall; medium for image-based harms (abuse images, intimate image abuse, extreme pornography) and for hate and harassment; nothing high.
+  - **Not taken:** hash matching and keyword filtering, as not proportionate.
+- [ ] **Accountable Person (Online Safety):** the Illegal Content Risk Assessment names a person responsible for the service's online safety duties, as `[Team member name]`. Fill it in in the draft and the master before launch.
+- [ ] **Team Review of the Assessments:** Claude wrote all three assessments from the code and its understanding of Ofcom's approach. They follow the four steps on Ofcom's online safety toolkit task list, but weren't checked line by line against Ofcom's Risk Profiles or guidance. Read all three, and change any risk level, measure or commitment the team disagrees with, in both the draft and the master.
+- [x] **Children's Access Assessment (legal requirement, published 12 December 2026):** Drafted in `docs/drafts/internal/childrens_access_assessment.md` and published as `childrens_access_assessment_master.md`.
+  - **Conclusion:** likely to be accessed by children. There are no age checks, the feed is public, and the child user condition can't be ruled out.
+  - **Age assurance:** considered and not taken.
+- [x] **Children's Risk Assessment (legal requirement, published 12 December 2026):** Drafted in `docs/drafts/internal/childrens_risk_assessment.md` and published as `childrens_risk_assessment_master.md`. It covers every kind of content harmful to children in Ofcom's glossary.
+  - **Result:** low risk for every kind, so a low-risk service for children.
+  - **Terms of Use:** Section 3 now has "Protecting children", in the draft and master.
+- [ ] **Assessments on the Website:** All three assessments are public, served like the policies to anyone, signed in or not.
   - **Endpoints:** `GET /api/v1/policies/illegal-content-risk-assessment`, `/childrens-access-assessment` and `/childrens-risk-assessment` (tested in `PolicyEndpointsTest`).
-  - **Master files:** `docs/policies/public/*_assessment_master.md`. They are empty, so each endpoint returns `404` until it is published.
-  - **To publish one:** copy the finished draft into its master without the banner, placeholders or internal notes, and set its date in `policy_dates.json` (Project Rules 2.8).
-  - **The frontend has no pages or links for them yet.** Add them if users should find them on the site.
+  - **Dates:** set in `policy_dates.json` (Project Rules 2.8).
+  - **The frontend has no pages or links for them yet,** so users can't find them on the site.
 - [x] **Complaints Procedure and Illegal Content Terms (Terms of Use, 12 December 2026):** Terms of Use Section 3 (draft and master) has two new parts:
   - **"How we deal with illegal content":** reviewed and removed as quickly as possible, accounts may be suspended or deleted, reported to the police or relevant authority where required.
   - **"Complaints and appeals":** users can complain about content, about decisions on their own content or account, and about how safety measures are run. Complaints go by email to the reports address with "Complaint" in the subject, sent from the account's email if it is about their own account. Replies come within 7 days; wrongly removed content is restored where possible, or the user can post it again.

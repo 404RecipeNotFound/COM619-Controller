@@ -18,6 +18,7 @@ import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.test.web.servlet.MockMvc;
 
 import static org.hamcrest.Matchers.containsString;
+import static org.hamcrest.Matchers.not;
 import static org.hamcrest.Matchers.startsWith;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
@@ -68,10 +69,13 @@ class PolicyEndpointsTest {
     @ValueSource(strings = {
             "illegal-content-risk-assessment", "childrens-access-assessment", "childrens-risk-assessment"
     })
-    void assessmentsArePublicButNotPublishedUntilTheirMasterFileIsFilledIn(String name) throws Exception {
-        // 404 (not 401/403): signed-out visitors may read them; the master files are empty until finished
+    void onlineSafetyAssessmentsArePublic(String name) throws Exception {
+        // Signed-out visitors may read the published assessments
         mvc.perform(get("/api/v1/policies/" + name))
-                .andExpect(status().isNotFound());
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.name").value(name))
+                .andExpect(jsonPath("$.content", containsString("**Date of assessment:** 12 December 2026")))
+                .andExpect(jsonPath("$.content", not(containsString("Internal note"))));
     }
 
     @Test

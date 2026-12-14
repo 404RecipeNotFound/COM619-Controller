@@ -28,7 +28,7 @@ Each folder directly under `docs/` groups documents by **function**:
 | Folder | Function |
 |---|---|
 | `docs/development/` | Coding standards: API/endpoint naming, DTOs & requests, entities, Liquibase migrations, service/controller architecture. These are **authoritative**: follow them when writing code. |
-| `docs/drafts/` | Unreviewed or unapproved documents, including draft legal documents, the pre-publication compliance checklist, and the Online Safety Act assessments (illegal content risk assessment, children's access assessment). These are **not approved**: see Section 3. |
+| `docs/drafts/` | Unreviewed or unapproved documents, including draft legal documents, the pre-publication compliance checklist, and the working copies of the Online Safety Act assessments (see 2.8). These are **not approved**: see Section 3. |
 | `docs/policies/` | Approved, final versions of the site's policies (privacy policy, terms of use) and Online Safety Act assessments (illegal content risk assessment, children's access assessment, children's risk assessment) in `public/`, and old versions of them in `internal/legacy/` (see 2.6). |
 
 To add a new function, create a new folder under `docs/` and set it up as described in 2.3.
@@ -54,7 +54,7 @@ docs/
 ├── development/
 │   └── internal/                 coding standards
 ├── drafts/
-│   └── internal/                 draft privacy policy, draft terms of use, compliance checklist, illegal content risk assessment, children's access assessment
+│   └── internal/                 draft privacy policy, draft terms of use, compliance checklist, Online Safety Act assessment drafts
 └── policies/
     ├── internal/
     │   └── legacy/               old versions of the public policies (see 2.6)
@@ -97,9 +97,9 @@ The assessments the Online Safety Act requires are published like the policies, 
 |---|---|---|---|
 | Illegal content risk assessment | `drafts/internal/illegal_content_risk_assessment.md` | `policies/public/illegal_content_risk_assessment_master.md` | `GET /api/v1/policies/illegal-content-risk-assessment` |
 | Children's access assessment | `drafts/internal/childrens_access_assessment.md` | `policies/public/childrens_access_assessment_master.md` | `GET /api/v1/policies/childrens-access-assessment` |
-| Children's risk assessment | not started | `policies/public/childrens_risk_assessment_master.md` | `GET /api/v1/policies/childrens-risk-assessment` |
+| Children's risk assessment | `drafts/internal/childrens_risk_assessment.md` | `policies/public/childrens_risk_assessment_master.md` | `GET /api/v1/policies/childrens-risk-assessment` |
 
-* Each master file stays **empty** until the team has finished and agreed that assessment. An empty master makes its endpoint return `404` ("not published yet").
+* All three were published on 12 December 2026. An empty master file would make its endpoint return `404` ("not published yet").
 * To publish an assessment, copy the finished draft into its master file, without the draft banner, placeholders or internal notes, and set its `lastUpdated` date in `policy_dates.json` in the same commit.
 * Reviewing or changing a published assessment follows the same rules as the policies: update the draft and master together, and archive the old master in `internal/legacy/` first (see 2.6).
 
