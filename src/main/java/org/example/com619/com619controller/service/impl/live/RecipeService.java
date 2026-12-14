@@ -6,6 +6,7 @@ import org.example.com619.com619controller.dto.dto.recipe.RecipeDetailDto;
 import org.example.com619.com619controller.dto.dto.recipe.RecipeIngredientDto;
 import org.example.com619.com619controller.dto.dto.recipe.RecipePhotoDto;
 import org.example.com619.com619controller.dto.dto.recipe.RecipeStepDto;
+import org.example.com619.com619controller.dto.dto.recipe.RecipeSummaryDto;
 import org.example.com619.com619controller.dto.request.recipe.CreateRecipeDraftRequest;
 import org.example.com619.com619controller.dto.request.recipe.UpdateRecipeRequest;
 import org.example.com619.com619controller.dto.request.recipe.UpdateRecipeRequest.UpsertRecipeIngredientRequest;
@@ -21,6 +22,8 @@ import org.example.com619.com619controller.repository.RecipeStepsRepository;
 import org.example.com619.com619controller.repository.RecipesRepository;
 import org.example.com619.com619controller.service.RecipeServiceInterface;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -61,6 +64,19 @@ public class RecipeService implements RecipeServiceInterface {
     }
 
     /** {@inheritDoc} */
+    @Override
+    public Page<RecipeSummaryDto> getOwnRecipes(UUID currentUserId, Pageable pageable) {
+        return recipesRepository.findByAuthorUuid(currentUserId, pageable)
+                .map(recipe -> new RecipeSummaryDto(
+                        recipe.getUuid(),
+                        recipe.getTitle(),
+                        recipe.getDescription(),
+                        recipe.getIsPublic(),
+                        recipe.getIsDraft(),
+                        recipe.getCreatedAt()
+                ));
+    }
+
     @Override
     @Transactional
     public RecipeDetailDto createRecipeDraft(UUID currentUserId, CreateRecipeDraftRequest request) {

@@ -4,6 +4,7 @@ import org.assertj.core.api.ThrowableAssert.ThrowingCallable;
 import org.example.com619.com619controller.dto.dto.recipe.RecipeDetailDto;
 import org.example.com619.com619controller.dto.dto.recipe.RecipeIngredientDto;
 import org.example.com619.com619controller.dto.dto.recipe.RecipeStepDto;
+import org.example.com619.com619controller.dto.dto.recipe.RecipeSummaryDto;
 import org.example.com619.com619controller.dto.request.recipe.CreateRecipeDraftRequest;
 import org.example.com619.com619controller.dto.request.recipe.UpdateRecipeRequest;
 import org.example.com619.com619controller.dto.request.recipe.UpdateRecipeRequest.UpsertRecipeIngredientRequest;
@@ -11,6 +12,8 @@ import org.example.com619.com619controller.dto.request.recipe.UpdateRecipeReques
 import org.example.com619.com619controller.service.RecipeServiceInterface;
 import org.junit.jupiter.api.Test;
 import org.springframework.boot.test.context.runner.ApplicationContextRunner;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.PageRequest;
 import org.springframework.http.HttpStatus;
 import org.springframework.web.server.ResponseStatusException;
 
@@ -62,6 +65,29 @@ class MockRecipeServiceTest {
 
         assertThat(service.getRecipeByUuid(PUBLISHED, AUTHOR).isPublic()).isFalse();
         assertStatus(HttpStatus.FORBIDDEN, () -> service.getRecipeByUuid(PUBLISHED, OTHER_USER));
+    }
+
+    @Test
+    void ownRecipesIncludeDraftsAndOnlyTheUsersOwn() {
+        assertThat(service.getOwnRecipes(AUTHOR, PageRequest.of(0, 10)).getContent())
+                .extracting(RecipeSummaryDto::uuid)
+                .containsExactlyInAnyOrder(PUBLISHED, DRAFT);
+        assertThat(service.getOwnRecipes(OTHER_USER, PageRequest.of(0, 10)).getContent()).isEmpty();
+
+        UUID created = service.createRecipeDraft(OTHER_USER, null).uuid();
+        assertThat(service.getOwnRecipes(OTHER_USER, PageRequest.of(0, 10)).getContent())
+                .extracting(RecipeSummaryDto::uuid)
+                .containsExactly(created);
+    }
+
+    @Test
+    void ownRecipesArePaged() {
+        Page<RecipeSummaryDto> first = service.getOwnRecipes(AUTHOR, PageRequest.of(0, 1));
+        Page<RecipeSummaryDto> past = service.getOwnRecipes(AUTHOR, PageRequest.of(5, 1));
+
+        assertThat(first.getContent()).hasSize(1);
+        assertThat(first.getTotalElements()).isEqualTo(2);
+        assertThat(past.getContent()).isEmpty();
     }
 
     @Test
