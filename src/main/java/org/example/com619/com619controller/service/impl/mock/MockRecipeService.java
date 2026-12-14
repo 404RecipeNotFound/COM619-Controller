@@ -293,12 +293,6 @@ public class MockRecipeService implements RecipeServiceInterface {
     }
 
     /**
-     * Returns a stored recipe or raises a not-found response.
-     *
-     * @param recipe recipe record to check
-     * @return the non-null recipe record
-     * @throws ResponseStatusException with {@code 404 Not Found} if the record is absent
-     */
      * Lets {@link MockUserStatsService} find the recipes of one author that other people can see.
      */
     List<RecipeDetailDto> getSharedRecipes(UUID authorUuid) {
@@ -308,6 +302,13 @@ public class MockRecipeService implements RecipeServiceInterface {
                 .toList();
     }
 
+    /**
+     * Returns a stored recipe or raises a not-found response.
+     *
+     * @param recipe recipe record to check
+     * @return the non-null recipe record
+     * @throws ResponseStatusException with {@code 404 Not Found} if the record is absent
+     */
     private RecipeRecord requireFound(RecipeRecord recipe) {
         if (recipe == null) {
             throw new ResponseStatusException(HttpStatus.NOT_FOUND, "Recipe not found");

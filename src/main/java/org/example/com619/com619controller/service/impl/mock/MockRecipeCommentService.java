@@ -191,17 +191,18 @@ public class MockRecipeCommentService implements RecipeCommentServiceInterface {
     }
 
     /**
-     * Ensures the current user can view the recipe containing the comments.
-     *
-     * @param recipeUuid unique identifier of the recipe
-     * @param currentUserId unique identifier of the requesting user, or {@code null} for a guest
-     */
-     * Lets {@link MockUserStatsService} count a recipe's comments, including replies.
+     Lets {@link MockUserStatsService} count a recipe's comments, including replies.
      */
     long countComments(UUID recipeUuid) {
         return comments.values().stream().filter(comment -> comment.recipeUuid().equals(recipeUuid)).count();
     }
 
+    /**
+     * Ensures the current user can view the recipe containing the comments.
+     *
+     * @param recipeUuid unique identifier of the recipe
+     * @param currentUserId unique identifier of the requesting user, or {@code null} for a guest
+     */
     private void requireVisible(UUID recipeUuid, UUID currentUserId) {
         // Throws 404 or 403 if the user cannot see the recipe.
         recipeService.getRecipeByUuid(recipeUuid, currentUserId);
