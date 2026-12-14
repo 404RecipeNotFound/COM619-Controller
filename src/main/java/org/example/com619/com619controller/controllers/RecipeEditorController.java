@@ -1,9 +1,12 @@
 package org.example.com619.com619controller.controllers;
 
 import org.example.com619.com619controller.dto.dto.recipe.RecipeDetailDto;
+import org.example.com619.com619controller.dto.dto.recipe.RecipeSummaryDto;
 import org.example.com619.com619controller.dto.request.recipe.CreateRecipeDraftRequest;
 import org.example.com619.com619controller.dto.request.recipe.UpdateRecipeRequest;
 import org.example.com619.com619controller.service.RecipeServiceInterface;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.PageRequest;
 import org.springframework.http.HttpStatus;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
@@ -14,6 +17,7 @@ import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.PutMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.ResponseStatus;
 import org.springframework.web.bind.annotation.RestController;
 import org.springframework.web.server.ResponseStatusException;
@@ -54,6 +58,31 @@ public class RecipeEditorController {
     ) {
         requireAuthenticated(currentUserId);
         return recipeService.getRecipeByUuid(uuid, currentUserId);
+    }
+
+    /**
+     * Returns a page of the current user's own recipes for their "My recipes" list, newest first.
+     * Unlike the guest feed, drafts and private recipes are included.
+     *
+     * @param page          zero-based page index (defaults to {@code 0})
+     * @param size          number of recipes per page (defaults to {@code 100})
+     * @param currentUserId the authenticated user's UUID
+     * @return a page of {@link RecipeSummaryDto}
+     */
+    @GetMapping("/me")
+    public Page<RecipeSummaryDto> getOwnRecipes(
+            @RequestParam(defaultValue = "0") int page,
+            @RequestParam(defaultValue = "100") int size,
+            @AuthenticationPrincipal(expression = "uuid") UUID currentUserId
+    ) {
+        requireAuthenticated(currentUserId);
+        if (page < 0 || size < 1) {
+            throw new ResponseStatusException(
+                    HttpStatus.BAD_REQUEST,
+                    "Page must be non-negative and size must be positive"
+            );
+        }
+        return recipeService.getOwnRecipes(currentUserId, PageRequest.of(page, size));
     }
 
     /**

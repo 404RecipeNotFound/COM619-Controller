@@ -49,6 +49,25 @@ class RecipeEditorControllerTest {
     }
 
     @Test
+    void listsOwnRecipesIncludingDrafts() throws Exception {
+        logInAsAuthor();
+
+        mvc.perform(get("/recipe/me"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.content.length()").value(2))
+                .andExpect(jsonPath("$.content[?(@.isDraft == true)]").exists())
+                .andExpect(jsonPath("$.content[?(@.isDraft == false)]").exists());
+    }
+
+    @Test
+    void ownRecipesRejectsBadPaging() throws Exception {
+        logInAsAuthor();
+
+        mvc.perform(get("/recipe/me").param("page", "-1")).andExpect(status().isBadRequest());
+        mvc.perform(get("/recipe/me").param("size", "0")).andExpect(status().isBadRequest());
+    }
+
+    @Test
     void createsDraftForCurrentUserWithoutBody() throws Exception {
         logInAsAuthor();
 
@@ -88,6 +107,7 @@ class RecipeEditorControllerTest {
     @Test
     void rejectsRequestsWithoutUser() throws Exception {
         mvc.perform(get(RECIPE)).andExpect(status().isUnauthorized());
+        mvc.perform(get("/recipe/me")).andExpect(status().isUnauthorized());
         mvc.perform(post("/recipe")).andExpect(status().isUnauthorized());
         mvc.perform(put(RECIPE).contentType(MediaType.APPLICATION_JSON).content("{}"))
                 .andExpect(status().isUnauthorized());
