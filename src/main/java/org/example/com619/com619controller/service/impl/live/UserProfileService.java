@@ -13,6 +13,8 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.server.ResponseStatusException;
 
+import java.util.UUID;
+
 @Service
 @ConditionalOnProperty(name = "app.test-data.enabled", havingValue = "false", matchIfMissing = true)
 @Transactional(readOnly = true)
@@ -41,6 +43,27 @@ public class UserProfileService implements UserProfileServiceInterface {
         usersRepository.save(user);
 
         return toDto(user);
+    }
+
+    @Override
+    @Transactional
+    public void deleteAccount(UUID userUuid) {
+        if (userUuid == null) {
+            throw new ResponseStatusException(HttpStatus.UNAUTHORIZED);
+        }
+        Users user = usersRepository.findByUuidForUpdate(userUuid)
+                .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "User not found"));
+
+        // Images are large objects, so unlink them while the rows that point at them still exist.
+        usersRepository.deleteRecipePhotoImages(userUuid);
+        usersRepository.deleteProfilePictureImage(userUuid);
+        usersRepository.deleteReactions(user);
+        usersRepository.deleteComments(user);
+        usersRepository.deleteRecipePhotos(user);
+        usersRepository.deleteRecipeIngredients(user);
+        usersRepository.deleteRecipeSteps(user);
+        usersRepository.deleteRecipes(user);
+        usersRepository.delete(user);
     }
 
     private UserProfileDto toDto(Users user) {
