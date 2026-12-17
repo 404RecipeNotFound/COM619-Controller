@@ -8,10 +8,8 @@ import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
 import jakarta.persistence.JoinColumn;
 import jakarta.persistence.ManyToOne;
-import jakarta.persistence.PrePersist;
 import jakarta.persistence.Table;
 import jakarta.persistence.UniqueConstraint;
-import lombok.AccessLevel;
 import lombok.EqualsAndHashCode;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
@@ -21,13 +19,12 @@ import org.hibernate.annotations.JdbcTypeCode;
 import org.hibernate.type.SqlTypes;
 
 import java.time.LocalDateTime;
-import java.util.UUID;
 
 /** Image and display order associated with a recipe. */
 @Getter
 @Setter
 @NoArgsConstructor
-@EqualsAndHashCode(onlyExplicitlyIncluded = true)
+@EqualsAndHashCode(callSuper = true, onlyExplicitlyIncluded = true)
 @ToString(exclude = {"recipe", "imageData"})
 @Entity
 @Table(
@@ -40,7 +37,7 @@ import java.util.UUID;
                 )
         }
 )
-public class RecipePhotos {
+public class RecipePhotos extends UuidEntity {
 
     /** Database-generated primary key. */
     @Id
@@ -48,12 +45,6 @@ public class RecipePhotos {
     @EqualsAndHashCode.Include
     @Column(name = "id", nullable = false)
     private Long id;
-
-    /** Stable public identifier generated when this entity is created. */
-    @Setter(AccessLevel.NONE)
-    @EqualsAndHashCode.Include
-    @Column(name = "uuid", nullable = false, unique = true, updatable = false)
-    private UUID uuid = UUID.randomUUID();
 
     /** Recipe that owns this photo. */
     @ManyToOne(fetch = FetchType.LAZY, optional = false)
@@ -82,11 +73,4 @@ public class RecipePhotos {
     @Column(name = "created_at", nullable = false, insertable = false, updatable = false)
     private LocalDateTime createdAt;
 
-    /** Assigns a UUID before the entity is first stored if it has none. */
-    @PrePersist
-    private void ensureUuid() {
-        if (uuid == null) {
-            uuid = UUID.randomUUID();
-        }
-    }
 }

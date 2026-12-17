@@ -22,7 +22,7 @@ class EntityUuidTest {
             Ingredients.class, Reactions.class, RecipeComments.class, RecipeIngredients.class,
             RecipePhotos.class, RecipeReactions.class, Recipes.class, RecipeSteps.class, Users.class
     })
-    void newEntityHasAUuidThatPrePersistKeeps(Class<?> entityType) throws Exception {
+    void newEntityHasAUuidThatPrePersistKeeps(Class<? extends UuidEntity> entityType) throws Exception {
         Object entity = entityType.getDeclaredConstructor().newInstance();
         UUID original = uuidOf(entity);
         assertNotNull(original);
@@ -37,7 +37,7 @@ class EntityUuidTest {
             Ingredients.class, Reactions.class, RecipeComments.class, RecipeIngredients.class,
             RecipePhotos.class, RecipeReactions.class, Recipes.class, RecipeSteps.class, Users.class
     })
-    void prePersistFillsInAMissingUuid(Class<?> entityType) throws Exception {
+    void prePersistFillsInAMissingUuid(Class<? extends UuidEntity> entityType) throws Exception {
         Object entity = entityType.getDeclaredConstructor().newInstance();
         ReflectionTestUtils.setField(entity, "uuid", null);
 
@@ -51,7 +51,7 @@ class EntityUuidTest {
     }
 
     private static void prePersist(Object entity) throws Exception {
-        Method hook = Arrays.stream(entity.getClass().getDeclaredMethods())
+        Method hook = Arrays.stream(UuidEntity.class.getDeclaredMethods())
                 .filter(method -> method.isAnnotationPresent(PrePersist.class))
                 .findFirst()
                 .orElseThrow(() -> new AssertionError(entity.getClass().getSimpleName() + " has no @PrePersist hook"));
