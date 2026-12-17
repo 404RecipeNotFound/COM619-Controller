@@ -46,7 +46,7 @@ management:
     metrics:
       export:
         enabled: true
-        host: ENC(aH+LobWznURn10TRRiBCeMKy+FnXlXq+R/pdQmEdqaS06HcFra9Nc9kt2mvXf4cg)
+        host: ENC(D3pt6hJURnW4F/DDNfJR/lJ44tnTQzoPwdOAluCHORkvSoDqWZXCdT1oa+OJNcIF)
         port: 2003
         step: 10s
         protocol: plaintext
