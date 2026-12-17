@@ -17,6 +17,8 @@ services:
   com619-postgres:
     image: 'postgres:16'
     container_name: com619-postgres
+    volumes:
+      - com619-postgres-data:/var/lib/postgresql/data
     environment:
       - 'POSTGRES_DB=recipe'
       - 'POSTGRES_PASSWORD=${POSTGRES_PASSWORD}'
@@ -37,3 +39,6 @@ networks:
   monitoring:
     name: monitoring
     external: true
+volumes:
+  com619-postgres-data:
+    name: com619-postgres-data

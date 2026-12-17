@@ -24,6 +24,12 @@ spring:
     default-schema: recipe
 
 server:
+  # Never send exception messages, stack traces or binding errors to clients from Spring's fallback /error page.
+  error:
+    include-message: never
+    include-exception: false
+    include-stacktrace: never
+    include-binding-errors: never
   tomcat:
     # Lets oversized photo uploads get a 413 response instead of a dropped connection.
     max-swallow-size: 50MB
