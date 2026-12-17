@@ -11,6 +11,8 @@ services:
     restart: unless-stopped
     networks:
       - 404-recipes-not-found
+      - monitoring
+
 
   com619-postgres:
     image: 'postgres:16'
@@ -31,4 +33,7 @@ networks:
     external: true
   404-recipes-not-found:
     name: 404-recipes-not-found
+    external: true
+  monitoring:
+    name: monitoring
     external: true
