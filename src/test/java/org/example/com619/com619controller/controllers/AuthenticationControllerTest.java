@@ -246,9 +246,10 @@ public class AuthenticationControllerTest {
                         .thenThrow(new BadCredentialsException("Bad credentials"));
                 AuthenticationController controller = new AuthenticationController(
                         jwtService, usersRepository, authenticationManager, usersService, meterRegistry);
+                UsersLoginModel invalidCredentials = new UsersLoginModel("user@example.com", "wrong-password");
 
                 assertThrows(BadCredentialsException.class,
-                        () -> controller.authenticate(new UsersLoginModel("user@example.com", "wrong-password")));
+                        () -> controller.authenticate(invalidCredentials));
 
                 assertEquals(1, testMetrics.counter("auth.login.failure.count").count());
         }
