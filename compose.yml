@@ -1,3 +1,9 @@
+# The live app on the VM. The deploy job runs this file, so this is the only place the app and its
+# database are defined: they must not also be in the VM's /opt/uni-project/docker-compose.yml, or the
+# two would fight over the same container names. The fixed project name keeps it the same project
+# whatever folder the runner checks the repo out into.
+name: com619
+
 services:
   com619-controller:
     image: com619-controller:latest
@@ -8,11 +14,19 @@ services:
       - 'JASYPT_ENCRYPTOR_PASSWORD=${JASYPT_ENCRYPTOR_PASSWORD}'
       - 'APP_JWT_SECRET=${APP_JWT_SECRET}'
       - 'APP_JWT_EXPIRATION=${APP_JWT_EXPIRATION}'
+    depends_on:
+      com619-postgres:
+        condition: service_healthy
     restart: unless-stopped
     networks:
-      - 404-recipes-not-found
+      - app
       - monitoring
-
+    healthcheck:
+      test: ["CMD-SHELL", "bash -c 'echo > /dev/tcp/localhost/8080'"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 60s
 
   com619-postgres:
     image: 'postgres:16'
@@ -25,20 +39,26 @@ services:
       - 'POSTGRES_USER=postgres'
     ports:
       - "5430:5432"
+    restart: unless-stopped
     networks:
-      - github-network
-      - 404-recipes-not-found
+      - app
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres -d recipe"]
+      interval: 15s
+      timeout: 5s
+      retries: 5
+      start_period: 15s
 
 networks:
-  github-network:
-    name: github-network
-    external: true
-  404-recipes-not-found:
-    name: 404-recipes-not-found
-    external: true
+  # Just the app and its database.
+  app:
+  # Created by /opt/uni-project, where Graphite runs; the app sends its metrics over it.
   monitoring:
     name: monitoring
     external: true
+
 volumes:
+  # The live data. External, so no compose command (not even down -v) can delete it.
   com619-postgres-data:
     name: com619-postgres-data
+    external: true

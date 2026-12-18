@@ -25,15 +25,8 @@ jobs:
       - name: Setup Build Environment
         uses: ./.github/actions/java-setup
 
-      - name: Setup containers
-        uses: ./.github/actions/container-setup
-
       - name: Package
         run: mvn -B package -f pom.xml
-
-      - name: Stop PostgreSQL
-        if: always()
-        run: docker compose down com619-postgres
 
       - name: Publish Test Results
         if: always()

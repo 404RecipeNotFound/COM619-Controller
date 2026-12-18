@@ -24,18 +24,15 @@ jobs:
       - name: Setup Build Environment
         uses: ./.github/actions/java-setup
 
-      - name: Setup containers
-        uses: ./.github/actions/container-setup
-
       - name: Deploy to Artifactory
         run: mvn -B deploy -f pom.xml
-
-      - name: Stop PostgreSQL
-        if: always()
-        run: docker compose down com619-postgres
 
       - name: Build Docker Image
         run: docker build --secret id=maven_settings,src="/usr/share/maven/conf/settings.xml" -t com619-controller . --no-cache
 
+      # Only the app container is replaced. The database keeps running, and its data lives in the
+      # com619-postgres-data volume. Tests never use these containers: they use Testcontainers.
       - name: Start Up App
-        run: docker compose up -d
+        run: |
+          docker compose up -d --wait com619-postgres
+          docker compose up -d --wait --no-deps --force-recreate com619-controller

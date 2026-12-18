@@ -26,9 +26,6 @@ jobs:
       - name: Setup Build Environment
         uses: ./.github/actions/java-setup
 
-      - name: Setup containers
-        uses: ./.github/actions/container-setup
-
       - name: Build analyze and package
         env:
           SONAR_TOKEN: ${{ secrets.SONAR_TOKEN }}
