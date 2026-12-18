@@ -1,5 +1,7 @@
 package org.example.com619.com619controller.service.impl.live;
 
+import io.micrometer.core.instrument.MeterRegistry;
+import io.micrometer.core.instrument.Timer;
 import jakarta.persistence.EntityManager;
 import lombok.RequiredArgsConstructor;
 import org.example.com619.com619controller.dto.dto.recipe.RecipePhotoDto;
@@ -29,11 +31,21 @@ public class RecipePhotoService implements RecipePhotoServiceInterface {
     private final RecipesRepository recipesRepository;
     private final RecipePhotosRepository recipePhotosRepository;
     private final EntityManager entityManager;
+    private final MeterRegistry meterRegistry;
 
     /** {@inheritDoc} */
     @Override
     @Transactional
     public RecipePhotoDto addPhoto(UUID recipeUuid, UUID currentUserId, byte[] imageData) {
+        Timer.Sample sample = Timer.start(meterRegistry);
+        try {
+            return addPhotoAndRecordSuccess(recipeUuid, currentUserId, imageData);
+        } finally {
+            sample.stop(meterRegistry.timer("recipe.photo.upload.duration"));
+        }
+    }
+
+    private RecipePhotoDto addPhotoAndRecordSuccess(UUID recipeUuid, UUID currentUserId, byte[] imageData) {
         // The recipe stays locked until this finishes, so photos uploaded at the same time
         // cannot take the same position or go over the limit.
         Recipes recipe = findOwnRecipeForUpdate(recipeUuid, currentUserId);
@@ -49,6 +61,7 @@ public class RecipePhotoService implements RecipePhotoServiceInterface {
 
         // The database sets createdAt, so read it back.
         entityManager.refresh(photo);
+        meterRegistry.counter("recipe.photo.uploaded.count").increment();
         return new RecipePhotoDto(
                 photo.getUuid(), photo.getImageData(), photo.getImageType(), photo.getOrderId(), photo.getCreatedAt());
     }

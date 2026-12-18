@@ -1,13 +1,17 @@
 package org.example.com619.com619controller.controllers;
 
+import io.micrometer.core.instrument.MeterRegistry;
+import io.micrometer.core.instrument.simple.SimpleMeterRegistry;
 import org.example.com619.com619controller.config.AppConfig;
 import org.example.com619.com619controller.config.SecurityConfig;
+import org.example.com619.com619controller.entity.UsersLoginModel;
 import org.example.com619.com619controller.entity.Users;
 import org.example.com619.com619controller.repository.UsersRepository;
 import org.example.com619.com619controller.security.JwtAuthFilter;
 import org.example.com619.com619controller.security.JwtService;
 import org.example.com619.com619controller.service.impl.UsersService;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.ValueSource;
 import org.mockito.ArgumentCaptor;
@@ -16,6 +20,7 @@ import org.springframework.boot.webmvc.test.autoconfigure.WebMvcTest;
 import org.springframework.context.annotation.Import;
 import org.springframework.http.MediaType;
 import org.springframework.security.authentication.AuthenticationManager;
+import org.springframework.security.authentication.BadCredentialsException;
 import org.springframework.security.authentication.TestingAuthenticationToken;
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.security.core.userdetails.UserDetailsService;
@@ -26,13 +31,16 @@ import org.springframework.test.web.servlet.request.MockHttpServletRequestBuilde
 import java.util.Optional;
 
 import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.ArgumentMatchers.anyString;
+import static org.mockito.Mockito.never;
+import static org.mockito.Mockito.verify;
+import static org.mockito.Mockito.when;
 
 import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.authentication;
 
 import static org.junit.jupiter.api.Assertions.assertNotNull;
-import static org.mockito.Mockito.never;
-import static org.mockito.Mockito.verify;
-import static org.mockito.Mockito.when;
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.csrf;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
@@ -61,6 +69,19 @@ public class AuthenticationControllerTest {
 
         @MockitoBean
         private AuthenticationManager authenticationManager;
+
+        @MockitoBean
+        private MeterRegistry meterRegistry;
+
+        private final SimpleMeterRegistry testMetrics = new SimpleMeterRegistry();
+
+        @BeforeEach
+        void configureMetrics() {
+                when(meterRegistry.timer(anyString()))
+                        .thenAnswer(invocation -> testMetrics.timer(invocation.getArgument(0)));
+                when(meterRegistry.counter(anyString()))
+                        .thenAnswer(invocation -> testMetrics.counter(invocation.getArgument(0)));
+        }
 
         @Test
         void testMeEndpoint() throws Exception {
@@ -214,8 +235,24 @@ public class AuthenticationControllerTest {
                         .andExpect(status().isOk())
                         .andExpect(jsonPath("$.token").value("TOKEN.123.456"))
                         .andExpect(jsonPath("$.expiresIn").value(3600000));
+
+                assertEquals(1, testMetrics.timer("auth.login.duration").count());
+                assertEquals(1, testMetrics.counter("auth.login.success.count").count());
         }
 
+        @Test
+        void failedLoginIncrementsFailureCounter() {
+                when(authenticationManager.authenticate(any()))
+                        .thenThrow(new BadCredentialsException("Bad credentials"));
+                AuthenticationController controller = new AuthenticationController(
+                        jwtService, usersRepository, authenticationManager, usersService, meterRegistry);
+                UsersLoginModel invalidCredentials = new UsersLoginModel("user@example.com", "wrong-password");
+
+                assertThrows(BadCredentialsException.class,
+                        () -> controller.authenticate(invalidCredentials));
+
+                assertEquals(1, testMetrics.counter("auth.login.failure.count").count());
+        }
 
 
     }

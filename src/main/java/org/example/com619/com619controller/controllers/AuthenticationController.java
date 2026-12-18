@@ -1,5 +1,6 @@
 package org.example.com619.com619controller.controllers;
 
+import io.micrometer.core.instrument.MeterRegistry;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.example.com619.com619controller.ValidationUtility;
@@ -38,6 +39,8 @@ public class AuthenticationController {
     private final AuthenticationManager authenticationManager;
     /** Service used to register users and encode their passwords. */
     private final UsersService usersService;
+    /** Registry used to record login timings and outcomes. */
+    private final MeterRegistry meterRegistry;
 
     /**
      * Registers a new account using the supplied user details.
@@ -96,9 +99,14 @@ public class AuthenticationController {
      */
     @PostMapping("/login")
     public ResponseEntity<LoginResponse> authenticate(@RequestBody UsersLoginModel usersLoginModel) {
+
+        return meterRegistry.timer("auth.login.duration")
+                .record(() -> authenticateAndBuildResponse(usersLoginModel));
+    }
+
+    private ResponseEntity<LoginResponse> authenticateAndBuildResponse(UsersLoginModel usersLoginModel) {
         String maskedEmail = maskEmail(usersLoginModel.getEmailAddress());
         log.info("Login attempt for {}", maskedEmail);
-
         try {
             authenticationManager.authenticate(
                     new UsernamePasswordAuthenticationToken(
@@ -106,13 +114,14 @@ public class AuthenticationController {
                             usersLoginModel.getPassword()
                     )
             );
-        } catch (AuthenticationException e) {
+        } catch (AuthenticationException exception) {
+            meterRegistry.counter("auth.login.failure.count").increment();
             // Expected for wrong credentials or locked accounts; GlobalExceptionHandler maps these to 401/403.
-            log.warn("Login rejected for {}: {}", maskedEmail, e.getClass().getSimpleName());
-            throw e;
-        } catch (RuntimeException e) {
-            log.error("Login failed for {} during authentication", maskedEmail, e);
-            throw e;
+            log.warn("Login rejected for {}: {}", maskedEmail, exception.getClass().getSimpleName());
+            throw exception;
+        } catch (RuntimeException exception) {
+            log.error("Login failed for {} during authentication", maskedEmail, exception);
+            throw exception;
         }
 
         Users authenticatedUser = usersRepository.findByEmail(usersLoginModel.getEmailAddress())
@@ -134,6 +143,7 @@ public class AuthenticationController {
         LoginResponse loginResponse = new LoginResponse();
         loginResponse.setToken(jwtToken);
         loginResponse.setExpiresIn(jwtService.getExpirationTime());
+        meterRegistry.counter("auth.login.success.count").increment();
         return ResponseEntity.ok(loginResponse);
     }
 

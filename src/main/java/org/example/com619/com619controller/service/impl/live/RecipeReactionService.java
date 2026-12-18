@@ -1,5 +1,6 @@
 package org.example.com619.com619controller.service.impl.live;
 
+import io.micrometer.core.instrument.MeterRegistry;
 import lombok.RequiredArgsConstructor;
 import org.example.com619.com619controller.dto.dto.recipe.RecipeReactionsDto;
 import org.example.com619.com619controller.entity.ReactionType;
@@ -16,6 +17,7 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.server.ResponseStatusException;
 
+import java.util.Locale;
 import java.util.UUID;
 
 /**
@@ -31,6 +33,7 @@ public class RecipeReactionService implements RecipeReactionServiceInterface {
 
     private final RecipesRepository recipesRepository;
     private final RecipeReactionsRepository recipeReactionsRepository;
+    private final MeterRegistry meterRegistry;
 
     @Override
     public RecipeReactionsDto getReactions(UUID recipeUuid, UUID currentUserId) {
@@ -55,6 +58,8 @@ public class RecipeReactionService implements RecipeReactionServiceInterface {
             recipeReaction.setUser(user);
             recipeReaction.setReaction(reaction);
             recipeReactionsRepository.save(recipeReaction);
+            meterRegistry.counter("recipe.reaction.added.count", "type", type.name().toLowerCase(Locale.ROOT))
+                    .increment();
         }
         return toDto(recipe, currentUserId);
     }
@@ -63,8 +68,13 @@ public class RecipeReactionService implements RecipeReactionServiceInterface {
     @Transactional
     public void removeReaction(UUID recipeUuid, UUID currentUserId, ReactionType type) {
         Recipes recipe = findRecipeForUpdate(recipeUuid);
+        boolean hadReaction = hasReaction(recipe, currentUserId, type);
         recipeReactionsRepository.deleteByRecipeAndUserUuidAndReactionName(
                 recipe, currentUserId, type.getReactionName());
+        if (hadReaction) {
+            meterRegistry.counter("recipe.reaction.removed.count", "type", type.name().toLowerCase(Locale.ROOT))
+                    .increment();
+        }
     }
 
     private Recipes findRecipeForUpdate(UUID recipeUuid) {

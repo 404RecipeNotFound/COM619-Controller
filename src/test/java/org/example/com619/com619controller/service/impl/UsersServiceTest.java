@@ -55,10 +55,31 @@ class UsersServiceTest {
     }
 
     @Test
+    void createUserCountsSuccessfulCreations() {
+        when(usersRepository.save(any(Users.class))).thenAnswer(invocation -> invocation.getArgument(0));
+        Users user = new Users();
+        user.setPassword("P@ssw0rd1");
+
+        usersService.createUser(user);
+
+        assertEquals(1, registry.counter("create.user.count").count());
+    }
+
+    @Test
     void findAllReturnsEveryUser() {
         List<Users> users = List.of(new Users(), new Users());
         when(usersRepository.findAll()).thenReturn(users);
 
         assertEquals(users, usersService.findAll());
+    }
+
+    @Test
+    void findAllRecordsDurationAndCountsSuccessfulRequests() {
+        when(usersRepository.findAll()).thenReturn(List.of(new Users()));
+
+        usersService.findAll();
+
+        assertEquals(1, registry.timer("find.all.users.duration").count());
+        assertEquals(1, registry.counter("find.all.users.count").count());
     }
 }
