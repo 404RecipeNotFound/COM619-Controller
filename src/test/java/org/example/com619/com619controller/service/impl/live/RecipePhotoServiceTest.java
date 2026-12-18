@@ -91,17 +91,16 @@ class RecipePhotoServiceTest {
 
     @Test
     void deletingPhotoOrRecipeAlsoDeletesStoredImages() {
-        long before = countStoredImages();
-        UUID photo = service.addPhoto(recipe, author, JPEG).uuid();
-        service.addPhoto(recipe, author, JPEG);
-        assertThat(countStoredImages()).isEqualTo(before + 2);
+        UUID first = service.addPhoto(recipe, author, JPEG).uuid();
+        UUID second = service.addPhoto(recipe, author, JPEG).uuid();
+        assertThat(storedPhotoIds(first, second)).containsExactlyInAnyOrder(first, second);
         entityManager.clear();
 
-        service.deletePhoto(recipe, photo, author);
-        assertThat(countStoredImages()).isEqualTo(before + 1);
+        service.deletePhoto(recipe, first, author);
+        assertThat(storedPhotoIds(first, second)).containsExactly(second);
 
         recipeService.deleteRecipe(recipe, author);
-        assertThat(countStoredImages()).isEqualTo(before);
+        assertThat(storedPhotoIds(first, second)).isEmpty();
     }
 
     @Test
@@ -141,10 +140,15 @@ class RecipePhotoServiceTest {
         return recipeService.getRecipeByUuid(recipe, author).photos();
     }
 
-    private long countStoredImages() {
-        return (Long) entityManager
-                .createNativeQuery("select count(*) from pg_largeobject_metadata", Long.class)
-                .getSingleResult();
+    private List<UUID> storedPhotoIds(UUID first, UUID second) {
+        entityManager.flush();
+        return entityManager.createNativeQuery("""
+                select uuid from recipe.recipe_photos
+                where uuid in (:first, :second) and octet_length(image_data) > 0
+                """, UUID.class)
+                .setParameter("first", first)
+                .setParameter("second", second)
+                .getResultList();
     }
 
     private UUID persistUser() {

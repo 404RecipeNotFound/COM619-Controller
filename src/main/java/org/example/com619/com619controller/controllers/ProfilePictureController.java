@@ -1,5 +1,6 @@
 package org.example.com619.com619controller.controllers;
 
+import org.example.com619.com619controller.policy.ImagePolicy;
 import org.example.com619.com619controller.service.ProfilePictureServiceInterface;
 import org.springframework.http.CacheControl;
 import org.springframework.http.HttpStatus;
@@ -90,10 +91,19 @@ public class ProfilePictureController {
         byte[] png = profilePictureService.getProfilePicture(userUuid)
                 .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "No profile picture"));
         return ResponseEntity.ok()
-                .contentType(MediaType.IMAGE_PNG)
+                .contentType(mediaTypeOf(png))
                 // The picture can change at any time, so make the browser check before reusing it.
                 .cacheControl(CacheControl.noCache())
                 .body(png);
+    }
+
+    /**
+     * Content type of a stored picture. New uploads are always PNG, but pictures uploaded through
+     * the old {@code /account/avatar} endpoint before it was aligned may still be the original
+     * JPEG, so the type is read from the bytes rather than assumed.
+     */
+    static MediaType mediaTypeOf(byte[] picture) {
+        return ImagePolicy.detectMediaType(picture).orElse(MediaType.IMAGE_PNG);
     }
 
     private void requireAuthenticated(UUID currentUserId) {
