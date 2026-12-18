@@ -1,43 +1,51 @@
 package org.example.com619.com619controller.service.impl.live;
 
-import jakarta.persistence.EntityManager;
+import org.example.com619.com619controller.dto.dto.recipe.RecipeCommentDto;
+import org.example.com619.com619controller.dto.dto.recipe.RecipeDetailDto;
+import org.example.com619.com619controller.dto.dto.recipe.RecipeReactionsDto;
 import org.example.com619.com619controller.dto.dto.user.UserProfileDto;
+import org.example.com619.com619controller.dto.request.recipe.CreateRecipeCommentRequest;
+import org.example.com619.com619controller.dto.request.recipe.CreateRecipeDraftRequest;
+import org.example.com619.com619controller.dto.request.recipe.UpdateRecipeRequest;
+import org.example.com619.com619controller.dto.request.recipe.UpdateRecipeRequest.UpsertRecipeIngredientRequest;
+import org.example.com619.com619controller.dto.request.recipe.UpdateRecipeRequest.UpsertRecipeStepRequest;
 import org.example.com619.com619controller.dto.request.user.UpdateUserProfileRequest;
-import org.example.com619.com619controller.entity.Ingredients;
-import org.example.com619.com619controller.entity.Reactions;
-import org.example.com619.com619controller.entity.RecipeComments;
-import org.example.com619.com619controller.entity.RecipeIngredients;
-import org.example.com619.com619controller.entity.RecipePhotos;
-import org.example.com619.com619controller.entity.RecipeReactions;
-import org.example.com619.com619controller.entity.RecipeSteps;
-import org.example.com619.com619controller.entity.Recipes;
+import org.example.com619.com619controller.entity.ReactionType;
 import org.example.com619.com619controller.entity.Users;
+import org.example.com619.com619controller.repository.IngredientsRepository;
+import org.example.com619.com619controller.service.impl.UsersService;
+import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.http.HttpStatus;
 import org.springframework.test.context.DynamicPropertyRegistry;
 import org.springframework.test.context.DynamicPropertySource;
-import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.server.ResponseStatusException;
 import org.testcontainers.junit.jupiter.Container;
 import org.testcontainers.junit.jupiter.Testcontainers;
 import org.testcontainers.postgresql.PostgreSQLContainer;
 
+import javax.imageio.ImageIO;
+import java.awt.image.BufferedImage;
+import java.io.ByteArrayOutputStream;
+import java.io.IOException;
+import java.io.UncheckedIOException;
+import java.util.ArrayList;
+import java.util.List;
 import java.util.UUID;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatExceptionOfType;
-import static org.example.com619.com619controller.policy.RecipePhotoPolicy.PNG_TYPE;
 
 /**
  * Runs profile updates and account deletion against a real Postgres database in a container. The
  * database has no cascade rules, so deleting an account depends on UsersRepository's delete queries
- * running in the right order; only a real database checks the foreign keys. Every test is rolled back.
+ * running in the right order; only a real database checks the foreign keys. All test data is made
+ * through the app's own services, and each test deletes any accounts it made that are still there.
  */
 @SpringBootTest
 @Testcontainers
-@Transactional
 class UserProfileServiceIntegrationTest {
 
     @Container
@@ -53,17 +61,38 @@ class UserProfileServiceIntegrationTest {
     @Autowired
     private UserProfileService service;
     @Autowired
-    private EntityManager entityManager;
+    private UsersService usersService;
+    @Autowired
+    private RecipeService recipeService;
+    @Autowired
+    private RecipePhotoService recipePhotoService;
+    @Autowired
+    private RecipeCommentService recipeCommentService;
+    @Autowired
+    private RecipeReactionService recipeReactionService;
+    // No service lists ingredients, so a seeded one is looked up here for the recipes' ingredient lists.
+    @Autowired
+    private IngredientsRepository ingredientsRepository;
+
+    private final List<UUID> createdUsers = new ArrayList<>();
+
+    @AfterEach
+    void deleteCreatedUsers() {
+        for (UUID uuid : createdUsers) {
+            // Some tests have already deleted their user.
+            if (findUser(uuid) != null) {
+                service.deleteAccount(uuid);
+            }
+        }
+    }
 
     @Test
     void updateProfileTrimsAndSavesTheNames() {
         Users user = persistUser("Before", "Update");
-        flushAndClear();
 
         UserProfileDto result = service.updateProfile(
                 profileOf(user, "stale@example.com"),
                 new UpdateUserProfileRequest("  Zoë Li  ", "  O'Connor "));
-        flushAndClear();
 
         Users saved = findUser(user.getUuid());
         assertThat(saved.getFirstName()).isEqualTo("Zoë Li");
@@ -77,12 +106,10 @@ class UserProfileServiceIntegrationTest {
     @Test
     void updateProfileRejectsAnInvalidNameAndKeepsTheOldOne() {
         Users user = persistUser("Keep", "Me");
-        flushAndClear();
+        UserProfileDto profile = profileOf(user, user.getEmail());
+        UpdateUserProfileRequest emojiName = new UpdateUserProfileRequest("Emoji \uD83D\uDE00", "Surname");
 
-        assertStatus(HttpStatus.BAD_REQUEST, () -> service.updateProfile(
-                profileOf(user, user.getEmail()),
-                new UpdateUserProfileRequest("Emoji \uD83D\uDE00", "Surname")));
-        flushAndClear();
+        assertStatus(HttpStatus.BAD_REQUEST, () -> service.updateProfile(profile, emojiName));
 
         assertThat(findUser(user.getUuid()).getFirstName()).isEqualTo("Keep");
     }
@@ -90,71 +117,61 @@ class UserProfileServiceIntegrationTest {
     @Test
     void updateProfileForAMissingUserIsNotFound() {
         UserProfileDto ghost = new UserProfileDto(UUID.randomUUID(), "ghost@example.com", "Ghost", "User", null);
+        UpdateUserProfileRequest request = new UpdateUserProfileRequest("New", "Name");
 
-        assertStatus(HttpStatus.NOT_FOUND, () -> service.updateProfile(
-                ghost, new UpdateUserProfileRequest("New", "Name")));
+        assertStatus(HttpStatus.NOT_FOUND, () -> service.updateProfile(ghost, request));
     }
 
     @Test
     void deleteAccountRemovesEverythingTheUserOwnedAndLeavesOtherUsersAlone() {
         Users leaving = persistUser("Leaving", "User");
         Users staying = persistUser("Staying", "User");
-        Reactions like = reaction("Like");
-        Reactions favourite = reaction("Favourite");
 
-        // The leaving user's recipe, with everything that can hang off it.
-        Recipes leavingRecipe = persistRecipe(leaving, "Leaving recipe");
-        persistPhoto(leavingRecipe);
-        persistStep(leavingRecipe);
-        persistIngredient(leavingRecipe);
-        persistComment(leavingRecipe, staying, null);
-        persistReaction(leavingRecipe, staying, favourite);
+        // The leaving user's recipe (which comes with a step and an ingredient), with a photo, a
+        // comment and a favourite from the staying user.
+        RecipeDetailDto leavingRecipe = persistRecipe(leaving, "Leaving recipe");
+        addPhoto(leavingRecipe, leaving);
+        comment(leavingRecipe, staying, null);
+        react(leavingRecipe, staying, ReactionType.FAVOURITE);
 
         // The staying user's recipe, which the leaving user commented on and liked.
-        Recipes stayingRecipe = persistRecipe(staying, "Staying recipe");
-        RecipeComments leavingComment = persistComment(stayingRecipe, leaving, null);
-        persistComment(stayingRecipe, staying, leavingComment);
-        persistReaction(stayingRecipe, leaving, like);
-        RecipeComments stayingComment = persistComment(stayingRecipe, staying, null);
-        persistReaction(stayingRecipe, staying, like);
-        flushAndClear();
+        RecipeDetailDto stayingRecipe = persistRecipe(staying, "Staying recipe");
+        RecipeCommentDto leavingComment = comment(stayingRecipe, leaving, null);
+        comment(stayingRecipe, staying, leavingComment);
+        react(stayingRecipe, leaving, ReactionType.LIKE);
+        RecipeCommentDto stayingComment = comment(stayingRecipe, staying, null);
+        react(stayingRecipe, staying, ReactionType.LIKE);
 
         service.deleteAccount(leaving.getUuid());
-        flushAndClear();
 
-        assertThat(count("select count(u) from Users u where u.uuid = :uuid", leaving.getUuid())).isZero();
-        assertThat(count("select count(r) from Recipes r where r.uuid = :uuid", leavingRecipe.getUuid())).isZero();
-        assertThat(count("select count(p) from RecipePhotos p where p.recipe.uuid = :uuid", leavingRecipe.getUuid())).isZero();
-        assertThat(count("select count(s) from RecipeSteps s where s.recipe.uuid = :uuid", leavingRecipe.getUuid())).isZero();
-        assertThat(count("select count(i) from RecipeIngredients i where i.recipe.uuid = :uuid", leavingRecipe.getUuid())).isZero();
-        assertThat(count("select count(c) from RecipeComments c where c.recipe.uuid = :uuid", leavingRecipe.getUuid())).isZero();
-        assertThat(count("select count(r) from RecipeReactions r where r.recipe.uuid = :uuid", leavingRecipe.getUuid())).isZero();
+        assertThat(findUser(leaving.getUuid())).isNull();
+        // The database has no cascades, so the recipe can only go once its photo, step, ingredient,
+        // comment and reaction are gone; the foreign keys would block deleting it otherwise.
+        assertStatus(HttpStatus.NOT_FOUND,
+                () -> recipeService.getRecipeByUuid(leavingRecipe.uuid(), staying.getUuid()));
 
         // On the staying user's recipe, only their own top-level comment and like are left. The reply
         // to the leaving user's comment goes too, or it would point at a deleted comment.
-        assertThat(count("select count(u) from Users u where u.uuid = :uuid", staying.getUuid())).isEqualTo(1);
-        assertThat(count("select count(r) from Recipes r where r.uuid = :uuid", stayingRecipe.getUuid())).isEqualTo(1);
-        assertThat(entityManager
-                .createQuery("select c.uuid from RecipeComments c where c.recipe.uuid = :uuid", UUID.class)
-                .setParameter("uuid", stayingRecipe.getUuid())
-                .getResultList())
-                .containsExactly(stayingComment.getUuid());
-        assertThat(entityManager
-                .createQuery("select r.user.uuid from RecipeReactions r where r.recipe.uuid = :uuid", UUID.class)
-                .setParameter("uuid", stayingRecipe.getUuid())
-                .getResultList())
-                .containsExactly(staying.getUuid());
+        assertThat(findUser(staying.getUuid())).isNotNull();
+        assertThat(recipeService.getRecipeByUuid(stayingRecipe.uuid(), staying.getUuid()).uuid())
+                .isEqualTo(stayingRecipe.uuid());
+        List<RecipeCommentDto> comments =
+                recipeCommentService.getCommentsForRecipe(stayingRecipe.uuid(), staying.getUuid());
+        assertThat(comments).extracting(RecipeCommentDto::uuid).containsExactly(stayingComment.uuid());
+        assertThat(comments.get(0).replies()).isEmpty();
+        RecipeReactionsDto reactions = recipeReactionService.getReactions(stayingRecipe.uuid(), staying.getUuid());
+        assertThat(reactions.likesCount()).isEqualTo(1L);
+        assertThat(reactions.isLiked()).isTrue();
+        assertThat(reactions.favouritesCount()).isZero();
     }
 
     @Test
     void deleteAccountWithNothingAttachedRemovesJustTheUser() {
         Users user = persistUser("Only", "User");
-        flushAndClear();
 
         service.deleteAccount(user.getUuid());
-        flushAndClear();
 
-        assertThat(count("select count(u) from Users u where u.uuid = :uuid", user.getUuid())).isZero();
+        assertThat(findUser(user.getUuid())).isNull();
     }
 
     @Test
@@ -174,89 +191,58 @@ class UserProfileServiceIntegrationTest {
         return new UserProfileDto(user.getUuid(), email, user.getFirstName(), user.getSurname(), user.getCreatedAt());
     }
 
-    private void flushAndClear() {
-        entityManager.flush();
-        entityManager.clear();
-    }
-
-    private long count(String jpql, UUID uuid) {
-        return entityManager.createQuery(jpql, Long.class).setParameter("uuid", uuid).getSingleResult();
-    }
-
+    /** Reads the user back from the database, or returns null if there is no such user. */
     private Users findUser(UUID uuid) {
-        return entityManager.createQuery("select u from Users u where u.uuid = :uuid", Users.class)
-                .setParameter("uuid", uuid)
-                .getSingleResult();
+        return usersService.findAll().stream()
+                .filter(user -> user.getUuid().equals(uuid))
+                .findFirst()
+                .orElse(null);
     }
 
     private Users persistUser(String firstName, String surname) {
         Users user = new Users();
         user.setEmail(UUID.randomUUID() + "@example.com");
-        user.setPassword("not-a-real-hash");
+        user.setPassword("Test-Password-1");
         user.setFirstName(firstName);
         user.setSurname(surname);
-        entityManager.persist(user);
-        return user;
+        Users created = usersService.createUser(user);
+        createdUsers.add(created.getUuid());
+        return created;
     }
 
-    private Recipes persistRecipe(Users author, String title) {
-        Recipes recipe = new Recipes();
-        recipe.setCreatedByUser(author);
-        recipe.setTitle(title);
-        entityManager.persist(recipe);
-        return recipe;
+    /** Creates a draft, then publishes it with one step and one ingredient, as the recipe editor does. */
+    private RecipeDetailDto persistRecipe(Users author, String title) {
+        RecipeDetailDto draft = recipeService.createRecipeDraft(
+                author.getUuid(), new CreateRecipeDraftRequest(title, null));
+        UUID ingredientUuid = ingredientsRepository.findAll().get(0).getUuid();
+        UpdateRecipeRequest publish = new UpdateRecipeRequest(
+                title, null, 30f, 10f, 4L, true, false,
+                List.of(new UpsertRecipeStepRequest(null, "Mix", 1)),
+                List.of(new UpsertRecipeIngredientRequest(null, ingredientUuid, "250g", null)));
+        return recipeService.updateRecipe(draft.uuid(), author.getUuid(), publish);
     }
 
-    private void persistPhoto(Recipes recipe) {
-        RecipePhotos photo = new RecipePhotos();
-        photo.setRecipe(recipe);
-        photo.setImageData(new byte[]{1, 2, 3});
-        photo.setImageType(PNG_TYPE);
-        photo.setOrderId(1);
-        entityManager.persist(photo);
+    private void addPhoto(RecipeDetailDto recipe, Users author) {
+        recipePhotoService.addPhoto(recipe.uuid(), author.getUuid(), png());
     }
 
-    private void persistStep(Recipes recipe) {
-        RecipeSteps step = new RecipeSteps();
-        step.setRecipe(recipe);
-        step.setInstruction("Mix");
-        step.setOrderId(1);
-        entityManager.persist(step);
+    private RecipeCommentDto comment(RecipeDetailDto recipe, Users author, RecipeCommentDto parent) {
+        return recipeCommentService.addComment(recipe.uuid(), author.getUuid(),
+                new CreateRecipeCommentRequest("Nice", parent == null ? null : parent.uuid()));
     }
 
-    private void persistIngredient(Recipes recipe) {
-        Ingredients flour = entityManager
-                .createQuery("select i from Ingredients i where i.name = 'All-Purpose Flour'", Ingredients.class)
-                .getSingleResult();
-        RecipeIngredients ingredient = new RecipeIngredients();
-        ingredient.setRecipe(recipe);
-        ingredient.setIngredient(flour);
-        ingredient.setMeasurement("250g");
-        entityManager.persist(ingredient);
+    private void react(RecipeDetailDto recipe, Users user, ReactionType type) {
+        recipeReactionService.addReaction(recipe.uuid(), user.getUuid(), type);
     }
 
-    private RecipeComments persistComment(Recipes recipe, Users author, RecipeComments parent) {
-        RecipeComments comment = new RecipeComments();
-        comment.setRecipe(recipe);
-        comment.setCreatedByUser(author);
-        comment.setParentComment(parent);
-        comment.setValue("Nice");
-        entityManager.persist(comment);
-        return comment;
-    }
-
-    private Reactions reaction(String name) {
-        return entityManager
-                .createQuery("select r from Reactions r where r.name = :name", Reactions.class)
-                .setParameter("name", name)
-                .getSingleResult();
-    }
-
-    private void persistReaction(Recipes recipe, Users user, Reactions reaction) {
-        RecipeReactions recipeReaction = new RecipeReactions();
-        recipeReaction.setRecipe(recipe);
-        recipeReaction.setUser(user);
-        recipeReaction.setReaction(reaction);
-        entityManager.persist(recipeReaction);
+    /** A tiny PNG; the photo service decodes uploads, so the bytes must be a real image. */
+    private static byte[] png() {
+        BufferedImage image = new BufferedImage(2, 2, BufferedImage.TYPE_INT_RGB);
+        try (ByteArrayOutputStream out = new ByteArrayOutputStream()) {
+            ImageIO.write(image, "png", out);
+            return out.toByteArray();
+        } catch (IOException e) {
+            throw new UncheckedIOException(e);
+        }
     }
 }
