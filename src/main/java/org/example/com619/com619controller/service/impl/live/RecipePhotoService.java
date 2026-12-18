@@ -71,7 +71,6 @@ public class RecipePhotoService implements RecipePhotoServiceInterface {
     @Transactional
     public void deletePhoto(UUID recipeUuid, UUID photoUuid, UUID currentUserId) {
         Recipes recipe = findOwnRecipeForUpdate(recipeUuid, currentUserId);
-        recipePhotosRepository.deleteImage(recipe.getId(), photoUuid);
         if (recipePhotosRepository.deletePhoto(recipe, photoUuid) == 0) {
             throw new ResponseStatusException(HttpStatus.NOT_FOUND, "Photo not found");
         }

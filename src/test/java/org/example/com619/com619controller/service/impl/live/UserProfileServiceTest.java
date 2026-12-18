@@ -5,6 +5,7 @@ import org.example.com619.com619controller.dto.request.user.UpdateUserProfileReq
 import org.example.com619.com619controller.entity.Users;
 import org.example.com619.com619controller.repository.UsersRepository;
 import org.junit.jupiter.api.Test;
+import org.mockito.InOrder;
 import org.springframework.http.HttpStatus;
 import org.springframework.test.util.ReflectionTestUtils;
 import org.springframework.web.server.ResponseStatusException;
@@ -15,7 +16,10 @@ import java.util.UUID;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatExceptionOfType;
+import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.Mockito.inOrder;
 import static org.mockito.Mockito.mock;
+import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
@@ -63,5 +67,38 @@ class UserProfileServiceTest {
         assertThatExceptionOfType(ResponseStatusException.class)
                 .isThrownBy(() -> service.updateProfile(authenticated, invalidRequest))
                 .satisfies(e -> assertThat(e.getStatusCode()).isEqualTo(HttpStatus.BAD_REQUEST));
+    }
+
+    @Test
+    void deleteAccountUnlinksImagesThenDeletesEverythingPointingAtTheUserBeforeTheUser() {
+        Users user = new Users();
+        ReflectionTestUtils.setField(user, "uuid", USER_UUID);
+        when(usersRepository.findByUuidForUpdate(USER_UUID)).thenReturn(Optional.of(user));
+
+        service.deleteAccount(USER_UUID);
+
+        InOrder order = inOrder(usersRepository);
+        order.verify(usersRepository).deleteRecipePhotoImages(USER_UUID);
+        order.verify(usersRepository).deleteProfilePictureImage(USER_UUID);
+        order.verify(usersRepository).deleteReactions(user);
+        order.verify(usersRepository).deleteComments(user);
+        order.verify(usersRepository).deleteRecipePhotos(user);
+        order.verify(usersRepository).deleteRecipeIngredients(user);
+        order.verify(usersRepository).deleteRecipeSteps(user);
+        order.verify(usersRepository).deleteRecipes(user);
+        order.verify(usersRepository).delete(user);
+    }
+
+    @Test
+    void deleteAccountRejectsMissingOrUnknownUser() {
+        when(usersRepository.findByUuidForUpdate(USER_UUID)).thenReturn(Optional.empty());
+
+        assertThatExceptionOfType(ResponseStatusException.class)
+                .isThrownBy(() -> service.deleteAccount(null))
+                .satisfies(e -> assertThat(e.getStatusCode()).isEqualTo(HttpStatus.UNAUTHORIZED));
+        assertThatExceptionOfType(ResponseStatusException.class)
+                .isThrownBy(() -> service.deleteAccount(USER_UUID))
+                .satisfies(e -> assertThat(e.getStatusCode()).isEqualTo(HttpStatus.NOT_FOUND));
+        verify(usersRepository, never()).delete(any(Users.class));
     }
 }

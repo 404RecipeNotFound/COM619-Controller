@@ -1,0 +1,47 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<databaseChangeLog
+        xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+        xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+        xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog
+        http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-latest.xsd">
+
+    <!--
+        On Postgres, the BLOB type from 001 is an oid pointing at a large object stored outside the
+        users table. Large objects can only be read inside a transaction, so loading a Users row
+        outside one (the JWT filter, lazy author loads in controllers) failed with
+        "Unable to access lob stream". Replacing a picture also left the old large object behind.
+
+        bytea keeps the bytes in the row itself: no transaction needed, nothing left behind.
+        Pictures whose large object is already missing become null instead of failing the migration.
+    -->
+    <changeSet id="015-convert-profile-picture-to-bytea" author="liquibase" dbms="postgresql">
+        <preConditions onFail="MARK_RAN">
+            <sqlCheck expectedResult="1">
+                select count(*) from information_schema.columns
+                where table_schema = 'recipe' and table_name = 'users'
+                  and column_name = 'profile_picture_thumbnail' and data_type = 'oid'
+            </sqlCheck>
+        </preConditions>
+        <comment>Store profile pictures as bytea instead of Postgres large objects</comment>
+
+        <sql>
+            alter table recipe.users add column profile_picture_thumbnail_bytes bytea;
+
+            update recipe.users u
+            set profile_picture_thumbnail_bytes = lo_get(u.profile_picture_thumbnail)
+            where u.profile_picture_thumbnail is not null
+              and exists (select 1 from pg_largeobject_metadata m where m.oid = u.profile_picture_thumbnail);
+
+            select lo_unlink(u.profile_picture_thumbnail)
+            from recipe.users u
+            where u.profile_picture_thumbnail is not null
+              and exists (select 1 from pg_largeobject_metadata m where m.oid = u.profile_picture_thumbnail);
+
+            alter table recipe.users drop column profile_picture_thumbnail;
+            alter table recipe.users rename column profile_picture_thumbnail_bytes to profile_picture_thumbnail;
+
+            comment on column recipe.users.profile_picture_thumbnail is 'The user''s profile picture as PNG bytes; null if none';
+        </sql>
+    </changeSet>
+
+</databaseChangeLog>

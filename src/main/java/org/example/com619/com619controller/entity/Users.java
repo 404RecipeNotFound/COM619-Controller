@@ -2,36 +2,32 @@ package org.example.com619.com619controller.entity;
 
 import com.fasterxml.jackson.annotation.JsonIgnore;
 import jakarta.persistence.*;
-import lombok.AccessLevel;
 import lombok.Data;
+import lombok.EqualsAndHashCode;
 import lombok.NoArgsConstructor;
-import lombok.Setter;
 import org.hibernate.annotations.CreationTimestamp;
+import org.hibernate.annotations.JdbcTypeCode;
+import org.hibernate.type.SqlTypes;
 import org.springframework.security.core.GrantedAuthority;
 import org.springframework.security.core.userdetails.UserDetails;
 
 import java.util.Collection;
 import java.util.List;
-import java.util.UUID;
 import java.time.LocalDateTime;
 
 /** Application user entity and Spring Security user-details implementation. */
 @Data
+@EqualsAndHashCode(callSuper = true)
 @NoArgsConstructor
 @Entity
 @Table(name = "users", schema = "recipe")
-public class Users implements UserDetails {
+public class Users extends UuidEntity implements UserDetails {
 
     /** Database-generated primary key. */
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     @Column(name = "id", nullable = false)
     private Long id;
-
-    /** Stable public identifier generated when this entity is created. */
-    @Setter(AccessLevel.NONE)
-    @Column(name = "uuid", nullable = false, unique = true, updatable = false)
-    private UUID uuid = UUID.randomUUID();
 
     /** Email address used as the user's login name. */
     @Column(nullable = false, unique = true)
@@ -51,8 +47,12 @@ public class Users implements UserDetails {
     @Column(name = "surname", nullable = true)
     private String surname;
 
-    /** Optional thumbnail image for the user's profile. */
-    @Lob
+    /**
+     * Optional profile picture as PNG bytes. Stored as bytea, not a Postgres large object (see
+     * migration 015): large objects can only be read inside a transaction, and Users is loaded
+     * outside one in several places.
+     */
+    @JdbcTypeCode(SqlTypes.VARBINARY)
     @Column(name = "profile_picture_thumbnail", nullable = true)
     private byte[] profilePictureThumbnail;
 
@@ -67,14 +67,6 @@ public class Users implements UserDetails {
     @CreationTimestamp
     @Column(name = "created_at", nullable = false)
     private LocalDateTime createdAt;
-
-    /** Supplies a UUID when one has not been set before persistence. */
-    @PrePersist
-    private void ensureDefaults() {
-        if (uuid == null) {
-            uuid = UUID.randomUUID();
-        }
-    }
 
     /**
      * Returns the authorities granted to the user. Cannot return <code>null</code>.

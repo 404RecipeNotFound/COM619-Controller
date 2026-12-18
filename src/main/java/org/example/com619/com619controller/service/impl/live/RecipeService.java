@@ -134,7 +134,6 @@ public class RecipeService implements RecipeServiceInterface {
         Recipes recipe = findOwnRecipeForUpdate(recipeUuid, currentUserId);
         recipesRepository.deleteReactions(recipe);
         recipesRepository.deleteComments(recipe);
-        recipePhotosRepository.deleteAllImages(recipe.getId());
         recipePhotosRepository.deleteAllForRecipe(recipe);
         recipeIngredientsRepository.deleteAllForRecipe(recipe);
         recipeStepsRepository.deleteAllForRecipe(recipe);
