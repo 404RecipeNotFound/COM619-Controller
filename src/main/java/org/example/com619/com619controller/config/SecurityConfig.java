@@ -93,8 +93,10 @@ public class SecurityConfig {
                 "http://localhost:8005",
                 "https://404-recipe-not-found.spudsstuff.uk"
         ));
-        configuration.setAllowedMethods(List.of("GET", "POST", "PUT"));
-        configuration.setAllowedHeaders(List.of("Authorization","Content-Type"));
+        // Behind the HTTPS proxy Spring sees every browser write as cross-origin, so every method the frontend
+        // uses has to be here. Without PATCH and DELETE, pinning and deleting fail with a 403.
+        configuration.setAllowedMethods(List.of("GET", "POST", "PUT", "PATCH", "DELETE"));
+        configuration.setAllowedHeaders(List.of("Authorization", "Content-Type", "X-CSRF-TOKEN"));
 
         UrlBasedCorsConfigurationSource source = new UrlBasedCorsConfigurationSource();
 
