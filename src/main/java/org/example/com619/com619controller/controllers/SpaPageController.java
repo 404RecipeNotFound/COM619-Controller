@@ -43,16 +43,20 @@ public class SpaPageController {
     /**
      * Forwards an app page to index.html, so the Vue router can show it.
      *
+     * <p>The paths are the same as {@link #PAGE_PATHS}. They use {@code *} wildcards rather than
+     * {@code {name}} template variables because the Vue router reads the path, not this method.
+     * An annotation can't refer to an array constant, so the list is repeated here.
+     *
      * @return a forward to the app shell
      */
     @GetMapping({
             "/auth",
             "/forbidden",
-            "/recipes/{page}",
-            "/recipes/{recipeId}/edit",
-            "/policies/{name}",
+            "/recipes/*",
+            "/recipes/*/edit",
+            "/policies/*",
             "/profile",
-            "/profile/{page}",
+            "/profile/*",
     })
     public String page() {
         return "forward:/index.html";
