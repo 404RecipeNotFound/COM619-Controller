@@ -13,6 +13,12 @@
     <version>1.0.0-SNAPSHOT</version>
     <name>com619-controller</name>
     <description>com619-controller</description>
+    <licenses>
+        <license>
+            <name>Apache License, Version 2.0</name>
+            <url>https://www.apache.org/licenses/LICENSE-2.0</url>
+        </license>
+    </licenses>
     <scm>
         <url>https://github.com/404RecipeNotFound/COM619-Controller</url>
         <connection>scm:git:https://github.com/404RecipeNotFound/COM619-Controller.git</connection>

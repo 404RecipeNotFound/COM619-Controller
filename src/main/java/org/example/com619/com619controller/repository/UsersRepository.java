@@ -30,26 +30,10 @@ public interface UsersRepository extends JpaRepository<Users, Integer> {
     @Query("select u.profilePictureThumbnail from Users u where u.uuid = :uuid")
     List<byte[]> findProfilePicture(UUID uuid);
 
-    // Postgres stores the picture as a large object, outside the users table. Replacing or clearing
-    // the column does not delete the old picture, so call this first or it stays in the database forever.
-    @Query(value = """
-            select lo_unlink(profile_picture_thumbnail) from recipe.users
-            where uuid = :uuid and profile_picture_thumbnail is not null
-            """, nativeQuery = true)
-    List<Integer> deleteProfilePictureImage(UUID uuid);
-
     // Deleting an account. The database has no cascade rules, so everything that points at the user
     // has to go first: their recipes and everything attached to them, their comments and the replies
     // to those comments, and their likes and favourites on other people's recipes.
-
-    /** Unlinks the photo images of every recipe the user wrote. Call it before deleting the photos. */
-    @Query(value = """
-            select lo_unlink(p.image_data) from recipe.recipe_photos p
-            join recipe.recipes r on r.id = p.recipe_id
-            join recipe.users u on u.id = r.created_by_user_id
-            where u.uuid = :uuid
-            """, nativeQuery = true)
-    List<Integer> deleteRecipePhotoImages(UUID uuid);
+    // Pictures and photos are bytea since changelogs 015 and 016, so they go with their rows.
 
     @Modifying
     @Query("""

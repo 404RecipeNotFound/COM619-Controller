@@ -70,7 +70,7 @@ class UserProfileServiceTest {
     }
 
     @Test
-    void deleteAccountUnlinksImagesThenDeletesEverythingPointingAtTheUserBeforeTheUser() {
+    void deleteAccountDeletesEverythingPointingAtTheUserBeforeTheUser() {
         Users user = new Users();
         ReflectionTestUtils.setField(user, "uuid", USER_UUID);
         when(usersRepository.findByUuidForUpdate(USER_UUID)).thenReturn(Optional.of(user));
@@ -78,8 +78,6 @@ class UserProfileServiceTest {
         service.deleteAccount(USER_UUID);
 
         InOrder order = inOrder(usersRepository);
-        order.verify(usersRepository).deleteRecipePhotoImages(USER_UUID);
-        order.verify(usersRepository).deleteProfilePictureImage(USER_UUID);
         order.verify(usersRepository).deleteReactions(user);
         order.verify(usersRepository).deleteComments(user);
         order.verify(usersRepository).deleteRecipePhotos(user);
