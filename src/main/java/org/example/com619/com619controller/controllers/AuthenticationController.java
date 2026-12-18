@@ -147,18 +147,6 @@ public class AuthenticationController {
         return ResponseEntity.ok(loginResponse);
     }
 
-    private static String maskEmail(String email) {
-        if (email == null || email.isBlank()) {
-            return "***";
-        }
-
-        int atIndex = email.indexOf('@');
-        if (atIndex <= 0 || atIndex == email.length() - 1) {
-            return "***";
-        }
-        return "***@" + email.substring(atIndex + 1);
-    }
-
     /**
      * Clears the authentication context for the current request.
      *
