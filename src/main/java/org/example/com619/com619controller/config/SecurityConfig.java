@@ -1,8 +1,10 @@
 package org.example.com619.com619controller.config;
 
+import org.example.com619.com619controller.controllers.SpaPageController;
 import org.example.com619.com619controller.security.JwtAuthFilter;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
+import org.springframework.http.HttpMethod;
 import org.springframework.security.authentication.AuthenticationProvider;
 import org.springframework.security.config.Customizer;
 import org.springframework.security.config.annotation.web.builders.HttpSecurity;
@@ -58,8 +60,10 @@ public class SecurityConfig {
                                 "/", "/index.html", "/favicon.ico", "/manifest.json",
                                 "/assets/**", "/static/**", "/css/**", "/js/**", "/images/**",
                                 "/api/v1/auth/signup", "/api/v1/auth/login", "/api/v1/auth/csrf",
-                                "/api/v1/recipe/up", "/api/v1/guest/**", "/policies/**", "/api/v1/policies/**", "/forbidden"
+                                "/api/v1/recipe/up", "/api/v1/guest/**", "/api/v1/policies/**"
                         ).permitAll()
+                        // The Vue app's pages, which SpaPageController forwards to index.html
+                        .requestMatchers(HttpMethod.GET, SpaPageController.pagePaths()).permitAll()
                         // Role-based endpoints
                         .requestMatchers("/auth/user/**").hasAuthority("ROLE_USER")
                         .requestMatchers("/auth/admin/**").hasAuthority("ROLE_ADMIN")
