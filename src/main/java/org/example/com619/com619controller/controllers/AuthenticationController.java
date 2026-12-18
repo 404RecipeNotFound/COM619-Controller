@@ -90,7 +90,8 @@ public class AuthenticationController {
     }
 
     private ResponseEntity<LoginResponse> authenticateAndBuildResponse(UsersLoginModel usersLoginModel) {
-        log.info("/login hit");
+        String maskedEmail = maskEmail(usersLoginModel.getEmailAddress());
+        log.info("Login attempt for {}", maskedEmail);
         try {
             authenticationManager.authenticate(
                     new UsernamePasswordAuthenticationToken(
@@ -100,12 +101,18 @@ public class AuthenticationController {
             );
         } catch (AuthenticationException exception) {
             meterRegistry.counter("auth.login.failure.count").increment();
+            log.warn("Login rejected for {}: {}", maskedEmail, exception.getClass().getSimpleName());
+            throw exception;
+        } catch (RuntimeException exception) {
+            log.error("Login failed for {} during authentication", maskedEmail, exception);
             throw exception;
         }
 
         Users authenticatedUser =  usersRepository.findByEmail(usersLoginModel.getEmailAddress())
-                .orElseThrow(() -> new IllegalStateException("Authenticated user no longer exists")
-                );
+                .orElseThrow(() -> {
+                    log.error("Login failed for {}: authenticated but user not found in repository", maskedEmail);
+                    return new IllegalStateException("Authenticated user no longer exists");
+                });
 
         String jwtToken = jwtService.generateToken(authenticatedUser);
 
@@ -114,6 +121,18 @@ public class AuthenticationController {
         loginResponse.setExpiresIn(jwtService.getExpirationTime());
         meterRegistry.counter("auth.login.success.count").increment();
         return ResponseEntity.ok(loginResponse);
+    }
+
+    private static String maskEmail(String email) {
+        if (email == null || email.isBlank()) {
+            return "***";
+        }
+
+        int atIndex = email.indexOf('@');
+        if (atIndex <= 0 || atIndex == email.length() - 1) {
+            return "***";
+        }
+        return "***@" + email.substring(atIndex + 1);
     }
 
     /**
