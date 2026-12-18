@@ -8,10 +8,13 @@ spring:
   servlet:
     multipart:
       max-file-size: 5MB
+  # Tests never touch the live database. The jdbc:tc: URL makes Testcontainers start a throwaway
+  # Postgres 16 container for the test run, and Liquibase builds and seeds it from scratch. Tests
+  # with their own @Testcontainers container override this with @DynamicPropertySource.
   datasource:
-    url: jdbc:postgresql://com619-postgres:5432/recipe
-    username: postgres
-    password: ENC(yHE5MiRdwgythIQ38BNWxGWgj/zqp2Avkh/8+ShsSoXtN/M0Q16yp0nDltmxzJHo)
+    url: jdbc:tc:postgresql:16:///recipe
+    username: test
+    password: test
   jpa:
     properties:
       hibernate:
