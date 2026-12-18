@@ -15,6 +15,7 @@ import java.time.LocalDateTime;
 import java.util.List;
 import java.util.UUID;
 
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.delete;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.put;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
@@ -70,6 +71,15 @@ class UserProfileControllerTest {
                                 {"firstName":"Test","surname":"User"}
                                 """))
                 .andExpect(status().isUnauthorized());
+    }
+
+    @Test
+    void deletesOwnAccountAndRejectsUnauthenticatedDelete() throws Exception {
+        logIn();
+        mvc.perform(delete(PROFILE)).andExpect(status().isNoContent());
+
+        SecurityContextHolder.clearContext();
+        mvc.perform(delete(PROFILE)).andExpect(status().isUnauthorized());
     }
 
     private void logIn() {

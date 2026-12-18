@@ -8,23 +8,19 @@ import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
 import jakarta.persistence.JoinColumn;
 import jakarta.persistence.ManyToOne;
-import jakarta.persistence.PrePersist;
 import jakarta.persistence.Table;
 import jakarta.persistence.UniqueConstraint;
-import lombok.AccessLevel;
 import lombok.EqualsAndHashCode;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.Setter;
 import lombok.ToString;
 
-import java.util.UUID;
-
 /** Ingredient and measurement entry associated with a recipe. */
 @Getter
 @Setter
 @NoArgsConstructor
-@EqualsAndHashCode(onlyExplicitlyIncluded = true)
+@EqualsAndHashCode(callSuper = true, onlyExplicitlyIncluded = true)
 @ToString(exclude = {"recipe", "ingredient"})
 @Entity
 @Table(
@@ -37,7 +33,7 @@ import java.util.UUID;
                 )
         }
 )
-public class RecipeIngredients {
+public class RecipeIngredients extends UuidEntity {
 
     /** Database-generated primary key. */
     @Id
@@ -45,12 +41,6 @@ public class RecipeIngredients {
     @EqualsAndHashCode.Include
     @Column(name = "id", nullable = false)
     private Long id;
-
-    /** Stable public identifier generated when this entity is created. */
-    @Setter(AccessLevel.NONE)
-    @EqualsAndHashCode.Include
-    @Column(name = "uuid", nullable = false, unique = true, updatable = false)
-    private UUID uuid = UUID.randomUUID();
 
     /** Recipe that uses this ingredient. */
     @ManyToOne(fetch = FetchType.LAZY, optional = false)
@@ -69,13 +59,5 @@ public class RecipeIngredients {
     /** Optional preparation or ingredient-specific notes. */
     @Column(name = "description", columnDefinition = "TEXT", nullable = true)
     private String description;
-
-    /** Assigns a UUID before the entity is first stored if it has none. */
-    @PrePersist
-    private void ensureUuid() {
-        if (uuid == null) {
-            uuid = UUID.randomUUID();
-        }
-    }
 
 }

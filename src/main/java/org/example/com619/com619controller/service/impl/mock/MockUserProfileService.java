@@ -35,4 +35,12 @@ public class MockUserProfileService implements UserProfileServiceInterface {
             return new UserProfileDto(uuid, profile.email(), firstName, surname, profile.createdAt());
         });
     }
+
+    @Override
+    public void deleteAccount(UUID userUuid) {
+        if (userUuid == null) {
+            throw new ResponseStatusException(HttpStatus.UNAUTHORIZED);
+        }
+        profiles.remove(userUuid);
+    }
 }

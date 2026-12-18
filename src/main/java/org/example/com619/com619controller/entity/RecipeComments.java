@@ -8,9 +8,7 @@ import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
 import jakarta.persistence.JoinColumn;
 import jakarta.persistence.ManyToOne;
-import jakarta.persistence.PrePersist;
 import jakarta.persistence.Table;
-import lombok.AccessLevel;
 import lombok.EqualsAndHashCode;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
@@ -19,17 +17,16 @@ import lombok.ToString;
 import org.hibernate.annotations.CreationTimestamp;
 
 import java.time.LocalDateTime;
-import java.util.UUID;
 
 /** Comment or reply posted on a recipe. */
 @Getter
 @Setter
 @NoArgsConstructor
-@EqualsAndHashCode(onlyExplicitlyIncluded = true)
+@EqualsAndHashCode(callSuper = true, onlyExplicitlyIncluded = true)
 @ToString(exclude = {"recipe", "createdByUser", "parentComment"})
 @Entity
 @Table(name = "recipe_comments", schema = "recipe")
-public class RecipeComments {
+public class RecipeComments extends UuidEntity {
 
     /** Database-generated primary key. */
     @Id
@@ -37,12 +34,6 @@ public class RecipeComments {
     @EqualsAndHashCode.Include
     @Column(name = "id", nullable = false)
     private Long id;
-
-    /** Stable public identifier generated when this entity is created. */
-    @Setter(AccessLevel.NONE)
-    @EqualsAndHashCode.Include
-    @Column(name = "uuid", nullable = false, unique = true, updatable = false)
-    private UUID uuid = UUID.randomUUID();
 
     /** Recipe that this comment belongs to. */
     @ManyToOne(fetch = FetchType.LAZY, optional = false)
@@ -76,11 +67,4 @@ public class RecipeComments {
     @Column(name = "last_modified", nullable = false, insertable = false)
     private LocalDateTime lastModified;
 
-    /** Assigns a UUID before the entity is first stored if it has none. */
-    @PrePersist
-    private void ensureUuid() {
-        if (uuid == null) {
-            uuid = UUID.randomUUID();
-        }
-    }
 }

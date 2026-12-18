@@ -1,0 +1,44 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<databaseChangeLog
+        xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+        xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+        xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog
+        http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-latest.xsd">
+
+    <!--
+        Same change as 015, for recipe photos. On Postgres, the BLOB type from 007 is an oid pointing
+        at a large object, which can only be read inside a transaction and is not deleted with its row.
+        bytea keeps the bytes in the row itself.
+
+        image_data is NOT NULL, so a photo whose large object is already missing cannot be kept:
+        it could never be served anyway, so its row is deleted.
+    -->
+    <changeSet id="016-convert-recipe-photos-to-bytea" author="liquibase" dbms="postgresql">
+        <preConditions onFail="MARK_RAN">
+            <sqlCheck expectedResult="1">
+                select count(*) from information_schema.columns
+                where table_schema = 'recipe' and table_name = 'recipe_photos'
+                  and column_name = 'image_data' and data_type = 'oid'
+            </sqlCheck>
+        </preConditions>
+        <comment>Store recipe photos as bytea instead of Postgres large objects</comment>
+
+        <sql>
+            delete from recipe.recipe_photos p
+            where not exists (select 1 from pg_largeobject_metadata m where m.oid = p.image_data);
+
+            alter table recipe.recipe_photos add column image_data_bytes bytea;
+
+            update recipe.recipe_photos set image_data_bytes = lo_get(image_data);
+
+            select lo_unlink(image_data) from recipe.recipe_photos;
+
+            alter table recipe.recipe_photos drop column image_data;
+            alter table recipe.recipe_photos rename column image_data_bytes to image_data;
+            alter table recipe.recipe_photos alter column image_data set not null;
+
+            comment on column recipe.recipe_photos.image_data is 'Binary image data stored directly in the row';
+        </sql>
+    </changeSet>
+
+</databaseChangeLog>

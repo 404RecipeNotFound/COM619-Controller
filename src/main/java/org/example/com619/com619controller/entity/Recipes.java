@@ -8,9 +8,7 @@ import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
 import jakarta.persistence.JoinColumn;
 import jakarta.persistence.ManyToOne;
-import jakarta.persistence.PrePersist;
 import jakarta.persistence.Table;
-import lombok.AccessLevel;
 import lombok.EqualsAndHashCode;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
@@ -18,17 +16,16 @@ import lombok.Setter;
 import lombok.ToString;
 
 import java.time.LocalDateTime;
-import java.util.UUID;
 
 /** Recipe record containing its author, details, and visibility state. */
 @Getter
 @Setter
 @NoArgsConstructor
-@EqualsAndHashCode(onlyExplicitlyIncluded = true)
+@EqualsAndHashCode(callSuper = true, onlyExplicitlyIncluded = true)
 @ToString(exclude = "createdByUser")
 @Entity
 @Table(name = "recipes", schema = "recipe")
-public class Recipes {
+public class Recipes extends UuidEntity {
 
     /** Database-generated primary key. */
     @Id
@@ -36,12 +33,6 @@ public class Recipes {
     @EqualsAndHashCode.Include
     @Column(name = "id", nullable = false)
     private Long id;
-
-    /** Stable public identifier generated when this entity is created. */
-    @Setter(AccessLevel.NONE)
-    @EqualsAndHashCode.Include
-    @Column(name = "uuid", nullable = false, unique = true, updatable = false)
-    private UUID uuid = UUID.randomUUID();
 
     /** User who created the recipe. */
     @ManyToOne(fetch = FetchType.LAZY, optional = false)
@@ -80,11 +71,4 @@ public class Recipes {
     @Column(name = "created_at", nullable = false, insertable = false, updatable = false)
     private LocalDateTime createdAt;
 
-    /** Assigns a UUID before the entity is first stored if it has none. */
-    @PrePersist
-    private void ensureUuid() {
-        if (uuid == null) {
-            uuid = UUID.randomUUID();
-        }
-    }
 }

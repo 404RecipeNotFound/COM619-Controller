@@ -21,19 +21,6 @@ public interface RecipePhotosRepository extends JpaRepository<RecipePhotos, Long
     @Query("select coalesce(max(p.orderId), 0) from RecipePhotos p where p.recipe = :recipe")
     int findLastOrderId(Recipes recipe);
 
-    // Postgres stores the images as large objects, outside the recipe_photos table. Deleting a row
-    // does not delete its image, so call one of these first or the image stays in the database forever.
-
-    @Query(value = """
-            select lo_unlink(image_data) from recipe.recipe_photos
-            where recipe_id = :recipeId and uuid = :photoUuid
-            """, nativeQuery = true)
-    List<Integer> deleteImage(Long recipeId, UUID photoUuid);
-
-    @Query(value = "select lo_unlink(image_data) from recipe.recipe_photos where recipe_id = :recipeId",
-            nativeQuery = true)
-    List<Integer> deleteAllImages(Long recipeId);
-
     /**
      * Returns the number of photos deleted, which is 0 if the photo is not on this recipe.
      */
