@@ -1,5 +1,6 @@
 package org.example.com619.com619controller.service.impl.live;
 
+import io.micrometer.core.instrument.MeterRegistry;
 import jakarta.persistence.EntityManager;
 import lombok.RequiredArgsConstructor;
 import org.example.com619.com619controller.dto.dto.recipe.RecipeDetailDto;
@@ -51,6 +52,7 @@ public class RecipeService implements RecipeServiceInterface {
     private final RecipePhotosRepository recipePhotosRepository;
     private final IngredientsRepository ingredientsRepository;
     private final EntityManager entityManager;
+    private final MeterRegistry meterRegistry;
 
     /** {@inheritDoc} */
     @Override
@@ -93,7 +95,9 @@ public class RecipeService implements RecipeServiceInterface {
 
         // The database sets createdAt, so read it back.
         entityManager.refresh(draft);
-        return toDto(draft);
+        RecipeDetailDto createdDraft = toDto(draft);
+        meterRegistry.counter("recipe.draft.created.count").increment();
+        return createdDraft;
     }
 
     /** {@inheritDoc} */
@@ -102,6 +106,9 @@ public class RecipeService implements RecipeServiceInterface {
     public RecipeDetailDto updateRecipe(UUID recipeUuid, UUID currentUserId, UpdateRecipeRequest request) {
         Recipes recipe = findOwnRecipeForUpdate(recipeUuid, currentUserId);
         RecipePolicy.validateUpdate(request);
+        boolean published = Boolean.TRUE.equals(recipe.getIsDraft())
+                && !request.isDraft()
+                && request.isPublic();
 
         recipe.setTitle(RecipePolicy.titleOrDefault(request.title()));
         recipe.setDescription(request.description());
@@ -113,7 +120,11 @@ public class RecipeService implements RecipeServiceInterface {
 
         replaceSteps(recipe, request.steps());
         replaceIngredients(recipe, request.ingredients());
-        return toDto(recipe);
+        RecipeDetailDto updatedRecipe = toDto(recipe);
+        if (published) {
+            meterRegistry.counter("recipe.published.count").increment();
+        }
+        return updatedRecipe;
     }
 
     /** {@inheritDoc} */
@@ -128,6 +139,7 @@ public class RecipeService implements RecipeServiceInterface {
         recipeIngredientsRepository.deleteAllForRecipe(recipe);
         recipeStepsRepository.deleteAllForRecipe(recipe);
         recipesRepository.delete(recipe);
+        meterRegistry.counter("recipe.deleted.count").increment();
     }
 
     // Steps and ingredients are deleted and inserted again, keeping their UUIDs. Updating them one

@@ -1,5 +1,6 @@
 package org.example.com619.com619controller.service.impl.live;
 
+import io.micrometer.core.instrument.MeterRegistry;
 import jakarta.persistence.EntityManager;
 import org.assertj.core.api.ThrowableAssert.ThrowingCallable;
 import org.example.com619.com619controller.dto.dto.recipe.RecipeDetailDto;
@@ -51,6 +52,8 @@ class RecipeServiceTest {
     private IngredientsRepository ingredientsRepository;
     @Autowired
     private EntityManager entityManager;
+    @Autowired
+    private MeterRegistry meterRegistry;
 
     private Users author;
     private UUID authorUuid;
@@ -69,8 +72,10 @@ class RecipeServiceTest {
 
     @Test
     void createsPrivateDraft() {
+        double draftsBefore = meterRegistry.counter("recipe.draft.created.count").count();
         RecipeDetailDto created = service.createRecipeDraft(authorUuid, null);
 
+        assertThat(meterRegistry.counter("recipe.draft.created.count").count()).isEqualTo(draftsBefore + 1);
         assertThat(created.title()).isEqualTo("Untitled Recipe");
         assertThat(created.authorUuid()).isEqualTo(authorUuid);
         assertThat(created.isDraft()).isTrue();
@@ -91,7 +96,9 @@ class RecipeServiceTest {
         UUID draft = service.createRecipeDraft(authorUuid, null).uuid();
         assertStatus(HttpStatus.FORBIDDEN, () -> service.getRecipeByUuid(draft, otherUuid));
 
+        double publicationsBefore = meterRegistry.counter("recipe.published.count").count();
         RecipeDetailDto published = publishedRecipe();
+        assertThat(meterRegistry.counter("recipe.published.count").count()).isEqualTo(publicationsBefore + 1);
         assertThat(service.getRecipeByUuid(published.uuid(), otherUuid)).isEqualTo(published);
 
         service.updateRecipe(published.uuid(), authorUuid,
@@ -173,6 +180,7 @@ class RecipeServiceTest {
     @Test
     void deleteRemovesRecipeAndEverythingAttached() {
         UUID uuid = publishedRecipe().uuid();
+        double deletionsBefore = meterRegistry.counter("recipe.deleted.count").count();
         Recipes recipe = recipesRepository.findByUuid(uuid).orElseThrow();
         persistPhoto(uuid);
         RecipeComments comment = persistComment(recipe, null);
@@ -183,6 +191,7 @@ class RecipeServiceTest {
         entityManager.clear();
 
         service.deleteRecipe(uuid, authorUuid);
+        assertThat(meterRegistry.counter("recipe.deleted.count").count()).isEqualTo(deletionsBefore + 1);
         entityManager.flush();
         entityManager.clear();
 

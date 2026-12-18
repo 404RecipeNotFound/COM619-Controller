@@ -1,5 +1,6 @@
 package org.example.com619.com619controller.service.impl.live;
 
+import io.micrometer.core.instrument.MeterRegistry;
 import jakarta.persistence.EntityManager;
 import lombok.RequiredArgsConstructor;
 import org.example.com619.com619controller.dto.dto.recipe.RecipeCommentDto;
@@ -44,6 +45,7 @@ public class RecipeCommentService implements RecipeCommentServiceInterface {
     private final RecipesRepository recipesRepository;
     private final RecipeCommentsRepository recipeCommentsRepository;
     private final EntityManager entityManager;
+    private final MeterRegistry meterRegistry;
 
     /** {@inheritDoc} */
     @Override
@@ -71,7 +73,9 @@ public class RecipeCommentService implements RecipeCommentServiceInterface {
 
         // The database sets createdAt and lastModified, so read them back.
         entityManager.refresh(comment);
-        return toDto(comment, recipeUuid, List.of());
+        RecipeCommentDto createdComment = toDto(comment, recipeUuid, List.of());
+        meterRegistry.counter("recipe.comment.created.count").increment();
+        return createdComment;
     }
 
     /** {@inheritDoc} */
@@ -120,6 +124,7 @@ public class RecipeCommentService implements RecipeCommentServiceInterface {
         }
         recipeCommentsRepository.deleteReplies(comment);
         recipeCommentsRepository.delete(comment);
+        meterRegistry.counter("recipe.comment.delete.actions.count").increment();
     }
 
     /**

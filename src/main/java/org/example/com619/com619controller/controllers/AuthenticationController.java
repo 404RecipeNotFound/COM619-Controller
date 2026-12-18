@@ -1,5 +1,6 @@
 package org.example.com619.com619controller.controllers;
 
+import io.micrometer.core.instrument.MeterRegistry;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.example.com619.com619controller.ValidationUtility;
@@ -14,6 +15,7 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.security.authentication.AuthenticationManager;
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
 import org.springframework.security.core.Authentication;
+import org.springframework.security.core.AuthenticationException;
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.security.web.csrf.CsrfToken;
 import org.springframework.web.bind.annotation.*;
@@ -37,6 +39,8 @@ public class AuthenticationController {
     private final AuthenticationManager authenticationManager;
     /** Service used to register users and encode their passwords. */
     private final UsersService usersService;
+    /** Registry used to record login timings and outcomes. */
+    private final MeterRegistry meterRegistry;
 
     /**
      * Registers a new account using the supplied user details.
@@ -81,13 +85,23 @@ public class AuthenticationController {
      */
     @PostMapping("/login")
     public ResponseEntity<LoginResponse> authenticate(@RequestBody UsersLoginModel usersLoginModel) {
+        return meterRegistry.timer("auth.login.duration")
+                .record(() -> authenticateAndBuildResponse(usersLoginModel));
+    }
+
+    private ResponseEntity<LoginResponse> authenticateAndBuildResponse(UsersLoginModel usersLoginModel) {
         log.info("/login hit");
-        authenticationManager.authenticate(
-                new UsernamePasswordAuthenticationToken(
-                        usersLoginModel.getEmailAddress(),
-                        usersLoginModel.getPassword()
-                )
-        );
+        try {
+            authenticationManager.authenticate(
+                    new UsernamePasswordAuthenticationToken(
+                            usersLoginModel.getEmailAddress(),
+                            usersLoginModel.getPassword()
+                    )
+            );
+        } catch (AuthenticationException exception) {
+            meterRegistry.counter("auth.login.failure.count").increment();
+            throw exception;
+        }
 
         Users authenticatedUser =  usersRepository.findByEmail(usersLoginModel.getEmailAddress())
                 .orElseThrow(() -> new IllegalStateException("Authenticated user no longer exists")
@@ -98,6 +112,7 @@ public class AuthenticationController {
         LoginResponse loginResponse = new LoginResponse();
         loginResponse.setToken(jwtToken);
         loginResponse.setExpiresIn(jwtService.getExpirationTime());
+        meterRegistry.counter("auth.login.success.count").increment();
         return ResponseEntity.ok(loginResponse);
     }
 

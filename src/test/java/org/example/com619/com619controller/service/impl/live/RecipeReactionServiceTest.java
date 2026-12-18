@@ -1,5 +1,6 @@
 package org.example.com619.com619controller.service.impl.live;
 
+import io.micrometer.core.instrument.MeterRegistry;
 import jakarta.persistence.EntityManager;
 import org.assertj.core.api.ThrowableAssert.ThrowingCallable;
 import org.example.com619.com619controller.dto.dto.recipe.RecipeReactionsDto;
@@ -30,6 +31,8 @@ class RecipeReactionServiceTest {
     private RecipeReactionService service;
     @Autowired
     private EntityManager entityManager;
+    @Autowired
+    private MeterRegistry meterRegistry;
 
     private Users author;
     private UUID user;
@@ -56,9 +59,12 @@ class RecipeReactionServiceTest {
 
     @Test
     void reactingTwiceCountsOnce() {
+        double likesBefore = meterRegistry.counter("recipe.reaction.added.count", "type", "like").count();
         add(user, ReactionType.LIKE);
 
         assertThat(add(user, ReactionType.LIKE)).isEqualTo(new RecipeReactionsDto(1L, 0L, true, false));
+        assertThat(meterRegistry.counter("recipe.reaction.added.count", "type", "like").count())
+                .isEqualTo(likesBefore + 1);
     }
 
     @Test
@@ -66,10 +72,13 @@ class RecipeReactionServiceTest {
         add(user, ReactionType.LIKE);
         add(user, ReactionType.FAVOURITE);
         add(otherUser, ReactionType.LIKE);
+        double removalsBefore = meterRegistry.counter("recipe.reaction.removed.count", "type", "like").count();
 
         remove(user, ReactionType.LIKE);
         remove(user, ReactionType.LIKE);
 
+        assertThat(meterRegistry.counter("recipe.reaction.removed.count", "type", "like").count())
+                .isEqualTo(removalsBefore + 1);
         assertThat(get(user)).isEqualTo(new RecipeReactionsDto(1L, 1L, false, true));
     }
 
