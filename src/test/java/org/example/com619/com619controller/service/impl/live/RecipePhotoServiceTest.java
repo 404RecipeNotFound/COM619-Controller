@@ -1,5 +1,6 @@
 package org.example.com619.com619controller.service.impl.live;
 
+import io.micrometer.core.instrument.MeterRegistry;
 import jakarta.persistence.EntityManager;
 import org.assertj.core.api.ThrowableAssert.ThrowingCallable;
 import org.example.com619.com619controller.dto.dto.recipe.RecipePhotoDto;
@@ -35,6 +36,8 @@ class RecipePhotoServiceTest {
     private RecipeService recipeService;
     @Autowired
     private EntityManager entityManager;
+    @Autowired
+    private MeterRegistry meterRegistry;
 
     private UUID author;
     private UUID otherUser;
@@ -49,9 +52,13 @@ class RecipePhotoServiceTest {
 
     @Test
     void addedPhotosAppearOnTheRecipeInOrder() {
+        double uploadsBefore = meterRegistry.counter("recipe.photo.uploaded.count").count();
+        long uploadTimingsBefore = meterRegistry.timer("recipe.photo.upload.duration").count();
         RecipePhotoDto first = service.addPhoto(recipe, author, JPEG);
         RecipePhotoDto second = service.addPhoto(recipe, author, JPEG);
 
+        assertThat(meterRegistry.counter("recipe.photo.uploaded.count").count()).isEqualTo(uploadsBefore + 2);
+        assertThat(meterRegistry.timer("recipe.photo.upload.duration").count()).isEqualTo(uploadTimingsBefore + 2);
         assertThat(first.createdAt()).isNotNull();
         List<RecipePhotoDto> photos = photosOnRecipe();
         assertThat(photos).extracting(RecipePhotoDto::uuid).containsExactly(first.uuid(), second.uuid());
@@ -98,11 +105,15 @@ class RecipePhotoServiceTest {
 
     @Test
     void rejectsEleventhPhotoAndInvalidFiles() {
+        double uploadsBefore = meterRegistry.counter("recipe.photo.uploaded.count").count();
+        long timingsBefore = meterRegistry.timer("recipe.photo.upload.duration").count();
         assertStatus(HttpStatus.BAD_REQUEST, () -> service.addPhoto(recipe, author, new byte[]{1, 2, 3}));
         for (int i = 0; i < 10; i++) {
             service.addPhoto(recipe, author, JPEG);
         }
         assertStatus(HttpStatus.CONFLICT, () -> service.addPhoto(recipe, author, JPEG));
+        assertThat(meterRegistry.counter("recipe.photo.uploaded.count").count()).isEqualTo(uploadsBefore + 10);
+        assertThat(meterRegistry.timer("recipe.photo.upload.duration").count()).isEqualTo(timingsBefore + 12);
     }
 
     @Test

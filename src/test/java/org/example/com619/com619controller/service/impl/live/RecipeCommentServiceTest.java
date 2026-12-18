@@ -1,5 +1,6 @@
 package org.example.com619.com619controller.service.impl.live;
 
+import io.micrometer.core.instrument.MeterRegistry;
 import jakarta.persistence.EntityManager;
 import org.assertj.core.api.ThrowableAssert.ThrowingCallable;
 import org.example.com619.com619controller.dto.dto.recipe.RecipeCommentDto;
@@ -35,6 +36,8 @@ class RecipeCommentServiceTest {
     private RecipeCommentService service;
     @Autowired
     private EntityManager entityManager;
+    @Autowired
+    private MeterRegistry meterRegistry;
 
     private Users recipeAuthorEntity;
     private UUID recipeAuthor;
@@ -53,8 +56,10 @@ class RecipeCommentServiceTest {
 
     @Test
     void addsComment() {
+        double commentsBefore = meterRegistry.counter("recipe.comment.created.count").count();
         RecipeCommentDto comment = add(commenter, " Lovely ", null);
 
+        assertThat(meterRegistry.counter("recipe.comment.created.count").count()).isEqualTo(commentsBefore + 1);
         assertThat(comment.value()).isEqualTo("Lovely");
         assertThat(comment.recipeUuid()).isEqualTo(recipe);
         assertThat(comment.authorUuid()).isEqualTo(commenter);
@@ -157,12 +162,15 @@ class RecipeCommentServiceTest {
         UUID kept = add(commenter, "2", null).uuid();
         assertStatus(HttpStatus.FORBIDDEN, () -> service.deleteComment(recipe, byCommenter, otherUser));
         flushAndClear();
+        double deletionsBefore = meterRegistry.counter("recipe.comment.delete.actions.count").count();
 
         service.deleteComment(recipe, byCommenter, commenter);
 
+        assertThat(meterRegistry.counter("recipe.comment.delete.actions.count").count()).isEqualTo(deletionsBefore + 1);
         assertThat(list()).extracting(RecipeCommentDto::uuid).containsExactly(kept);
         assertStatus(HttpStatus.NOT_FOUND, () -> service.deleteComment(recipe, reply, recipeAuthor));
         service.deleteComment(recipe, kept, recipeAuthor);
+        assertThat(meterRegistry.counter("recipe.comment.delete.actions.count").count()).isEqualTo(deletionsBefore + 2);
         assertThat(list()).isEmpty();
     }
 
